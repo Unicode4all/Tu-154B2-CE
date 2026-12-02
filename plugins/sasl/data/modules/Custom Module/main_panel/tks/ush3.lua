@@ -2,35 +2,36 @@
 
 
 -- sources
-defineProperty("course_ga_1", globalPropertyf("tu154b2/custom/tks/course_ga_1")) -- курс на ГА1
-defineProperty("course_ga_2", globalPropertyf("tu154b2/custom/tks/course_ga_2")) -- курс на ГА2
-defineProperty("diss_slip_angle", globalPropertyf("tu154b2/custom/nvu/diss_slip_angle")) -- угол сноса по ДИСС
-defineProperty("tks_mode", globalPropertyi("tu154b2/custom/switchers/ovhd/tks_mode")) -- режим ТКС 0 - МК, 1 - ГПК, 2 - АК
+course_ga_1 = globalPropertyf("tu154b2/custom/tks/course_ga_1") -- курс на ГА1
+course_ga_2 = globalPropertyf("tu154b2/custom/tks/course_ga_2") -- курс на ГА2
+diss_slip_angle = globalPropertyf("tu154b2/custom/nvu/diss_slip_angle") -- угол сноса по ДИСС
+tks_mode = globalPropertyi("tu154b2/custom/switchers/ovhd/tks_mode") -- режим ТКС 0 - МК, 1 - ГПК, 2 - АК
 
-defineProperty("frame_time", globalPropertyf("tu154b2/custom/time/frame_time")) -- flight time
+frame_time = globalPropertyf("tu154b2/custom/time/frame_time") -- flight time
 
 -- power
-defineProperty("bus27_volt_right", globalPropertyf("tu154b2/custom/elec/bus27_volt_right"))
-defineProperty("bus36_volt_left", globalPropertyf("tu154b2/custom/elec/bus36_volt_left"))
-defineProperty("bus115_1_volt", globalPropertyf("tu154b2/custom/elec/bus115_1_volt"))
+bus27_volt_right = globalPropertyf("tu154b2/custom/elec/bus27_volt_right")
+bus36_volt_left = globalPropertyf("tu154b2/custom/elec/bus36_volt_left")
+bus115_1_volt = globalPropertyf("tu154b2/custom/elec/bus115_1_volt")
 
 
 -- lamps
-defineProperty("tks_mode_lit_mk", globalPropertyf("tu154b2/custom/lights/tks_mode_lit_mk")) -- лампочка режима ТКС - МК
-defineProperty("tks_mode_lit_ak", globalPropertyf("tu154b2/custom/lights/tks_mode_lit_ak")) -- лампочка режима ТКС - АК
-defineProperty("tks_mode_lit_gpk", globalPropertyf("tu154b2/custom/lights/tks_mode_lit_gpk")) -- лампочка режима ТКС - ГПК
+tks_mode_lit_mk = globalPropertyf("tu154b2/custom/lights/tks_mode_lit_mk") -- лампочка режима ТКС - МК
+tks_mode_lit_ak = globalPropertyf("tu154b2/custom/lights/tks_mode_lit_ak") -- лампочка режима ТКС - АК
+tks_mode_lit_gpk = globalPropertyf("tu154b2/custom/lights/tks_mode_lit_gpk") -- лампочка режима ТКС - ГПК
 
 
 -- results
-defineProperty("big_course_needle", globalPropertyf("tu154b2/custom/gauges/compas/big_course_needle")) -- стрелка "самолетик"
-defineProperty("big_true_course_needle", globalPropertyf("tu154b2/custom/gauges/compas/big_true_course_needle")) -- стрелка ПУ
-defineProperty("big_tri_needle", globalPropertyf("tu154b2/custom/gauges/compas/big_tri_needle")) -- треугольная стрелка
+big_course_needle = globalPropertyf("tu154b2/custom/gauges/compas/big_course_needle") -- стрелка "самолетик"
+big_true_course_needle = globalPropertyf("tu154b2/custom/gauges/compas/big_true_course_needle") -- стрелка ПУ
+big_tri_needle = globalPropertyf("tu154b2/custom/gauges/compas/big_tri_needle") -- треугольная стрелка
 
-defineProperty("ush_cc", globalPropertyf("tu154b2/custom/tks/ush_cc")) -- потребление тока УШ
-defineProperty("nvu_power_on", globalPropertyi("tu154b2/custom/switchers/console/nvu_power_on")) -- питание НВУ
-defineProperty("mag_psi", globalPropertyf("sim/flightmodel/position/mag_psi")) -- mag course
-defineProperty("potr", globalPropertyf("tu154b2/custom/switchers/ovhd/tks_mode_left"))
-defineProperty("diss_on", globalPropertyi("tu154b2/custom/switchers/ovhd/diss_on"))
+ush_cc = globalPropertyf("tu154b2/custom/tks/ush_cc") -- потребление тока УШ
+nvu_power_on = globalPropertyi("tu154b2/custom/switchers/console/nvu_power_on") -- питание НВУ
+mag_psi = globalPropertyf("sim/flightmodel/position/mag_psi") -- mag course
+potr = globalPropertyf("tu154b2/custom/switchers/ovhd/tks_mode_left")
+diss_on = globalPropertyi("tu154b2/custom/switchers/ovhd/diss_on")
+day_night_set = globalPropertyf("tu154b2/custom/lights/day_night_set")
 
 local notLoaded = true
 local start_timer=0
@@ -51,6 +52,8 @@ function update()
 		notLoaded = false
 	end	
 	local power = get(bus27_volt_right) > 13
+	local day_night = 1 - get(day_night_set) * 0.95
+	local lamps_brt = bool2int(power) * day_night
 
 	local main_ga = get(course_ga_1)
 	local aux_ga = get(course_ga_2)
@@ -102,17 +105,17 @@ function update()
 		-- lamps
 		local mode = get(tks_mode)
 		if mode == 0 then -- MK mode
-			set(tks_mode_lit_mk, 1)
+			set(tks_mode_lit_mk, lamps_brt)
 			set(tks_mode_lit_gpk, 0)
 			set(tks_mode_lit_ak, 0)
 		elseif mode == 1 then -- GPK mode
 			set(tks_mode_lit_mk, 0)
-			set(tks_mode_lit_gpk, 1)
+			set(tks_mode_lit_gpk, lamps_brt)
 			set(tks_mode_lit_ak, 0)
 		else -- AK mode
 			set(tks_mode_lit_mk, 0)
 			set(tks_mode_lit_gpk, 0)
-			set(tks_mode_lit_ak, 1)
+			set(tks_mode_lit_ak, lamps_brt)
 		end
 		set(big_course_needle, course_main)
 		set(big_tri_needle, course_aux)

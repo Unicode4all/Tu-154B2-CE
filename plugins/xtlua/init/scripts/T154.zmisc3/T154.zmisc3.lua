@@ -498,6 +498,8 @@ simDR_pkp_R_on = find_dataref("tu154b2/custom/switchers/ovhd/pkp_right_on")
 simDR_36vl = find_dataref("tu154b2/custom/elec/bus36_volt_left")
 simDR_36vr = find_dataref("tu154b2/custom/elec/bus36_volt_right")
 
+simDR_bus115 = find_dataref("tu154b2/custom/elec/bus115_3_volt")
+
 
 pitch_L_new = math.random(0,2)
 pitch_R_new = math.random(0,2)
@@ -1668,43 +1670,43 @@ end
     ---cabin lamps
     
 
-if cabin_sw20 > 0 and (simDR_36vl+simDR_36vr) > 5 then
+if cabin_sw20 > 0 and simDR_bus115 > 70 then
     cabin_cent_light1 = 1
 else
     cabin_cent_light1 = 0
 end
 
-if cabin_sw21 > 0 and (simDR_36vl+simDR_36vr) > 5 then
+if cabin_sw21 > 0 and simDR_bus115 > 70 then
     cabin_cent_light2 = 1
 else
     cabin_cent_light2 = 0
 end
 
-if cabin_sw22 > 0 and (simDR_36vl+simDR_36vr) > 5 then
+if cabin_sw22 > 0 and simDR_bus115 > 70 then
     cabin_side_light1 = 1
 else
     cabin_side_light1 = 0
 end
 
-if cabin_sw23 > 0 and (simDR_36vl+simDR_36vr) > 5 then
+if cabin_sw23 > 0 and simDR_bus115 > 70 then
     cabin_side_light2 = 1
 else
     cabin_side_light2 = 0
 end
 
-if cabin_sw24 > 0 and (simDR_36vl+simDR_36vr) > 5 and cargo1_light_cockpit_set > 0 then
+if cabin_sw24 > 0 and simDR_bus115 > 70 and cargo1_light_cockpit_set > 0 then
     cabin_cargo_light1 = 1
 else
     cabin_cargo_light1 = 0
 end
 
-if (simDR_36vl+simDR_36vr) > 5 and cargo2_light_cockpit_set > 0 then
+if simDR_bus115 > 70 and cargo2_light_cockpit_set > 0 then
     cabin_cargo_light2 = 1
 else
     cabin_cargo_light2 = 0
 end
 
-if (simDR_36vl+simDR_36vr) > 5 and gear_nacells > 0 then
+if simDR_bus115 > 70 and gear_nacells > 0 then
     cabin_gears_light = 1
 else
     cabin_gears_light = 0
@@ -1716,7 +1718,7 @@ if pax_door_1 < 0.05 then
     dezhur_vest_light2 = 0
     dezhur_vest_light3 = 0
 else
-    if cabin_sw30 > 0 and (simDR_36vl+simDR_36vr) > 5 then
+    if cabin_sw30 > 0 and simDR_bus115 > 70 then
         dezhur_vest_light1 = 1
         dezhur_vest_light2 = 1
         dezhur_vest_light3 = 1
@@ -1735,13 +1737,13 @@ if cabin_sw27 < 1 then
     toilet_busy = 0
 end
 
-if cabin_sw26 > 0 and (simDR_36vl+simDR_36vr) > 5 and cabin_sw43 > 0 then
+if cabin_sw26 > 0 and simDR_bus115 > 70 and cabin_sw43 > 0 then
     kitchen_light1 = 1
 else
     kitchen_light1 = 0
 end
 
-if cabin_sw42 > 0 and (simDR_36vl+simDR_36vr) > 5 and simDR_galley_block==0 then
+if cabin_sw42 > 0 and simDR_bus115 > 70 and simDR_galley_block==0 then
 
     if cabin_sw36 > 0 then
         if cabin_lamp8 < 1 then
@@ -1822,7 +1824,7 @@ end
 if cabin_sw33 < 1 then
     dezhur_cabin_light1 = 0
 else
-    if cabin_sw20 > 0 and (simDR_36vl+simDR_36vr) > 5 then
+    if cabin_sw20 > 0 and simDR_bus115 > 70 then
         dezhur_cabin_light1 = 1
     elseif (simDR_bus27left+simDR_bus27right) > 5 then
         dezhur_cabin_light1 = 0.5
@@ -1834,7 +1836,7 @@ end
 if cabin_sw32 < 1 then
     dezhur_cabin_light2 = 0
 else
-    if cabin_sw21 > 0 and (simDR_36vl+simDR_36vr) > 5 then
+    if cabin_sw21 > 0 and simDR_bus115 > 70 then
         dezhur_cabin_light2 = 1
     elseif (simDR_bus27left+simDR_bus27right) > 5 then
         dezhur_cabin_light2 = 0.5
@@ -1843,7 +1845,7 @@ else
     end
 end
 
-if cabin_sw30 > 0 and (simDR_36vl+simDR_36vr) > 5 then
+if cabin_sw30 > 0 and simDR_bus115 > 70 then
     vest_light1 = 1
     vest_light2 = 1
     vest_light3 = 1
@@ -1853,7 +1855,7 @@ else
     vest_light3 = 0
 end
 
-if cabin_sw26 > 0 and (simDR_36vl+simDR_36vr) > 5 then
+if cabin_sw26 > 0 and simDR_bus115 > 70 then
     vest_light2 = 1
 else
     vest_light2 = 0
@@ -1876,7 +1878,7 @@ else
 end
 
 
-if cabin_sw3 > 0 and (simDR_36vl+simDR_36vr) > 5 and simDR_galley_block==0 then
+if cabin_sw3 > 0 and simDR_bus115 > 70 and simDR_galley_block==0 then
     if lamp7_counter < 21 then
         lamp7_counter = lamp7_counter +0.5*SIM_PERIOD
     end

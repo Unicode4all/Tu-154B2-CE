@@ -474089,7 +474089,7 @@ IDX	430964
 			ANIM_rotate_key	5	149.99978
 			ANIM_rotate_key	10	100.00004
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/eng_panel_flood
+ATTR_light_level	0	1		tu154b2/custom/lights/eng_panel_flood 3000
 					TRIS	392643 126
 			ANIM_end
 	ANIM_end
@@ -475057,7 +475057,7 @@ IDX	430964
 	ANIM_trans_end
 	ANIM_hide	1	1	sim/custom/b2/kontur_90th
 	ANIM_hide	1	1	sim/custom/b2/kontur_90th
-		ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 		TRIS	413724 72
 	ANIM_end
 	ANIM_begin
@@ -475086,7 +475086,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	414180 240
 			ANIM_end
 	ANIM_end
@@ -475209,7 +475209,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_left_panel_int 3000
 					TRIS	415428 60
 			ANIM_end
 	ANIM_end
@@ -475434,7 +475434,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	4	60.000138
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	221637 12
 			ANIM_end
 			ANIM_begin
@@ -475504,7 +475504,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	50	81.00019
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	222468 12
 			ANIM_end
 			ANIM_begin
@@ -475539,7 +475539,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	10000	62.499953
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	222546 66
 			ANIM_end
 			ANIM_begin
@@ -475895,7 +475895,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	244902 75
 			ANIM_end
 			ANIM_begin
@@ -475960,7 +475960,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	0.40000001	127.99992
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	245883 78
 			ANIM_end
 			ANIM_begin
@@ -476458,7 +476458,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	100	94.61997
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	251301 12
 			ANIM_end
 			ANIM_begin
@@ -476581,7 +476581,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	200	108.49987
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	254757 18
 			ANIM_end
 			ANIM_begin
@@ -476676,7 +476676,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	421056 240
 			ANIM_end
 	ANIM_end
@@ -476781,7 +476781,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	421296 120
 			ANIM_end
 	ANIM_end
@@ -476870,7 +476870,7 @@ IDX	430964
 			ANIM_rotate_key	90	324.00019
 			ANIM_rotate_key	99	324.00019
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_left_panel_int 3000
 					TRIS	259461 60
 			ANIM_end
 			ANIM_begin
@@ -476903,7 +476903,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	421416 120
 			ANIM_end
 	ANIM_end
@@ -476914,7 +476914,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	5	179.99985
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_left_panel_int 3000
 					TRIS	259641 36
 			ANIM_end
 			ANIM_begin
@@ -476982,7 +476982,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	157.00018
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	261093 42
 			ANIM_end
 			ANIM_begin
@@ -477015,7 +477015,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	421536 120
 			ANIM_end
 	ANIM_end
@@ -477036,7 +477036,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	10000	66.000152
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	261390 78
 			ANIM_end
 	ANIM_begin
@@ -477054,7 +477054,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	-36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	261621 120
 			ANIM_end
 			ANIM_begin
@@ -477126,7 +477126,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	100	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	421656 51
 			ANIM_end
 	ANIM_end
@@ -477168,7 +477168,7 @@ IDX	430964
 				ANIM_rotate_key	90	281.00027
 				ANIM_rotate_key	100	312.99998
 				ANIM_rotate_end
-						ATTR_light_level	0	1	tu154b2/custom/lights/mid_right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_right_panel_int 3000
 						TRIS	264522 78
 				ANIM_end
 		TRIS	262992 807
@@ -477253,7 +477253,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	3.5998939
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	421707 120
 			ANIM_end
 	ANIM_end
@@ -477353,7 +477353,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	421827 120
 			ANIM_end
 	ANIM_end
@@ -477462,7 +477462,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	421947 120
 			ANIM_end
 	ANIM_end
@@ -477504,7 +477504,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	422067 75
 			ANIM_end
 	ANIM_end
@@ -477753,7 +477753,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	179.99985
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 					TRIS	5412 192
 			ANIM_end
 	ANIM_end
@@ -477780,7 +477780,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	0.5	120.00028
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	5796 201
 			ANIM_end
 	ANIM_end
@@ -478001,7 +478001,7 @@ IDX	430964
 							ANIM_rotate_key	0	0
 							ANIM_rotate_key	1	0.99981131
 							ANIM_rotate_end
-									ATTR_light_level	0	1	tu154b2/custom/lights/mid_right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_right_panel_int 3000
 									TRIS	31500 24
 							ANIM_end
 							ANIM_begin
@@ -478036,13 +478036,13 @@ IDX	430964
 									TRIS	31926 72
 							ANIM_end
 					TRIS	27363 288
-					ATTR_light_level	0	1	tu154b2/custom/lights/tks_mode_lit_mk
+ATTR_light_level	0	1		tu154b2/custom/lights/tks_mode_lit_mk 3000
 					TRIS	27651 72
-					ATTR_light_level	0	1	tu154b2/custom/lights/tks_mode_lit_ak
+ATTR_light_level	0	1		tu154b2/custom/lights/tks_mode_lit_ak 3000
 					TRIS	27723 72
-					ATTR_light_level	0	1	tu154b2/custom/lights/tks_mode_lit_gpk
+ATTR_light_level	0	1		tu154b2/custom/lights/tks_mode_lit_gpk 3000
 					TRIS	27795 72
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_right_panel_int 3000
 					TRIS	27867 2028
 					TRIS	29895 1533
 					TRIS	31428 72
@@ -478057,7 +478057,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	60	30.000069
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/eng_panel_flood
+ATTR_light_level	0	1		tu154b2/custom/lights/eng_panel_flood 3000
 					TRIS	37764 30
 			ANIM_end
 	ANIM_end
@@ -478172,7 +478172,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	30.000069
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	43668 30
 			ANIM_end
 	ANIM_end
@@ -478222,7 +478222,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	30.000069
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 					TRIS	43860 30
 			ANIM_end
 	ANIM_end
@@ -478259,7 +478259,7 @@ IDX	430964
 	ANIM_trans_end
 	ANIM_hide	0	0	tu154b2/custom/b2/kontur_on
 	ANIM_hide	0	0	tu154b2/custom/b2/kontur_on
-		ATTR_light_level	0	1	tu154b2/custom/lights/mid_right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_right_panel_int 3000
 		TRIS	44070 6
 	ANIM_end
 	ANIM_begin
@@ -478319,7 +478319,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_left_panel_int 3000
 					TRIS	45588 60
 			ANIM_end
 	ANIM_end
@@ -478724,7 +478724,7 @@ IDX	430964
 	ANIM_trans_end
 	ANIM_hide	0	0	tu154b2/custom/b2/kontur_on
 	ANIM_hide	0	0	tu154b2/custom/b2/kontur_on
-		ATTR_light_level	0	1	tu154b2/custom/lights/mid_right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_right_panel_int 3000
 		TRIS	48564 30
 	ANIM_end
 	ANIM_begin
@@ -478816,7 +478816,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_right_panel_int 3000
 					TRIS	49602 57
 			ANIM_end
 	ANIM_end
@@ -478844,7 +478844,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	2	72.000166
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_right_panel_int 3000
 					TRIS	49827 213
 			ANIM_end
 	ANIM_end
@@ -479309,7 +479309,7 @@ IDX	430964
 	ANIM_trans_end
 	ANIM_hide	1	1	tu154b2/custom/b2/kontur_on
 	ANIM_hide	1	1	tu154b2/custom/b2/kontur_on
-		ATTR_light_level	0	1	tu154b2/custom/lights/mid_right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_right_panel_int 3000
 		TRIS	60993 6
 	ANIM_end
 	ANIM_begin
@@ -479349,7 +479349,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 					TRIS	61287 42
 			ANIM_end
 	ANIM_end
@@ -479376,7 +479376,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	61353 39
 			ANIM_end
 	ANIM_end
@@ -479423,7 +479423,7 @@ IDX	430964
 		ANIM_trans_key	0	0	0	-0
 		ANIM_trans_key	1	-0.02063	0.00004	-0
 		ANIM_trans_end
-			ATTR_light_level	0	1	tu154b2/custom/lights/mid_right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_right_panel_int 3000
 			TRIS	61698 30
 		ANIM_end
 		ANIM_begin
@@ -479651,7 +479651,7 @@ IDX	430964
 				ANIM_rotate_key	0	0
 				ANIM_rotate_key	10	9.9998324
 				ANIM_rotate_end
-						ATTR_light_level	0	1	tu154b2/custom/lights/mid_right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_right_panel_int 3000
 						TRIS	67800 123
 				ANIM_end
 				ANIM_begin
@@ -479680,7 +479680,7 @@ IDX	430964
 				ANIM_rotate_key	0	0
 				ANIM_rotate_key	1	0.99981131
 				ANIM_rotate_end
-						ATTR_light_level	0	1	tu154b2/custom/lights/mid_right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_right_panel_int 3000
 						TRIS	68166 54
 				ANIM_end
 				ANIM_begin
@@ -479951,7 +479951,7 @@ IDX	430964
 							ANIM_rotate_key	0	0
 							ANIM_rotate_key	1	1.5000035
 							ANIM_rotate_end
-									ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 									TRIS	80094 2592
 							ANIM_end
 					TRIS	79728 366
@@ -479996,7 +479996,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	45.000104
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_left_panel_int 3000
 					TRIS	83958 6
 			ANIM_end
 			ANIM_begin
@@ -480913,7 +480913,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	60.000138
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	91416 36
 			ANIM_end
 			ANIM_begin
@@ -480932,7 +480932,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	91488 12
 			ANIM_end
 			ANIM_begin
@@ -481036,7 +481036,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 					TRIS	93597 33
 			ANIM_end
 			ANIM_begin
@@ -481065,7 +481065,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_left_panel_int 3000
 					TRIS	93735 72
 			ANIM_end
 			ANIM_begin
@@ -481159,7 +481159,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	95436 144
 			ANIM_end
 			ANIM_begin
@@ -481553,7 +481553,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	113637 87
 			ANIM_end
 			ANIM_begin
@@ -481572,7 +481572,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 					TRIS	113763 87
 			ANIM_end
 			ANIM_begin
@@ -481591,7 +481591,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	113874 75
 			ANIM_end
 			ANIM_begin
@@ -481610,7 +481610,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 					TRIS	114006 75
 			ANIM_end
 			ANIM_begin
@@ -481630,7 +481630,7 @@ IDX	430964
 			ANIM_rotate_key	0.60000002	17.000232
 			ANIM_rotate_key	1	-120.00028
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	114138 75
 			ANIM_end
 			ANIM_begin
@@ -481641,7 +481641,7 @@ IDX	430964
 			ANIM_rotate_key	0.5	157.99999
 			ANIM_rotate_key	0.69999999	33.999889
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 					TRIS	114213 9
 			ANIM_end
 			ANIM_begin
@@ -481663,7 +481663,7 @@ IDX	430964
 	ANIM_trans_key	0	0	0	-0
 	ANIM_trans_key	1	-0.02063	0.00004	-0
 	ANIM_trans_end
-		ATTR_light_level	0	1	tu154b2/custom/lights/mid_right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_right_panel_int 3000
 		TRIS	114222 30
 	ANIM_end
 			ANIM_begin
@@ -481681,7 +481681,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	114252 75
 			ANIM_end
 	ANIM_begin
@@ -481800,7 +481800,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	115620 240
 			ANIM_end
 			ANIM_begin
@@ -481882,7 +481882,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	100	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 					TRIS	116874 78
 			ANIM_end
 			ANIM_begin
@@ -481919,7 +481919,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	9.9998324
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	117294 234
 			ANIM_end
 			ANIM_begin
@@ -481972,7 +481972,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 					TRIS	117672 72
 			ANIM_end
 			ANIM_begin
@@ -481981,7 +481981,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/ovhd_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/ovhd_panel_int 3000
 					TRIS	117744 648
 			ANIM_end
 			ANIM_begin
@@ -482005,7 +482005,7 @@ IDX	430964
 											ANIM_rotate_key	0	0
 											ANIM_rotate_key	1	12.000028
 											ANIM_rotate_end
-													ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 													TRIS	119874 102
 											ANIM_end
 									TRIS	119112 762
@@ -482063,7 +482063,7 @@ IDX	430964
 	ANIM_trans_key	0	0	0	-0
 	ANIM_trans_key	1	0	0.0076000001	0.0026
 	ANIM_trans_end
-		ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 		TRIS	121104 6
 	ANIM_end
 	ANIM_begin
@@ -482139,7 +482139,7 @@ IDX	430964
 											ANIM_rotate_key	0	0
 											ANIM_rotate_key	1	12.000028
 											ANIM_rotate_end
-													ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 													TRIS	123000 102
 											ANIM_end
 									TRIS	122238 762
@@ -482248,7 +482248,7 @@ IDX	430964
 							ANIM_rotate_key	0	0
 							ANIM_rotate_key	1	1.5000035
 							ANIM_rotate_end
-									ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 									TRIS	124239 3024
 							ANIM_end
 					TRIS	124218 21
@@ -482309,7 +482309,7 @@ IDX	430964
 			ANIM_rotate_key	0	60.000138
 			ANIM_rotate_key	1	0
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	128307 126
 			ANIM_end
 			ANIM_begin
@@ -482346,7 +482346,7 @@ IDX	430964
 							ANIM_rotate_key	0	0
 							ANIM_rotate_key	1	1.5000035
 							ANIM_rotate_end
-									ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 									TRIS	128598 3024
 							ANIM_end
 					TRIS	128577 21
@@ -482434,7 +482434,7 @@ IDX	430964
 			ANIM_rotate_key	0	69.999972
 			ANIM_rotate_key	1	0
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	134694 39
 			ANIM_end
 			ANIM_begin
@@ -482489,7 +482489,7 @@ IDX	430964
 			ANIM_rotate_key	0	90.000207
 			ANIM_rotate_key	6	179.99985
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_right_panel_int 3000
 					TRIS	134898 162
 			ANIM_end
 			ANIM_begin
@@ -482529,7 +482529,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	50	47.609929
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	135246 9
 			ANIM_end
 			ANIM_begin
@@ -482571,7 +482571,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	36.999896
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_right_panel_int 3000
 					TRIS	135255 72
 			ANIM_end
 			ANIM_begin
@@ -482599,7 +482599,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	10000	62.329786
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 					TRIS	135429 6
 					TRIS	135435 51
 			ANIM_end
@@ -483301,7 +483301,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/eng_panel_flood
+ATTR_light_level	0	1		tu154b2/custom/lights/eng_panel_flood 3000
 					TRIS	153921 432
 			ANIM_end
 			ANIM_begin
@@ -483655,7 +483655,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	5	9.9998324
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	167217 336
 			ANIM_end
 			ANIM_begin
@@ -483674,7 +483674,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_left_panel_int 3000
 					TRIS	167889 60
 			ANIM_end
 			ANIM_begin
@@ -483784,7 +483784,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	-36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	169515 120
 			ANIM_end
 			ANIM_begin
@@ -483858,7 +483858,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 					TRIS	170928 108
 			ANIM_end
 			ANIM_begin
@@ -483896,7 +483896,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	200	108.49987
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	171849 9
 			ANIM_end
 			ANIM_begin
@@ -483985,7 +483985,7 @@ IDX	430964
 			ANIM_rotate_key	90	324.00019
 			ANIM_rotate_key	99	324.00019
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_left_panel_int 3000
 					TRIS	172584 60
 			ANIM_end
 			ANIM_begin
@@ -484110,7 +484110,7 @@ IDX	430964
 				ANIM_rotate_key	0	0
 				ANIM_rotate_key	1	36.000083
 				ANIM_rotate_end
-						ATTR_light_level	0	1	tu154b2/custom/lights/mid_left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_left_panel_int 3000
 						TRIS	176514 60
 				ANIM_end
 				ANIM_begin
@@ -484359,7 +484359,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	150	108.00026
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	179802 9
 			ANIM_end
 			ANIM_begin
@@ -484434,7 +484434,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 					TRIS	182514 246
 			ANIM_end
 			ANIM_begin
@@ -484504,7 +484504,7 @@ IDX	430964
 	ANIM_trans_key	0	0	0	-0
 	ANIM_trans_key	1	0.00089000002	0.00004	-0.0016899999
 	ANIM_trans_end
-		ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 		TRIS	183771 810
 	ANIM_end
 	ANIM_begin
@@ -484652,7 +484652,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 					TRIS	188082 243
 			ANIM_end
 			ANIM_begin
@@ -484740,7 +484740,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	191103 246
 			ANIM_end
 	ANIM_begin
@@ -484763,7 +484763,7 @@ IDX	430964
 	ANIM_trans_key	0	0	0	-0
 	ANIM_trans_key	1	0.0040000002	0	-0
 	ANIM_trans_end
-		ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 		TRIS	191565 48
 		TRIS	191613 27
 		TRIS	191640 21
@@ -485169,7 +485169,7 @@ IDX	430964
 			ANIM_rotate_key	0	18.999853
 			ANIM_rotate_key	400	239.00018
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	203073 12
 			ANIM_end
 			ANIM_begin
@@ -485258,7 +485258,7 @@ IDX	430964
 			ANIM_begin
 			ANIM_trans	0.77656001	-1.04756	-19.0749	0.77656001	-1.04756	-19.0749
 			ANIM_rotate	1	0	0	90.00021	90.00021
-			ANIM_rotate_begin	0	1	-0	tu154b2/custom/lights/day_night_set
+			ANIM_rotate_begin	0	1	-0	tu154b2/custom/lights/day_night_set_eng
 			ANIM_rotate_key	0	30.000069
 			ANIM_rotate_key	1	-30.000069
 			ANIM_rotate_end
@@ -485319,7 +485319,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	204972 159
 			ANIM_end
 			ANIM_begin
@@ -485436,7 +485436,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	9.9998324
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	206574 234
 			ANIM_end
 			ANIM_begin
@@ -485455,7 +485455,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	100	310.99977
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	207024 99
 			ANIM_end
 			ANIM_begin
@@ -485538,7 +485538,7 @@ IDX	430964
 			ANIM_rotate_key	0	0.049847328
 			ANIM_rotate_key	1	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	208131 360
 			ANIM_end
 			ANIM_begin
@@ -485740,7 +485740,7 @@ IDX	430964
 			ANIM_rotate_key	300	255.00003
 			ANIM_rotate_key	350	-82
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	213864 12
 			ANIM_end
 			ANIM_begin
@@ -485879,7 +485879,7 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	0.99981131
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	216627 12
 			ANIM_end
 			ANIM_begin
@@ -486083,7 +486083,7 @@ IDX	430964
 			ANIM_rotate_key	0	24.000055
 			ANIM_rotate_key	50	-5.0002026
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/light/no_LIT	1000
+ATTR_light_level	0	1		1000 3000
 					TRIS	221211 12
 			ANIM_end
 			ANIM_begin
@@ -486314,22 +486314,22 @@ IDX	430964
 	TRIS	0 36
 	ANIM_begin
 	ANIM_hide	0	0	sim/custom/b2/kontur_90th
-	ATTR_light_level	0	1	sim/custom/gauges/vsi/vsi_lit_left
+ATTR_light_level	0	1		sim/custom/gauges/vsi/vsi_lit_left 3000
 	TRIS	36 858
 	ANIM_end
 	ANIM_begin
 	ANIM_hide	0	0	sim/custom/b2/kontur_90th
-	ATTR_light_level	0	1	sim/custom/gauges/vsi/vsi_lit_right
+ATTR_light_level	0	1		sim/custom/gauges/vsi/vsi_lit_right 3000
 	TRIS	894 858
 	ANIM_end
 	ANIM_begin
 	ANIM_hide	0	0	sim/custom/b2/kontur_90th
-	ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 	TRIS	1752 672
 	ANIM_end
 	ANIM_begin
 	ANIM_hide	0	0	sim/custom/b2/kontur_90th
-	ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 	TRIS	2424 666
 	ANIM_end
 	ANIM_begin
@@ -486337,7 +486337,7 @@ IDX	430964
 	ATTR_light_level_reset
 	TRIS	3090 918
 	ANIM_end
-	ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 	TRIS	5997 18027
 	ANIM_begin
 	ANIM_hide	0	0	tu154b2/custom/b2/kontur_on
@@ -486366,7 +486366,7 @@ IDX	430964
 	ANIM_end
 	ANIM_begin
 	ANIM_hide	0	0	tu154b2/custom/b2/kontur_on
-	ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 	TRIS	33561 126
 	ANIM_end
 	ANIM_begin
@@ -486387,7 +486387,7 @@ IDX	430964
 	ANIM_end
 	ANIM_begin
 	ANIM_hide	0	0	tu154b2/custom/b2/kontur_on
-	ATTR_light_level	0	1	tu154b2/custom/lights/mid_right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_right_panel_int 3000
 	TRIS	34614 438
 	ANIM_end
 	ANIM_begin
@@ -486404,17 +486404,17 @@ IDX	430964
 	ANIM_end
 	ANIM_begin
 	ANIM_hide	1	1	tu154b2/custom/b2/kontur_on
-	ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 	TRIS	54633 1083
 	ANIM_end
 	ANIM_begin
 	ANIM_hide	1	1	tu154b2/custom/b2/kontur_on
-	ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 	TRIS	55716 1083
 	ANIM_end
 	ANIM_begin
 	ANIM_hide	1	1	tu154b2/custom/b2/kontur_on
-	ATTR_light_level	0	1	tu154b2/custom/lights/ovhd_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/ovhd_panel_int 3000
 	TRIS	56799 219
 	ANIM_end
 	ANIM_begin
@@ -486424,11 +486424,11 @@ IDX	430964
 	ANIM_end
 	TRIS	89820 576
 	TRIS	94545 3
-	ATTR_light_level	0	1	tu154b2/custom/lights/ark2_right_lit
+ATTR_light_level	0	1		tu154b2/custom/lights/ark2_right_lit 3000
 	TRIS	127263 219
-	ATTR_light_level	0	1	tu154b2/custom/lights/ark1_right_lit
+ATTR_light_level	0	1		tu154b2/custom/lights/ark1_right_lit 3000
 	TRIS	127482 219
-	ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 	TRIS	131622 2190
 	TRIS	153339 438
 	TRIS	158586 339
@@ -486443,7 +486443,7 @@ IDX	430964
 	TRIS	177876 876
 	ATTR_light_level_reset
 	TRIS	179820 1200
-	ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 	TRIS	187467 285
 	TRIS	190665 438
 	TRIS	195501 576
@@ -486460,7 +486460,7 @@ IDX	430964
 	TRIS	272928 264
 	ANIM_end
 	TRIS	273192 41598
-	ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 	TRIS	314790 588
 	ATTR_light_level_reset
 	TRIS	315378 66
@@ -486533,7 +486533,7 @@ IDX	430964
 	ANIM_rotate_end
 	TRIS	366312 252
 	ANIM_end
-	ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 	TRIS	366888 438
 	TRIS	367326 291
 	TRIS	367617 438
@@ -486542,26 +486542,26 @@ IDX	430964
 	TRIS	369654 225
 	TRIS	369879 438
 	TRIS	370317 4173
-	ATTR_light_level	0	1	tu154b2/custom/lights/ark2_left_lit
+ATTR_light_level	0	1		tu154b2/custom/lights/ark2_left_lit 3000
 	TRIS	374490 219
-	ATTR_light_level	0	1	tu154b2/custom/lights/ark1_left_lit
+ATTR_light_level	0	1		tu154b2/custom/lights/ark1_left_lit 3000
 	TRIS	374709 219
-	ATTR_light_level	0	1	tu154b2/custom/lights/azs_panel_flood_set
+ATTR_light_level	0	1		tu154b2/custom/lights/azs_panel_flood_set 3000
 	TRIS	374928 5652
-	ATTR_light_level	0	1	tu154b2/custom/lights/mid_right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_right_panel_int 3000
 	TRIS	380580 438
 	TRIS	381018 291
 	TRIS	381309 876
 	TRIS	382185 1539
-	ATTR_light_level	0	1	tu154b2/custom/lights/km_panel_flood
+ATTR_light_level	0	1		tu154b2/custom/lights/km_panel_flood 3000
 	TRIS	383724 2346
-	ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 	TRIS	386070 438
-	ATTR_light_level	0	1	tu154b2/custom/lights/km_panel_flood
+ATTR_light_level	0	1		tu154b2/custom/lights/km_panel_flood 3000
 	TRIS	386508 876
 	ATTR_light_level	0	0.46000001	tu154b2/custom/lights/mid_left_panel_int
 	TRIS	387384 438
-	ATTR_light_level	0	1	tu154b2/custom/lights/ovhd_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/ovhd_panel_int 3000
 	TRIS	387822 2409
 	ANIM_begin
 	ANIM_hide	1	1	sim/custom/optimize
@@ -486575,7 +486575,7 @@ IDX	430964
 	ANIM_end
 	ANIM_begin
 	ANIM_hide	1	1	sim/custom/b2/kontur_90th
-	ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 	TRIS	405945 246
 	ANIM_end
 	ANIM_begin
@@ -486596,7 +486596,7 @@ IDX	430964
 	ANIM_end
 	ANIM_begin
 	ANIM_hide	1	1	sim/custom/b2/kontur_90th
-	ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 	TRIS	408792 1533
 	ANIM_end
 	ANIM_begin
@@ -486732,12 +486732,12 @@ IDX	430964
 			ANIM_rotate_key	0	0
 			ANIM_rotate_key	1	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_left_panel_int 3000
 					TRIS	177486 60
 			ANIM_end
 	ANIM_begin
 	ANIM_hide	1	1	sim/custom/t154cfg/sd_mode
-	ATTR_light_level	0	1	tu154b2/custom/lights/left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/left_panel_int 3000
 	TRIS	423825 1602
 	ANIM_end
 	ANIM_begin
@@ -486753,12 +486753,12 @@ IDX	430964
 			ANIM_rotate_key	110	36.000083
 			ANIM_rotate_key	117.9	36.000083
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_left_panel_int 3000
 					TRIS	177174 60
 			ANIM_end
 	ANIM_begin
 	ANIM_hide	1	1	sim/custom/t154cfg/sd_mode
-	ATTR_light_level	0	1	tu154b2/custom/lights/right_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/right_panel_int 3000
 	TRIS	427029 1602
 	ANIM_end
 	ANIM_begin
@@ -486818,7 +486818,7 @@ IDX	430964
 			ANIM_rotate_key	950	179.99985
 			ANIM_rotate_key	975	252.00002
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_left_panel_int 3000
 					TRIS	62190 60
 			ANIM_end
 	ANIM_end
@@ -486922,7 +486922,7 @@ IDX	430964
 			ANIM_rotate_key	130	108.00026
 			ANIM_rotate_key	139.89998	108.00026
 			ANIM_rotate_end
-					ATTR_light_level	0	1	tu154b2/custom/lights/mid_left_panel_int
+ATTR_light_level	0	1		tu154b2/custom/lights/mid_left_panel_int 3000
 					TRIS	62310 60
 			ANIM_end
 	ANIM_end
