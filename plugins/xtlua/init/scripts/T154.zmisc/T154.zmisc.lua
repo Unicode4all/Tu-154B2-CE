@@ -294,7 +294,7 @@ window_slide_r = deferred_dataref("sim/custom/anim/cockpit_window_right_slide", 
 itv_cap = deferred_dataref("sim/custom/misc/itv_cap", "number",tu154_itv_cap_DRhandler)
 itv_hour = deferred_dataref("sim/custom/misc/itv_hour", "number")
 itv_min = deferred_dataref("sim/custom/misc/itv_min", "number")
-siv1 = deferred_dataref("sim/custom/misc/siv1", "number")
+--siv1 = deferred_dataref("sim/custom/misc/siv1", "number")
 tank1_cap1 = deferred_dataref("sim/custom/switchers/fuel/pump_tank1_1_cap", "number")
 tank1_cap2 = deferred_dataref("sim/custom/switchers/fuel/pump_tank1_2_cap", "number")
 tank1_cap3 = deferred_dataref("sim/custom/switchers/fuel/pump_tank1_3_cap", "number")
@@ -593,31 +593,31 @@ function itv_m_p_CMDhandler(phase, duration)
     end
 end
 
-function siv1_CMDhandler(phase, duration) 
-    if phase == 0 then
-        if siv1 < 1 then
-            siv1 = 1
-        else
-            siv1 = 0
-        end
-        if simDR_sw_sound > -1 then
-            simDR_sw_sound = -1
-        else
-            simDR_sw_sound = 0
-        end
-    end
-    if phase == 2 then
-        if simDR_shtork1 > 0 then
-            simDR_shtork1 = 0
-        end
-        if simDR_shtork2 > 0 then
-            simDR_shtork2 = 0
-        end
-        if simDR_shtork3 > 0 then
-            simDR_shtork3 = 0
-        end
-    end
-end
+-- function siv1_CMDhandler(phase, duration) 
+    -- if phase == 0 then
+        -- if siv1 < 1 then
+            -- siv1 = 1
+        -- else
+            -- siv1 = 0
+        -- end
+        -- if simDR_sw_sound > -1 then
+            -- simDR_sw_sound = -1
+        -- else
+            -- simDR_sw_sound = 0
+        -- end
+    -- end
+    -- if phase == 2 then
+        -- if simDR_shtork1 > 0 then
+            -- simDR_shtork1 = 0
+        -- end
+        -- if simDR_shtork2 > 0 then
+            -- simDR_shtork2 = 0
+        -- end
+        -- if simDR_shtork3 > 0 then
+            -- simDR_shtork3 = 0
+        -- end
+    -- end
+-- end
 
 
 itv_h_m_cmnd	= create_command("t154/itv_h_m", "T154 ITV H minus", itv_h_m_CMDhandler)
@@ -625,7 +625,7 @@ itv_h_p_cmnd	= create_command("t154/itv_h_p", "T154 ITV H plus", itv_h_p_CMDhand
 itv_m_m_cmnd	= create_command("t154/itv_m_m", "T154 ITV M minus", itv_m_m_CMDhandler)
 itv_m_p_cmnd	= create_command("t154/itv_m_p", "T154 ITV M plus", itv_m_p_CMDhandler)
 
-siv1_cmnd	= create_command("t154/siv1", "T154 SIV1 ONOFF", siv1_CMDhandler)
+--siv1_cmnd	= create_command("t154/siv1", "T154 SIV1 ONOFF", siv1_CMDhandler)
 
 function first_misc()
     
@@ -1514,17 +1514,17 @@ else
     bus27 = 0
 end
     
-if bus27 > 0 and siv1 > 0 then
-    if simDR_rv_needle_left > simDR_rv_dh_left then  
-        simDR_shtork1 = 2
-        simDR_shtork2 = 1
-        simDR_shtork3 = 2
-    else
-        simDR_shtork1 = 0
-        simDR_shtork2 = 0
-        simDR_shtork3 = 0
-    end
-end
+-- if bus27 > 0 and siv1 > 0 then
+    -- if simDR_rv_needle_left > simDR_rv_dh_left then  
+        -- simDR_shtork1 = 2
+        -- simDR_shtork2 = 1
+        -- simDR_shtork3 = 2
+    -- else
+        -- simDR_shtork1 = 0
+        -- simDR_shtork2 = 0
+        -- simDR_shtork3 = 0
+    -- end
+-- end
 
 if bus27 > 0 then
     simDR_27v_cc = bus27_cc

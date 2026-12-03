@@ -114,6 +114,7 @@ defineProperty("absu_power_cc", globalPropertyf("tu154b2/custom/absu_power_cc"))
 defineProperty("sta_type_left", globalPropertyi("tu154b2/custom/radio/ils_left"))
 defineProperty("sta_type_right", globalPropertyi("tu154b2/custom/radio/ils_right"))
 defineProperty("mag_psi", globalPropertyf("sim/flightmodel/position/mag_psi")) -- mag course
+day_night_set = globalPropertyf("tu154b2/custom/lights/day_night_set")
 -- Smart Copilot
 defineProperty("ismaster", globalPropertyf("tu154b2/crew/ismaster")) -- Master. 0 = plugin not found, 1 = slave 2 = master
 --defineProperty("hascontrol_1", globalPropertyf("tu154b2/crew/hascontrol_1")) -- Have control. 0 = plugin not found, 1 = no control 2 = has control
@@ -522,9 +523,10 @@ function update()
 		
 		-- lamps
 		if power then
-			set(pnp_sp_lamp, bool2int(mode == 4))
-			set(pnp_vor_lamp, bool2int(mode == 2 or mode == 3))
-			set(pnp_nv_lamp, bool2int(mode == 1))
+			local day_night = 1 - get(day_night_set) * 0.95
+			set(pnp_sp_lamp, bool2int(mode == 4) * day_night)
+			set(pnp_vor_lamp, bool2int(mode == 2 or mode == 3) * day_night)
+			set(pnp_nv_lamp, bool2int(mode == 1) * day_night)
 		
 		else
 			set(pnp_sp_lamp, 0)

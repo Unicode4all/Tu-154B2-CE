@@ -17564,10 +17564,6 @@ ANIM_begin
 		TRIS 4308 6
 	ANIM_end
 	ANIM_begin
-		ATTR_manip_command up_down t154/siv1
-		TRIS 4314 6
-	ANIM_end
-	ANIM_begin
 		ATTR_manip_toggle up_down 1.000000 0.000000 sim/custom/switchers/emerg_trimm_azs
 		TRIS 4320 6
 	ANIM_end

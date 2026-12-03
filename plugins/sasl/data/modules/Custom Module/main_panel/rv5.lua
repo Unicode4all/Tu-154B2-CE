@@ -1,6 +1,5 @@
 -- RV-5 радио высотомер
 defineProperty("frame_time", globalPropertyf("tu154b2/custom/time/frame_time")) -- flight time
-defineProperty("external_view", globalPropertyi("sim/graphics/view/view_is_external"))
 
 -- radio altitude
 defineProperty("altitude", globalPropertyf("sim/cockpit2/gauges/indicators/radio_altimeter_height_ft_pilot"))  -- altitude, measured by gauge
@@ -36,6 +35,10 @@ defineProperty("kontur_90th", globalPropertyi("sim/custom/b2/kontur_90th"))
 ismaster = globalPropertyf("tu154b2/crew/ismaster") -- Master. 0 = plugin not found, 1 = slave 2 = master
 defineProperty("light_lim", globalPropertyf("sim/custom/b2/rv5_1_lit_lim"))
 bank = globalPropertyf("sim/flightmodel2/position/true_phi")
+
+blind_1 = globalPropertyi("tu154b2/custom/anim/left_blind")
+blind_2 = globalPropertyi("tu154b2/custom/anim/right_blind")
+gs = globalPropertyf("sim/flightmodel/position/groundspeed")
 
 -- defineProperty("db1", globalPropertyf("tu154b2/custom/controlls/debug1"))
 -- defineProperty("db2", globalPropertyf("tu154b2/custom/controlls/debug2"))
@@ -161,6 +164,13 @@ function update()
 		set(rv5_dh_signal, vpr)
 		set(rv_angle, alt_angle_act)
 		set(rv5_alt, alt)
+		if vpr > 0 and get(gs) > 40 then
+			if get(blind_1) == 2 then
+				set(blind_1,0)
+			elseif get(blind_2) == 2 then
+				set(blind_2,0)
+			end
+		end
 	end
 
 
