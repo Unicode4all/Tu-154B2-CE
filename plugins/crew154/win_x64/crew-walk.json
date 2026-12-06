@@ -244,6 +244,7 @@
       ]
     ],
     "walkSpeedKmh": 7.0,
+    "walkSound": "../../sasl/data/modules/Custom Sounds/new_snds/WalkSound.wav",
     "y": -0.8022799470424646
   },
   "patches": [
