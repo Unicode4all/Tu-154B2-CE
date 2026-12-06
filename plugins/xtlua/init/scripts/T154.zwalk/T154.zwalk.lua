@@ -55,6 +55,9 @@ simDR_autoladder = find_dataref("sim/custom/t154gnd/autoladd")
 
 enable_walk = deferred_dataref("sim/custom/t154_camera/enable_walk", "number")
 
+-- Crew154 handles walking once the aircraft datarefs are registered.
+do return end
+
 
 simDR_oil_qty_cap = find_dataref("sim/custom/gauges/eng/oil_qty_cap")
 
