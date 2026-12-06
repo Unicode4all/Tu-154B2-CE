@@ -412,6 +412,7 @@ set(joy_value_L, 0)
 set(joy_value_R, 0)
 
 local start_timer = 0
+local last_pedal_role
 
 function update()
     crew_control.register_adapter()
@@ -429,10 +430,12 @@ function update()
 	local brake_1 = math.max(get(joy_value_L),get(joy_value))
 	local brake_2 = math.max(get(joy_value_R),get(joy_value))
 
+    local local_pedal_L = math.max(brake_1, sim_brake, left_brk)
+    local local_pedal_R = math.max(brake_2, sim_brake, right_brk)
     local crew_active = crew_control.active()
     if crew_active then
-        set(pedal_L_input, math.max(brake_1, sim_brake, left_brk))
-        set(pedal_R_input, math.max(brake_2, sim_brake, right_brk))
+        set(pedal_L_input, local_pedal_L)
+        set(pedal_R_input, local_pedal_R)
         brake_1 = get(pedal_L_result)
         brake_2 = get(pedal_R_result)
     end
@@ -601,14 +604,23 @@ function update()
 		set(r_brake_add, math.min(math.max(right_blake*(1-park_lvr),right_blake_emer)*brake_c,max_brake))
 		set(parkbrake_2, park)
 	end
-	local role = get(role_num)
-	if role == 0 then
-		set(brake_L, math.max(left_blake, brake_1, park_lvr))
-		set(brake_R, math.max(right_blake, brake_2, park_lvr))
-	elseif role == 1 then
-		set(brake_FO_L, math.max(left_blake, brake_1, park_lvr))
-		set(brake_FO_R, math.max(right_blake, brake_2, park_lvr))
-	end
+    local role = get(role_num)
+    local offline = get(ismaster) == 0
+    if role == 0 then
+        set(brake_L, math.max(local_pedal_L, park_lvr))
+        set(brake_R, math.max(local_pedal_R, park_lvr))
+    elseif offline or (master and last_pedal_role == 0) then
+        set(brake_L, 0)
+        set(brake_R, 0)
+    end
+    if role == 1 then
+        set(brake_FO_L, math.max(local_pedal_L, park_lvr))
+        set(brake_FO_R, math.max(local_pedal_R, park_lvr))
+    elseif offline or (master and last_pedal_role == 1) then
+        set(brake_FO_L, 0)
+        set(brake_FO_R, 0)
+    end
+    last_pedal_role = role
 	if crew_active and not master then
 		return
 	end
