@@ -1,3 +1,6 @@
+-- Crew154 owns walking. Leave the native camera commands unwrapped.
+do return end
+
 --replace create_command
 function deferred_command(name,desc,realFunc)
 	return replace_command(name,realFunc)
