@@ -15148,7 +15148,20 @@ ANIM_begin
 ANIM_end
 ANIM_begin
 ANIM_hide 0.000000 0.000000 sim/custom/b2/kontur_90th
-TRIS 0 25224
+#TRIS 0 25224
+TRIS 0 20607
+ANIM_begin
+	ANIM_trans_begin	none
+	ANIM_trans_key	0	-0.059999999	0.055	-0
+	ANIM_trans_key	1	-0.059999999	0.055	-0
+	ANIM_trans_end
+	ANIM_rotate_begin	0	0	-1	none
+	ANIM_rotate_key	0	-3.5001992
+	ANIM_rotate_key	1	-3.5001992
+	ANIM_rotate_end
+TRIS 20607 6
+ANIM_end
+TRIS 20613 4611
 ANIM_begin
 ANIM_hide 1.000000 1.000000 tu154b2/custom/b2/kontur_on
 TRIS 25224 456

@@ -20028,7 +20028,20 @@ IDX 15887
 IDX 15885
 IDX 15888
 IDX 15886
-TRIS 0 36390
+#TRIS 0 36390
+TRIS 0 30330
+ANIM_begin
+	ANIM_trans_begin	none
+	ANIM_trans_key	0	-0.059999999	0.055	-0
+	ANIM_trans_key	1	-0.059999999	0.055	-0
+	ANIM_trans_end
+	ANIM_rotate_begin	0	0	-1	none
+	ANIM_rotate_key	0	-3.5001992
+	ANIM_rotate_key	1	-3.5001992
+	ANIM_rotate_end
+TRIS 30330 6
+ANIM_end
+TRIS 30336 6054
 ANIM_begin
 ANIM_trans 0.000000 0.000000 0.000000 0.000000 0.045944 0.248645 0.000000 1.000000 sim/custom/b2/groza_ext
 ANIM_begin
