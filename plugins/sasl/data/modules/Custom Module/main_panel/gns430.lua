@@ -68,6 +68,8 @@ defineProperty("hascontrol_1", globalPropertyf("tu154b2/crew/hascontrol_1")) -- 
 -- defineProperty("db3", globalPropertyf("tu154b2/custom/controlls/debug3"))
 -- defineProperty("db4", globalPropertyf("tu154b2/custom/controlls/debug4"))
 
+local slaveScreen = gns430_slave({position = {0, 0, 520, 390}})
+
 local dir_arm=0
 local gps_course_prev=0
 --local gps_switchover_timer=0
@@ -421,6 +423,7 @@ sim/GPS/g430n1_ent				ENT button
 -- local side_filt=0
 -- local appr=0
 function update()
+    slaveScreen:updateRemoteScreen(get(ismaster) == 1)
 	-- local passed = get(frame_time)
 	-- local magvar=get(magv)
 	-- local wp_lat=get(gps_dest_lat)
@@ -566,6 +569,7 @@ function update()
 end
 
 function onModuleDone()
+    slaveScreen:updateRemoteScreen(false)
 	set(kill_map_fms_line,0)
 	set(gps_power, 1)
 	set(overrideGPS,0)
