@@ -1,37 +1,37 @@
 -- this is GNS supplement logic
-defineProperty("frame_time", globalPropertyf("tu154b2/custom/time/frame_time")) -- time of frame
+frame_time = globalPropertyf("tu154b2/custom/time/frame_time") -- time of frame
 
-defineProperty("show_gns", globalPropertyi("tu154b2/custom/anim/show_gns"))
-defineProperty("overrideGPS", globalPropertyi("sim/operation/override/override_gps"))
+show_gns = globalPropertyi("tu154b2/custom/anim/show_gns")
+overrideGPS = globalPropertyi("sim/operation/override/override_gps")
 
 -- source
-defineProperty("kln_on", globalPropertyi("tu154b2/custom/switchers/ovhd/kln_on"))  -- выключатель КЛН
-defineProperty("kln_power", globalPropertyi("tu154b2/custom/KLN_power"))
-defineProperty("bus27_volt_left", globalPropertyf("tu154b2/custom/elec/bus27_volt_left")) -- напряжение сети 27
-defineProperty("bus27_volt_right", globalPropertyf("tu154b2/custom/elec/bus27_volt_right")) -- напряжение сети 27
+kln_on = globalPropertyi("tu154b2/custom/switchers/ovhd/kln_on")  -- выключатель КЛН
+kln_power = globalPropertyi("tu154b2/custom/KLN_power")
+bus27_volt_left = globalPropertyf("tu154b2/custom/elec/bus27_volt_left") -- напряжение сети 27
+bus27_volt_right = globalPropertyf("tu154b2/custom/elec/bus27_volt_right") -- напряжение сети 27
 
-defineProperty("gps_course_degtm", globalPropertyf("sim/cockpit/radios/gps_course_degtm")) -- DTK magnetic
-defineProperty("gps_hdef_dot", globalPropertyf("sim/cockpit/radios/gps_hdef_dot")) -- Course dev in dots
-defineProperty("gps_fromto", globalPropertyi("sim/cockpit/radios/gps_fromto"))
-defineProperty("gps_dot", globalPropertyf("sim/cockpit/radios/gps_hdef_nm_per_dot"))
-defineProperty("ground_trk", globalPropertyf("sim/cockpit2/gauges/indicators/ground_track_mag_pilot"))
+gps_course_degtm = globalPropertyf("sim/cockpit/radios/gps_course_degtm") -- DTK magnetic
+gps_hdef_dot = globalPropertyf("sim/cockpit/radios/gps_hdef_dot") -- Course dev in dots
+gps_fromto = globalPropertyi("sim/cockpit/radios/gps_fromto")
+gps_dot = globalPropertyf("sim/cockpit/radios/gps_hdef_nm_per_dot")
+ground_trk = globalPropertyf("sim/cockpit2/gauges/indicators/ground_track_mag_pilot")
 
 -- results
-defineProperty("gps_power", globalPropertyi("sim/cockpit2/radios/actuators/gps2_power")) -- GPS power
-defineProperty("gps1_power", globalPropertyi("sim/cockpit2/radios/actuators/gps_power")) -- GPS power
-defineProperty("gns_lit", globalPropertyf("tu154b2/custom/lights/gns430_lit")) -- GPS power
+gps_power = globalPropertyi("sim/cockpit2/radios/actuators/gps2_power") -- GPS power
+gps1_power = globalPropertyi("sim/cockpit2/radios/actuators/gps_power") -- GPS power
+gns_lit = globalPropertyf("tu154b2/custom/lights/gns430_lit") -- GPS power
 
 
-defineProperty("GNS430_dtk", globalPropertyf("tu154b2/custom/SC/GNS430_dtk")) -- курс на ГНС
-defineProperty("GNS430_dev", globalPropertyf("tu154b2/custom/SC/GNS430_dev")) -- отклонение от курса на ГНС
-defineProperty("GNS430_flag", globalPropertyi("tu154b2/custom/SC/GNS430_flag")) -- отклонение от курса на ГНС
-defineProperty("GNS_direct", globalPropertyi("tu154b2/custom/SC/GNS430_dir"))
+GNS430_dtk = globalPropertyf("tu154b2/custom/SC/GNS430_dtk") -- курс на ГНС
+GNS430_dev = globalPropertyf("tu154b2/custom/SC/GNS430_dev") -- отклонение от курса на ГНС
+GNS430_flag = globalPropertyi("tu154b2/custom/SC/GNS430_flag") -- отклонение от курса на ГНС
+GNS_direct = globalPropertyi("tu154b2/custom/SC/GNS430_dir")
 
 -- animation
-defineProperty("LB_angle", globalPropertyf("tu154b2/custom/rotary/GNS430/LB_angle")) -- LB_angle
-defineProperty("LS_angle", globalPropertyf("tu154b2/custom/rotary/GNS430/LS_angle")) -- LS_angle
-defineProperty("RB_angle", globalPropertyf("tu154b2/custom/rotary/GNS430/RB_angle")) -- RB_angle
-defineProperty("RS_angle", globalPropertyf("tu154b2/custom/rotary/GNS430/RS_angle")) -- RS_angle
+LB_angle = globalPropertyf("tu154b2/custom/rotary/GNS430/LB_angle") -- LB_angle
+LS_angle = globalPropertyf("tu154b2/custom/rotary/GNS430/LS_angle") -- LS_angle
+RB_angle = globalPropertyf("tu154b2/custom/rotary/GNS430/RB_angle") -- RB_angle
+RS_angle = globalPropertyf("tu154b2/custom/rotary/GNS430/RS_angle") -- RS_angle
 
 kill_map_fms_line = globalPropertyi("sim/graphics/misc/kill_map_fms_line") --
 -- gps_dest = globalPropertyi("tu154b2/custom/radio/curr_wp")
@@ -57,16 +57,17 @@ show_taws= globalPropertyi("tu154b2/custom/anim/show_taws")
 kontur_on = globalPropertyi("tu154b2/custom/b2/kontur_on") 
 -- kontur_off = globalPropertyi("sim/custom/b2/kontur_off")
 kontur70 = globalPropertyi("sim/custom/b2/kontur_70th")
+tss_hdef = globalPropertyf("tu154b2/custom/radio/tss_hdef")
 -- z_bok = globalPropertyf("sim/custom/kontur/zbok")
 -- z_bok_nm = globalPropertyf("sim/custom/kontur/zbok_nm")
 -- Smart Copilot
-defineProperty("ismaster", globalPropertyf("tu154b2/crew/ismaster")) -- Master. 0 = plugin not found, 1 = slave 2 = master
-defineProperty("hascontrol_1", globalPropertyf("tu154b2/crew/hascontrol_1")) -- Have control. 0 = plugin not found, 1 = no control 2 = has control
--- defineProperty("dbstr", globalPropertys("tu154b2/custom/controlls/debugstr"))
--- defineProperty("db1", globalPropertyf("tu154b2/custom/controlls/debug1"))
--- defineProperty("db2", globalPropertyf("tu154b2/custom/controlls/debug2"))
--- defineProperty("db3", globalPropertyf("tu154b2/custom/controlls/debug3"))
--- defineProperty("db4", globalPropertyf("tu154b2/custom/controlls/debug4"))
+ismaster = globalPropertyf("tu154b2/crew/ismaster") -- Master. 0 = plugin not found, 1 = slave 2 = master
+hascontrol_1 = globalPropertyf("tu154b2/crew/hascontrol_1") -- Have control. 0 = plugin not found, 1 = no control 2 = has control
+-- dbstr = globalPropertys("tu154b2/custom/controlls/debugstr")
+-- db1 = globalPropertyf("tu154b2/custom/controlls/debug1")
+-- db2 = globalPropertyf("tu154b2/custom/controlls/debug2")
+-- db3 = globalPropertyf("tu154b2/custom/controlls/debug3")
+-- db4 = globalPropertyf("tu154b2/custom/controlls/debug4")
 
 include("gns430_route.lua")
 
@@ -540,7 +541,8 @@ function update()
 		-- end
 		-- gps_dest_app_prev=curr_dest_app
 		-- gps_dest_prev=curr_dest
-		local side = get(gps_hdef_dot)* 1.852* get(gps_dot) -- z--*(1-math.min(gps_switchover_timer,1))-cross*math.min(gps_switchover_timer,1) -- meters
+		local hdef = get(gps_hdef_dot)
+		local side = hdef * 1.852* get(gps_dot) -- z--*(1-math.min(gps_switchover_timer,1))-cross*math.min(gps_switchover_timer,1) -- meters
 		if get(GNS430_flag) == 1 then 
 			side = 0
 		end
@@ -553,7 +555,8 @@ function update()
 			-- set(z_bok_nm,z/1.852)
 		-- end
 		set(GNS430_dev, side) 
-		set(GNS430_dtk, gps_course)	
+		set(GNS430_dtk, gps_course)
+		set(tss_hdef,hdef)		
 		-- set variable to hide TAWS
 		local taws_show=0
 		if get(kontur70)==1 and get(show_gns)==1 then

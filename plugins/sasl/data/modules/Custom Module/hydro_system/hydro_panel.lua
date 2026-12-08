@@ -154,8 +154,8 @@ end
 local function needle_pos2 (ang_actual_prev,ang_need,dt,v_prev,k_spr,k_dmp,k_v,c_v)
 	local v_needle_max=5000*c_v
 	local e_c=(ang_need-ang_actual_prev)*k_spr
-    local v=v_prev*k_v+e_c*dt-v_prev*k_dmp
 	dt=math.min(dt,0.025)
+    local v=v_prev*k_v+e_c*dt-v_prev*k_dmp
 	if v>v_needle_max then
 		v=v_needle_max
 	elseif v<-v_needle_max then

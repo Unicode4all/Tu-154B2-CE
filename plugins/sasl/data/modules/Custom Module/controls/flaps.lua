@@ -302,74 +302,73 @@ function update()
 	local power_2 = 0
 
 	if flaps_mode_1 == 0 and flap_power then -- automatic movements
-	if drive_pos_now < flaps_pos_cmd - 0.35 then 
-		flaps_dir_1 = 1
-		power_1 = 1 - flap_desync
-	elseif drive_pos_now > flaps_pos_cmd + 0.35 then 
-		flaps_dir_1 = -1
-		power_1 = 1 - flap_desync
-	else 
-		flaps_dir_1 = 0
-	end	
+		if drive_pos_now < flaps_pos_cmd - 0.35 or (drive_pos_now ~= 45 and flaps_pos_cmd == 45) then 
+			flaps_dir_1 = 1
+			power_1 = 1 - flap_desync
+		elseif drive_pos_now > flaps_pos_cmd + 0.35 or (drive_pos_now ~= 0 and flaps_pos_cmd == 0) then 
+			flaps_dir_1 = -1
+			power_1 = 1 - flap_desync
+		else 
+			flaps_dir_1 = 0
+		end	
 	elseif flaps_mode_1 == 1 and flap_power then -- manual movements		
-	if flap_lever_pos > 40 then	
-		flaps_dir_1 = 1
-		power_1 = 1 - flap_desync
-	elseif flap_lever_pos < 5 then 
-		flaps_dir_1 = -1
-		power_1 = 1 - flap_desync
-	else 
-		flaps_dir_1 = 0 
-	end	
-
+		if flap_lever_pos > 40 then	
+			flaps_dir_1 = 1
+			power_1 = 1 - flap_desync
+		elseif flap_lever_pos < 5 then 
+			flaps_dir_1 = -1
+			power_1 = 1 - flap_desync
+		else 
+			flaps_dir_1 = 0 
+		end	
 	elseif flaps_mode_1 == -1 then  -- resync mode
-	if resync_timer>5 then 
-		resync_timer = 0
-		elseif resync_timer>0 and resync_timer<0.5 then
-		if flap_mech_L_fail>0 then
-			if flap_pos_now_R > flap_pos_now_L then 
-				flaps_dir_1 = -1
-				power_1 = 1
-			else 
-				flaps_dir_1 = 0
-				resync_timer = 0
-			end		
+		if resync_timer>5 then 
+			resync_timer = 0
+			elseif resync_timer>0 and resync_timer<0.5 then
+			if flap_mech_L_fail>0 then
+				if flap_pos_now_R > flap_pos_now_L then 
+					flaps_dir_1 = -1
+					power_1 = 1
+				else 
+					flaps_dir_1 = 0
+					resync_timer = 0
+				end		
+			else
+				if flap_pos_now_L > flap_pos_now_R then 
+					flaps_dir_1 = -1
+					power_1 = 1
+				else 
+					flaps_dir_1 = 0
+					resync_timer = 0
+				end			
+			end
+			resync_timer = resync_timer + passed
 		else
-			if flap_pos_now_L > flap_pos_now_R then 
-				flaps_dir_1 = -1
-				power_1 = 1
-			else 
-				flaps_dir_1 = 0
-				resync_timer = 0
-			end			
+			resync_timer = resync_timer + passed
 		end
-		resync_timer = resync_timer + passed
-	else
-		resync_timer = resync_timer + passed
-	end
 	end
 
 
 	if flaps_mode_2 == 0 and flap_power then -- automatic movements		
-	if drive_pos_now < flaps_pos_cmd - 0.1 then 
-		flaps_dir_2 = 1
-		power_2 = 1 - flap_desync
-	elseif drive_pos_now > flaps_pos_cmd then 
-		flaps_dir_2 = -1
-		power_2 = 1 - flap_desync
-	else 
-		flaps_dir_2 = 0
-	end
+		if drive_pos_now < flaps_pos_cmd - 0.1 or (drive_pos_now ~= 45 and flaps_pos_cmd == 45) then 
+			flaps_dir_2 = 1
+			power_2 = 1 - flap_desync
+		elseif drive_pos_now > flaps_pos_cmd or (drive_pos_now ~= 0 and flaps_pos_cmd == 0) then 
+			flaps_dir_2 = -1
+			power_2 = 1 - flap_desync
+		else 
+			flaps_dir_2 = 0
+		end
 	elseif flaps_mode_2 == 1 and flap_power then -- manual movements		
-	if flap_lever_pos > 40 then	
-		flaps_dir_2 = 1
-		power_2 = 1 - flap_desync
-	elseif flap_lever_pos < 5 then 
-		flaps_dir_2 = -1
-		power_2 = 1 - flap_desync
-	else 
-		flaps_dir_2 = 0 
-	end	
+		if flap_lever_pos > 40 then	
+			flaps_dir_2 = 1
+			power_2 = 1 - flap_desync
+		elseif flap_lever_pos < 5 then 
+			flaps_dir_2 = -1
+			power_2 = 1 - flap_desync
+		else 
+			flaps_dir_2 = 0 
+		end	
 	end
 
 	if math.abs(flap_pos_now_L - flap_pos_now_R)>2.91 then
@@ -379,14 +378,14 @@ function update()
 	drive_pos_now = drive_pos_now + passed * (flaps_dir_1 * HS1 * power_1 +  flaps_dir_2 * HS2 * power_2 )/2 * flap_SPD
 
 	-- set limits
-	if drive_pos_now >= 45 then 
-	drive_pos_now = 45
-	power_1 = 0
-	power_2 = 0
-	elseif drive_pos_now <= 0 then 
-	drive_pos_now= 0
-	power_1 = 0
-	power_2 = 0
+	if drive_pos_now > 45 then 
+		drive_pos_now = 45
+		power_1 = 0
+		power_2 = 0
+	elseif drive_pos_now < 0 then 
+		drive_pos_now= 0
+		power_1 = 0
+		power_2 = 0
 	end
 
 	if flaps_dir_1==1 then

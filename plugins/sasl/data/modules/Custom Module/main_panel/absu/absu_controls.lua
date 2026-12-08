@@ -107,7 +107,7 @@ show_gns = globalPropertyi("tu154b2/custom/anim/show_gns")
 -- GNS
 GNS430_dtk = globalPropertyf("tu154b2/custom/SC/GNS430_dtk") -- курс на ГНС
 GNS430_dev = globalPropertyf("tu154b2/custom/SC/GNS430_dev") -- отклонение от курса на ГНС
-gps_hdef_dot = globalPropertyf("sim/cockpit/radios/gps_hdef_dot")
+tss_hdef = globalPropertyf("tu154b2/custom/radio/tss_hdef")
 
 
 -- RV
@@ -924,7 +924,7 @@ function update()
 			--Bank control for GNS (uses heading and side-dev)			
 			if get(show_gns) == 1 and kln_mode then
 				local course_diff = nvu_course - get(gps_trk)
-				if get(gps_hdef_dot)>=2.499 then -- special mode for >90° SID/STAR turns with GNS, flies desired track +30° to intercept route line			
+				if get(tss_hdef)>=2.499 then -- special mode for >90° SID/STAR turns with GNS, flies desired track +30° to intercept route line			
 					course_diff = course_diff + 30
 					if course_diff > 180 then 
 						course_diff = course_diff - 360
@@ -935,7 +935,7 @@ function update()
 						course_diff=-25
 					end
 					roll_need = roll_need*3/(3+passed) + course_diff*passed/(3+passed) 
-				elseif get(gps_hdef_dot)<=-2.499 then -- special mode for <-90° SID/STAR turns with GNS			
+				elseif get(tss_hdef)<=-2.499 then -- special mode for <-90° SID/STAR turns with GNS			
 					local course_diff = course_diff - 30
 					if course_diff > 180 then 
 						course_diff = course_diff - 360

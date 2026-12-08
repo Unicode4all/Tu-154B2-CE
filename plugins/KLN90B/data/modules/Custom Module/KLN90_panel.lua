@@ -18037,21 +18037,23 @@ end
 local MASTER = get(ismaster) ~= 1
 -- Multicrew hook: keep role detection separate from the core KLN logic.
 KLN90_SC.begin_frame(not MASTER)
-set(kln_fail,fail)
 -- Multicrew hook: publish the text state after the original panel logic settles.
 KLN90_SC.publish_text(gline, bline, values["scaleline"], cagevisible)
 KLN90_SC.publish_mode(lpage, lsubpage[lpage] or 0, rpage, rsubpage[rpage] or 0)
 -- set results for Tu154 ABSU
-if get(power) == 1 then
-set(kln_course, values["DTK"])
-set(kln_dev, values["XTK"])
-set(kln_flag, values["tofrom"])
-else
-set(kln_course, 0)
-set(kln_dev, 0)
-set(kln_flag, 0)
-set(WPTalert, 0)
-set(MSGalert, 0)
+if MASTER then
+	set(kln_fail,fail)
+	if get(power) == 1 then
+		set(kln_course, values["DTK"])
+		set(kln_dev, values["XTK"])
+		set(kln_flag, values["tofrom"])
+	else
+		set(kln_course, 0)
+		set(kln_dev, 0)
+		set(kln_flag, 0)
+		set(WPTalert, 0)
+		set(MSGalert, 0)
+	end
 end
 -- else
 -- gline[1]=get(sc_gline_1)
