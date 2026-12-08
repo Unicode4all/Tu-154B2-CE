@@ -614,8 +614,8 @@ function update()
         set(brake_R, 0)
     end
     if role == 1 then
-        set(brake_FO_L, math.max(local_pedal_L, park_lvr))
-        set(brake_FO_R, math.max(local_pedal_R, park_lvr))
+        set(brake_FO_L, math.max(local_pedal_L))
+        set(brake_FO_R, math.max(local_pedal_R))
     elseif offline or (master and last_pedal_role == 1) then
         set(brake_FO_L, 0)
         set(brake_FO_R, 0)
