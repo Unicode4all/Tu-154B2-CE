@@ -392,7 +392,7 @@ local function lamps_eng1()
 	eng1_t_brt = math.max(eng1_t * lamps_brt, test_btn)
 	set(eng1_high_temp, eng1_t_brt)
 	
-	local eng1_rt = get(rt1_stop)
+	local eng1_rt = bool2int(get(rt1_stop) > 0)
 	eng1_rt_brt = math.max(eng1_rt * lamps_brt, test_btn)
 	set(eng1_stop, eng1_rt_brt)
 	
@@ -480,7 +480,7 @@ local function lamps_eng2()
 	eng2_t_brt = math.max(eng2_t * lamps_brt, test_btn)
 	set(eng2_high_temp, eng2_t_brt)
 	
-	local eng2_rt = get(rt2_stop)
+	local eng2_rt = bool2int(get(rt2_stop) > 0)
 	eng2_rt_brt = math.max(eng2_rt * lamps_brt, test_btn)
 	set(eng2_stop, eng2_rt_brt)
 	
@@ -580,7 +580,7 @@ local function lamps_eng3()
 	eng3_t_brt = math.max(eng3_t * lamps_brt, test_btn)
 	set(eng3_high_temp, eng3_t_brt)
 	
-	local eng3_rt = get(rt3_stop)
+	local eng3_rt = bool2int(get(rt3_stop) > 0)
 	eng3_rt_brt = math.max(eng3_rt * lamps_brt, test_btn)
 	set(eng3_stop, eng3_rt_brt * (1 - get(lamp_5)))
 	

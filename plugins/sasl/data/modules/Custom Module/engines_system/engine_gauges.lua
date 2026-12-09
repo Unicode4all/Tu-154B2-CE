@@ -139,9 +139,9 @@ oil_pump_otk_1 = globalPropertyi("sim/operation/failures/rel_oilpmp0")
 oil_pump_otk_2 = globalPropertyi("sim/operation/failures/rel_oilpmp1") 
 oil_pump_otk_3 = globalPropertyi("sim/operation/failures/rel_oilpmp2")
 
-nk8_temp1 = globalPropertyf("tu154b2/custom/lights/engines/egt_nk8_1")
-nk8_temp2 = globalPropertyf("tu154b2/custom/lights/engines/egt_nk8_2")
-nk8_temp3 = globalPropertyf("tu154b2/custom/lights/engines/egt_nk8_3")
+nk8_temp1 = globalPropertyf("tu154b2/custom/engines/egt_nk8_1")
+nk8_temp2 = globalPropertyf("tu154b2/custom/engines/egt_nk8_2")
+nk8_temp3 = globalPropertyf("tu154b2/custom/engines/egt_nk8_3")
 
 tvg1 = globalPropertyi("sim/custom/gauges/eng/eng1_temp_ctrl")
 tvg2 = globalPropertyi("sim/custom/gauges/eng/eng2_temp_ctrl")
@@ -601,6 +601,10 @@ local egt_1_sens=0
 local egt_2_sens=0
 local egt_3_sens=0
 
+local egt_1_rt=0
+local egt_2_rt=0
+local egt_3_rt=0
+
 local gain1=1
 local gain2=1
 local gain3=1
@@ -758,6 +762,10 @@ local function egt_gauges()
 	egt_1_sens = egt_1_sens + (egt_1_need*ice1 - egt_1_sens) * passed/5
 	egt_2_sens = egt_2_sens + (egt_2_need*ice2 - egt_2_sens) * passed/5
 	egt_3_sens = egt_3_sens + (egt_3_need*ice3 - egt_3_sens) * passed/5
+	
+	egt_1_rt = egt_1_rt + (egt_1_need*ice1 - egt_1_rt) * passed / 2
+	egt_2_rt = egt_2_rt + (egt_2_need*ice2 - egt_2_rt) * passed / 2
+	egt_3_rt = egt_3_rt + (egt_3_need*ice3 - egt_3_rt) * passed / 2
 
 	-- smooth needle movement
 	
@@ -771,9 +779,9 @@ local function egt_gauges()
 		set(sim_egt_1,egt_1_need*ice1)
 		set(sim_egt_2,egt_2_need*ice2)
 		set(sim_egt_3,egt_3_need*ice3)
-		set(nk8_temp1, egt_1_sens)
-		set(nk8_temp2, egt_2_sens)
-		set(nk8_temp3, egt_3_sens)
+		set(nk8_temp1, egt_1_rt)
+		set(nk8_temp2, egt_2_rt)
+		set(nk8_temp3, egt_3_rt)
 	else
 		egt_1_actual = get(egt_1)
 		egt_2_actual = get(egt_2)
