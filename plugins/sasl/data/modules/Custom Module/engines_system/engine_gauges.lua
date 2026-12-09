@@ -763,9 +763,9 @@ local function egt_gauges()
 	egt_2_sens = egt_2_sens + (egt_2_need*ice2 - egt_2_sens) * passed/5
 	egt_3_sens = egt_3_sens + (egt_3_need*ice3 - egt_3_sens) * passed/5
 	
-	egt_1_rt = egt_1_rt + (egt_1_need*ice1 - egt_1_rt) * passed / 2
-	egt_2_rt = egt_2_rt + (egt_2_need*ice2 - egt_2_rt) * passed / 2
-	egt_3_rt = egt_3_rt + (egt_3_need*ice3 - egt_3_rt) * passed / 2
+	egt_1_rt = egt_1_rt + (egt_1_need*ice1 - egt_1_rt) * passed / 3
+	egt_2_rt = egt_2_rt + (egt_2_need*ice2 - egt_2_rt) * passed / 3
+	egt_3_rt = egt_3_rt + (egt_3_need*ice3 - egt_3_rt) * passed / 3
 
 	-- smooth needle movement
 	

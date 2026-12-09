@@ -99,21 +99,16 @@ function update()
 	if power then
 		if get(rt1_off)==0 then	
 			if revL or start1 or get(alt)>16500 then
-				--channel 1
-				if (temp1>(temp_red-bool2int(start1)*110) and temp1 <(temp_stop-bool2int(start1)*110)) or get(test1)==1 then
-						red_eng1=red_eng1+passed*0.015*(1-bool2int(FF1<820 or (revL and get(rpm1)<63.5)))
-				elseif temp1<(temp_red - 10 - bool2int(start1)*110) and get(test1)~=1 and red_eng1>0 then
-					red_eng1=red_eng1-passed*0.015*(5-4*bool2int(get(rpm1)>55))
-					if red_eng1<0 then
-						red_eng1=0
-					end
-				-- channel 2
-				elseif temp1 >(temp_stop-bool2int(start1)*110) or get(test1)==-1 then
+				-- channel 1
+				if temp1 >(temp_stop-bool2int(start1)*110) or get(test1)==-1 then
 					red_eng1=0
 					stop_eng1=1
 					if start1 then
 						commandEnd(starter_1)
 					end
+				--channel 2
+				elseif temp1 < temp_stop-bool2int(start1)*110 then
+					red_eng1 = math.max(0,(temp1-temp_red) * 0.005) + get(test1) * 0.25
 				end
 				stop_eng1 = math.min(stop_eng1,1) -- cut fuel if warning lamp was triggered with the stop system disarmed (i.e. no reverse below 5000m)
 			else	
@@ -132,21 +127,16 @@ function update()
 
 	if get(rt2_off)==0 then	
 			if start2 or get(alt)>16500 then
-				--channel 1
-				if (temp2>(temp_red-bool2int(start2)*110) and temp2 <(temp_stop-bool2int(start2)*110)) or get(test2)==1 then
-						red_eng2=red_eng2+passed*0.015*bool2int(FF2>820)
-				elseif temp2<(temp_red - 10 -bool2int(start2)*110) and get(test2)~=1 and red_eng2>0 then
-					red_eng2=red_eng2-passed*0.015*(5-4*bool2int(get(rpm2)>55))
-					if red_eng2<0 then
-						red_eng2=0
-					end
-				-- channel 2
-				elseif temp2 >(temp_stop-bool2int(start2)*110) or get(test2)==-1 then
+				-- channel 1
+				if temp2 >(temp_stop-bool2int(start2)*110) or get(test2)==-1 then
 					red_eng2=0
 					stop_eng2=1
 					if start2 then
 						commandEnd(starter_2)
 					end
+				--channel 2
+				elseif temp2 < temp_stop-bool2int(start2)*110 then
+					red_eng2 = math.max(0,(temp2-temp_red) * 0.005) + get(test2) * 0.25
 				end
 				stop_eng2 = math.min(stop_eng2,1) -- cut fuel if warning lamp was triggered with the stop system disarmed (i.e. no reverse below 5000m)
 			else	
@@ -165,21 +155,16 @@ function update()
 		
 		if get(rt3_off)==0 then	
 			if revR or start3 or get(alt)>16500 then
-				--channel 1
-				if (temp3>(temp_red-bool2int(start3)*110) and temp3 <(temp_stop-bool2int(start3)*110)) or get(test3)==1 then
-						red_eng3=red_eng3+passed*0.015*(1-bool2int(FF3<820 or (revR and get(rpm3)<63.5)))
-				elseif temp3<(temp_red - 10 -bool2int(start3)*110) and get(test3)~=1 and red_eng3>0 then
-					red_eng3=red_eng3-passed*0.015*(5-4*bool2int(get(rpm3)>55))
-					if red_eng3<0 then
-						red_eng3=0
-					end
-				-- channel 2
-				elseif temp3 >(temp_stop-bool2int(start3)*110) or get(test3)==-1 then
+				-- channel 1
+				if temp3 >(temp_stop-bool2int(start3)*110) or get(test3)==-1 then
 					red_eng3=0
 					stop_eng3=1
 					if start3 then
 						commandEnd(starter_3)
 					end
+				--channel 2
+				elseif temp3 < temp_stop-bool2int(start3)*110 then
+					red_eng3 = math.max(0,(temp3-temp_red) * 0.005) + get(test3) * 0.25
 				end
 				stop_eng3 = math.min(stop_eng3,1) -- cut fuel if warning lamp was triggered with the stop system disarmed (i.e. no reverse below 5000m)
 			else	
