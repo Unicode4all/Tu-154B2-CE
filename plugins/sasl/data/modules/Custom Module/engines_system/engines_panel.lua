@@ -669,6 +669,8 @@ local rotary_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/metal_switc
 local rotary_sound2_R = loadSample(moduleDirectory .. '/Custom Sounds/metal_switch2_R.wav')
 local button_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/plastic_btn_R.wav')
 local cap_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/cap_R.wav')
+local three_pos_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/temp_sw_latch_L.wav')
+local three_pos_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/temp_sw_latch_R.wav')
 
 local control_ut1_last = get(control_ut1)
 local control_ut2_last = get(control_ut2)
@@ -733,8 +735,7 @@ local function check_controls(gain_L, gain_R,dist)
 	-- play sounds on change position
 	local change_but = control_ut1_sw + control_ut2_sw +control_ut3_sw +control_vibro_1_sw + control_vibro_2_sw + control_vibro_3_sw + test_lamps_swt + vibr_test_front_sw + vibr_test_back_sw - vibr_test_front_last - vibr_test_back_last
 	change_but = change_but - control_ut1_last- control_ut2_last- control_ut3_last - control_vibro_1_last - control_vibro_2_last - control_vibro_3_last - test_lamps_last
-	
-	local change_sw = vibro_pow_1_sw+vibro_pow_2_sw+vibro_pow_3_sw-vibro_pow_1_last-vibro_pow_2_last-vibro_pow_3_last+vibro_select_sw-vibro_select_last+egt_1_sw+egt_2_sw+egt_3_sw-egt_1_last-egt_2_last-egt_3_last
+	local change_sw = vibro_pow_1_sw+vibro_pow_2_sw+vibro_pow_3_sw-vibro_pow_1_last-vibro_pow_2_last-vibro_pow_3_last+egt_1_sw+egt_2_sw+egt_3_sw-egt_1_last-egt_2_last-egt_3_last
 	--change_sw =change_sw + gauges_on_1_sw + gauges_on_2_sw + gauges_on_3_sw - gauges_on_1_last - gauges_on_2_last - gauges_on_3_last
 	
 	local change_sw2=vibr_bear_sw-vibr_bear_last
@@ -746,6 +747,8 @@ local function check_controls(gain_L, gain_R,dist)
 	setSampleGain(rotary_sound2_R,gain_R*dist)
 	setSampleGain(button_sound_L,gain_L*dist)
 	setSampleGain(button_sound_R,gain_R*dist)
+	setSampleGain(three_pos_L,gain_L*dist)
+	setSampleGain(three_pos_R,gain_R*dist)
 	-- setSampleGain(cap_sound_L,gain_L*dist)
 	-- setSampleGain(cap_sound_R,gain_R*dist)
 	
@@ -760,6 +763,10 @@ local function check_controls(gain_L, gain_R,dist)
 	if change_sw2 ~= 0 then
 		playSample(rotary_sound2_L, false)
 		playSample(rotary_sound2_R, false)
+	end
+	if vibro_select_sw ~= vibro_select_last then
+		playSample(three_pos_L, false)
+		playSample(three_pos_R, false)
 	end
 	-- if caps_change ~= 0 then 
 		-- playSample(cap_sound_L, false) 

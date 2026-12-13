@@ -457,19 +457,19 @@ function update()
 		playSample(rotary_sound_R, false)
 	end
 	
-	if rotary_left2_prev~=rotary_left2 then
-		local gain_L, gain_R = inn_balance (panel_left_x, panel_left_z, x_pos, z_pos , plt_hdg)
-		gain_L=gain_L*1000
-		gain_R=gain_R*1000
-		local dist=1
-		if z_pos-panel_left_z~=0 then
-			dist=math.min(1,1/math.sqrt(math.pow(z_pos-panel_left_z,2)+math.pow(x_pos-panel_left_x,2))/dist_gain)
-		end
-		setSampleGain(cap_sound_L,gain_L*dist)
-		setSampleGain(cap_sound_R,gain_R*dist)
-		playSample(cap_sound_L, false)
-		playSample(cap_sound_R, false)
-	end
+	-- if rotary_left2_prev~=rotary_left2 then
+		-- local gain_L, gain_R = inn_balance (panel_left_x, panel_left_z, x_pos, z_pos , plt_hdg)
+		-- gain_L=gain_L*1000
+		-- gain_R=gain_R*1000
+		-- local dist=1
+		-- if z_pos-panel_left_z~=0 then
+			-- dist=math.min(1,1/math.sqrt(math.pow(z_pos-panel_left_z,2)+math.pow(x_pos-panel_left_x,2))/dist_gain)
+		-- end
+		-- setSampleGain(cap_sound_L,gain_L*dist)
+		-- setSampleGain(cap_sound_R,gain_R*dist)
+		-- playSample(cap_sound_L, false)
+		-- playSample(cap_sound_R, false)
+	-- end
 	
 	if rotary_mid_prev~=rotary_mid then
 		local gain_L, gain_R = inn_balance (panel_center_x, panel_center_z, x_pos, z_pos , plt_hdg)
@@ -485,19 +485,19 @@ function update()
 		playSample(rotary_sound_R, false)
 	end
 	
-	if rotary_nvu_prev~=rotary_nvu then
-		local gain_L, gain_R = inn_balance (panel_nvu_x, panel_nvu_z, x_pos, z_pos , plt_hdg)
-		gain_L=gain_L*1000
-		gain_R=gain_R*1000
-		local dist=1
-		if z_pos-panel_nvu_z~=0 then
-			dist=math.min(1,1/math.sqrt(math.pow(z_pos-panel_nvu_z,2)+math.pow(x_pos-panel_nvu_x,2))/dist_gain)
-		end
-		setSampleGain(cap_sound_L,gain_L*dist)
-		setSampleGain(cap_sound_R,gain_R*dist)
-		playSample(cap_sound_L, false)
-		playSample(cap_sound_R, false)
-	end
+	-- if rotary_nvu_prev~=rotary_nvu then
+		-- local gain_L, gain_R = inn_balance (panel_nvu_x, panel_nvu_z, x_pos, z_pos , plt_hdg)
+		-- gain_L=gain_L*1000
+		-- gain_R=gain_R*1000
+		-- local dist=1
+		-- if z_pos-panel_nvu_z~=0 then
+			-- dist=math.min(1,1/math.sqrt(math.pow(z_pos-panel_nvu_z,2)+math.pow(x_pos-panel_nvu_x,2))/dist_gain)
+		-- end
+		-- setSampleGain(cap_sound_L,gain_L*dist)
+		-- setSampleGain(cap_sound_R,gain_R*dist)
+		-- playSample(cap_sound_L, false)
+		-- playSample(cap_sound_R, false)
+	-- end
 	
 	if rotary_right_prev~=rotary_right then
 		local gain_L, gain_R = inn_balance (panel_right_x, panel_right_z, x_pos, z_pos , plt_hdg)
@@ -513,19 +513,19 @@ function update()
 		playSample(rotary_sound_R, false)
 	end
 	
-	if rotary_right2_prev~=rotary_right2 then
-		local gain_L, gain_R = inn_balance (panel_right_x, panel_right_z, x_pos, z_pos , plt_hdg)
-		gain_L=gain_L*1000
-		gain_R=gain_R*1000
-		local dist=1
-		if z_pos-panel_right_z~=0 then
-			dist=math.min(1,1/math.sqrt(math.pow(z_pos-panel_right_z,2)+math.pow(x_pos-panel_right_x,2))/dist_gain)
-		end
-		setSampleGain(cap_sound_L,gain_L*dist)
-		setSampleGain(cap_sound_R,gain_R*dist)
-		playSample(cap_sound_L, false)
-		playSample(cap_sound_R, false)
-	end
+	-- if rotary_right2_prev~=rotary_right2 then
+		-- local gain_L, gain_R = inn_balance (panel_right_x, panel_right_z, x_pos, z_pos , plt_hdg)
+		-- gain_L=gain_L*1000
+		-- gain_R=gain_R*1000
+		-- local dist=1
+		-- if z_pos-panel_right_z~=0 then
+			-- dist=math.min(1,1/math.sqrt(math.pow(z_pos-panel_right_z,2)+math.pow(x_pos-panel_right_x,2))/dist_gain)
+		-- end
+		-- setSampleGain(cap_sound_L,gain_L*dist)
+		-- setSampleGain(cap_sound_R,gain_R*dist)
+		-- playSample(cap_sound_L, false)
+		-- playSample(cap_sound_R, false)
+	-- end
 	
 	rotary_left_prev=rotary_left
     rotary_left2_prev= rotary_left2

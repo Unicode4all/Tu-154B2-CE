@@ -279,18 +279,30 @@ lamp_4 = globalPropertyi("tu154b2/custom/failures/lamp_6")
 spu_sw = globalPropertyi("tu154b2/custom/switchers/spu_3_source")
 
 
-local button_dn_L = loadSample(moduleDirectory .. '/Custom Sounds/absu_dn_L.wav')
-local button_up_L = loadSample(moduleDirectory .. '/Custom Sounds/absu_up_L.wav')
-local button_dn_R = loadSample(moduleDirectory .. '/Custom Sounds/absu_dn_R.wav')
-local button_up_R = loadSample(moduleDirectory .. '/Custom Sounds/absu_up_R.wav')
-local button_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/plastic_btn_L.wav')
-local button_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/plastic_btn_R.wav')
+local button_dn_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/PN-5_press_L.wav')
+local button_up_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/PN-5_release_L.wav')
+local button_dn_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/PN-5_press_R.wav')
+local button_up_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/PN-5_release_R.wav')
+local button2_dn_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/PN-6_press_L.wav')
+local button2_up_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/PN-6_release_L.wav')
+local button2_dn_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/PN-6_press_R.wav')
+local button2_up_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/PN-6_release_R.wav')
+local button_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/pn6_small_press_L.wav')
+local button_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/pn6_small_press_R.wav')
+local button_sound_rel_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/pn6_small_release_L.wav')
+local button_sound_rel_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/pn6_small_release_R.wav')
 local rotary_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/plastic_switch_L.wav')
 local switcher_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/metal_switch_L.wav')
 local cap_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/cap_L.wav')
 local rotary_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/plastic_switch_R.wav')
 local switcher_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/metal_switch_R.wav')
 local cap_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/cap_R.wav')
+local at_spd_press_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/at_sp_up_L.wav')
+local at_spd_press_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/at_sp_up_R.wav')
+local at_spd_rel_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/at_sp_dn_L.wav')
+local at_spd_rel_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/at_sp_dn_R.wav')
+local switcher_small_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/switch_small_L.wav')
+local switcher_small_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/switch_small_R.wav')
 
 local panel_left_x=-0.15086992
 local panel_left_z=-22.747082
@@ -421,7 +433,7 @@ local function buttons()
 		playSample(button_up_R, false)
 	end
 
-	if  changes_left_but_prev~=changes_left_but then
+	if  changes_left_but_prev<changes_left_but then
 		local z_pos=get(pilot_Z)
 		local z_pos=get(pilot_Z)
 		local x_pos=get(pilot_X)
@@ -439,6 +451,24 @@ local function buttons()
 		playSample(button_sound_R, false)
 	end
 	
+	if  changes_left_but_prev>changes_left_but then
+		local z_pos=get(pilot_Z)
+		local z_pos=get(pilot_Z)
+		local x_pos=get(pilot_X)
+		local plt_hdg=get(pilot_head)
+		local gain_L, gain_R = inn_balance (panel_left_x, panel_left_z, x_pos, z_pos , plt_hdg)
+		gain_L=gain_L*600
+		gain_R=gain_R*600
+		local dist=1
+		if z_pos-panel_left_z~=0 then
+			dist=math.min(1,1/math.sqrt(math.pow(z_pos-panel_left_z,2)+math.pow(x_pos-panel_left_x,2))/dist_gain)
+		end
+		setSampleGain(button_sound_L,gain_L*dist)
+		setSampleGain(button_sound_R,gain_R*dist)
+		playSample(button_sound_rel_L, false)
+		playSample(button_sound_rel_R, false)
+	end
+	
 	if  changes_right_prev<changes_right then
 		local z_pos=get(pilot_Z)
 		local z_pos=get(pilot_Z)
@@ -451,10 +481,10 @@ local function buttons()
 		if z_pos-panel_right_z~=0 then
 			dist=math.min(1,1/math.sqrt(math.pow(z_pos-panel_right_z,2)+math.pow(x_pos-panel_right_x,2))/dist_gain)
 		end
-		setSampleGain(button_dn_L,gain_L*dist)
-		setSampleGain(button_dn_R,gain_R*dist)
-		playSample(button_dn_L, false)
-		playSample(button_dn_R, false)
+		setSampleGain(button2_dn_L,gain_L*dist)
+		setSampleGain(button2_dn_R,gain_R*dist)
+		playSample(button2_dn_L, false)
+		playSample(button2_dn_R, false)
 	end
    
 	if  changes_right_prev>changes_right then
@@ -469,13 +499,13 @@ local function buttons()
 		if z_pos-panel_right_z~=0 then
 			dist=math.min(1,1/math.sqrt(math.pow(z_pos-panel_right_z,2)+math.pow(x_pos-panel_right_x,2))/dist_gain)
 		end
-		setSampleGain(button_up_L,gain_L*dist)
-		setSampleGain(button_up_R,gain_R*dist)
-		playSample(button_up_L, false)
-		playSample(button_up_R, false)
+		setSampleGain(button2_up_L,gain_L*dist)
+		setSampleGain(button2_up_R,gain_R*dist)
+		playSample(button2_up_L, false)
+		playSample(button2_up_R, false)
 	end
 
-	if  changes_right_but_prev~=changes_right_but then
+	if  changes_right_but_prev<changes_right_but then
 		local z_pos=get(pilot_Z)
 		local z_pos=get(pilot_Z)
 		local x_pos=get(pilot_X)
@@ -491,6 +521,24 @@ local function buttons()
 		setSampleGain(button_sound_R,gain_R*dist)
 		playSample(button_sound_L, false)
 		playSample(button_sound_R, false)
+	end
+	
+	if  changes_right_but_prev>changes_right_but then
+		local z_pos=get(pilot_Z)
+		local z_pos=get(pilot_Z)
+		local x_pos=get(pilot_X)
+		local plt_hdg=get(pilot_head)
+		local gain_L, gain_R = inn_balance (panel_right_x, panel_right_z, x_pos, z_pos , plt_hdg)
+		gain_L=gain_L*600
+		gain_R=gain_R*600
+		local dist=1
+		if z_pos-panel_right_z~=0 then
+			dist=math.min(1,1/math.sqrt(math.pow(z_pos-panel_right_z,2)+math.pow(x_pos-panel_right_x,2))/dist_gain)
+		end
+		setSampleGain(button_sound_L,gain_L*dist)
+		setSampleGain(button_sound_R,gain_R*dist)
+		playSample(button_sound_rel_L, false)
+		playSample(button_sound_rel_R, false)
 	end
 
 	if changes_eng_prev~=changes_eng then
@@ -530,13 +578,15 @@ local changes_right_rot_sw_prev=0
 local changes_front_sw_prev=0
 local changes_eng_sw_prev=0
 local changes_spu_prev=0
+local changes_spd_prev = 0
 
 
 local function switchers()
 
 
 	local changes_left=get(absu_nav_on) + get(absu_landing_on) + get(absu_needles_on) + get(absu_roll_ch_on) + get(absu_pitch_ch_on) + get(absu_smooth_on)
-	local changes_right=get(absu_speed_change) + get(absu_speed_off) + get(absu_speed_prepare) + get(absu_speed_us_right_left)
+	local changes_spd = get(absu_speed_change)
+	local changes_right= get(absu_speed_off) + get(absu_speed_prepare) + get(absu_speed_us_right_left)
 	local changes_left_rot=get(absu_zpu_sel)
 	local changes_right_rot=get(absu_speed_mode)
 	local changes_front=get(ZK_select) + get(nav_select) + get(vbe_select)
@@ -555,10 +605,10 @@ local function switchers()
 		if z_pos-panel_left_z~=0 then
 			dist=math.min(1,1/math.sqrt(math.pow(z_pos-panel_left_z,2)+math.pow(x_pos-panel_left_x,2))/dist_gain)
 		end
-		setSampleGain(switcher_sound_L,gain_L*dist)
-		setSampleGain(switcher_sound_R,gain_R*dist)
-		playSample(switcher_sound_L, false)
-		playSample(switcher_sound_R, false)
+		setSampleGain(switcher_small_L,gain_L*dist)
+		setSampleGain(switcher_small_R,gain_R*dist)
+		playSample(switcher_small_L, false)
+		playSample(switcher_small_R, false)
 	end
 	if changes_left_rot_sw_prev~=changes_left_rot then
 		local z_pos=get(pilot_Z)
@@ -590,10 +640,10 @@ local function switchers()
 		if z_pos-panel_right_z~=0 then
 			dist=math.min(1,1/math.sqrt(math.pow(z_pos-panel_right_z,2)+math.pow(x_pos-panel_right_x,2))/dist_gain)
 		end
-		setSampleGain(switcher_sound_L,gain_L*dist)
-		setSampleGain(switcher_sound_R,gain_R*dist)
-		playSample(switcher_sound_L, false)
-		playSample(switcher_sound_R, false)
+		setSampleGain(switcher_small_L,gain_L*dist)
+		setSampleGain(switcher_small_R,gain_R*dist)
+		playSample(switcher_small_L, false)
+		playSample(switcher_small_R, false)
 	end
 	
 	if changes_right_rot_sw_prev~=changes_right_rot then
@@ -668,6 +718,32 @@ local function switchers()
 		playSample(rotary_sound_R, false)
 	end
 	
+	if changes_spd~=changes_spd_prev then
+		local z_pos=get(pilot_Z)
+		local z_pos=get(pilot_Z)
+		local x_pos=get(pilot_X)
+		local plt_hdg=get(pilot_head)
+		local gain_L, gain_R = inn_balance (panel_right_x, panel_right_z, x_pos, z_pos , plt_hdg)
+		gain_L=gain_L*1000
+		gain_R=gain_R*1000
+		local dist=1
+		if z_pos-panel_right_z~=0 then
+			dist=math.min(1,1/math.sqrt(math.pow(z_pos-panel_right_z,2)+math.pow(x_pos-panel_right_x,2))/dist_gain)
+		end
+		
+		if changes_spd == 0 then
+			setSampleGain(at_spd_rel_L,gain_L*dist)
+			setSampleGain(at_spd_rel_R,gain_R*dist)
+			playSample(at_spd_rel_L, false)
+			playSample(at_spd_rel_R, false)
+		else
+			setSampleGain(at_spd_press_L,gain_L*dist)
+			setSampleGain(at_spd_press_R,gain_R*dist)
+			playSample(at_spd_press_R, false)
+			playSample(at_spd_press_L, false)
+		end
+	end
+	
 	changes_left_sw_prev=changes_left
 	changes_right_sw_prev=changes_right
 	changes_left_rot_sw_prev=changes_left_rot
@@ -675,6 +751,7 @@ local function switchers()
 	changes_front_sw_prev=changes_front
 	changes_eng_sw_prev=changes_eng
 	changes_spu_prev=changes_spu
+	changes_spd_prev = changes_spd
 	
 	-- pitch wheel
 

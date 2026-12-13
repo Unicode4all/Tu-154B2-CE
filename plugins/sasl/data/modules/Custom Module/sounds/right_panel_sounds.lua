@@ -19,8 +19,11 @@ local switcher_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/metal_swi
 local switcher_sound_2_R= loadSample(moduleDirectory .. '/Custom Sounds/metal_switch2_R.wav')
 local button_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/plastic_btn_R.wav')
 
-local gear_L = loadSample(moduleDirectory .. '/Custom Sounds/gear_emer_L.wav')
-local gear_R = loadSample(moduleDirectory .. '/Custom Sounds/gear_emer_R.wav')
+local gear_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/emer_gear_out_L.wav')
+local gear_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/emer_gear_out_R.wav')
+
+local gear_in_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/emer_gear_in_L.wav')
+local gear_in_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/emer_gear_in_R.wav')
 
 local panel_x=0.9786399
 local panel_z=-22.569996
@@ -137,7 +140,7 @@ function update()
 		playSample(rotary_sound_L, false)
 		playSample(rotary_sound_R, false)
 	end
-	if gear_prev<emer_gear then 		
+	if gear_prev~=emer_gear then 		
 		local z_pos=get(pilot_Z)
 		local z_pos=get(pilot_Z)
 		local x_pos=get(pilot_X)
@@ -145,14 +148,21 @@ function update()
 		local gain_L, gain_R = inn_balance (panel_x, panel_z, x_pos, z_pos , plt_hdg)
 		gain_L=gain_L*800
 		gain_R=gain_R*800
-		local dist=1
+		local dist=2
 		if z_pos-panel_z~=0 then
 			dist=math.min(1,1/math.sqrt(math.pow(z_pos-panel_z,2)+math.pow(x_pos-panel_x,2))/dist_gain)
 		end
-		setSampleGain(gear_L,gain_L*dist)
-		setSampleGain(gear_R,gain_R*dist)
-		playSample(gear_L, false)
-		playSample(gear_R, false)
+		if gear_prev<emer_gear then
+			setSampleGain(gear_L,gain_L*dist)
+			setSampleGain(gear_R,gain_R*dist)
+			playSample(gear_L, false)
+			playSample(gear_R, false)
+		else
+			setSampleGain(gear_in_L,gain_L*dist)
+			setSampleGain(gear_in_R,gain_R*dist)
+			playSample(gear_in_L, false)
+			playSample(gear_in_R, false)
+		end
 	end
 
 	changes_sw_prev=changes_sw

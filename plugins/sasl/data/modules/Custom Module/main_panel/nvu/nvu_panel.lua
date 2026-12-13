@@ -214,11 +214,11 @@ lamp_1 = globalPropertyi("tu154b2/custom/failures/lamp_8")
 lamp_2 = globalPropertyi("tu154b2/custom/failures/lamp_9")
 
 local rotary_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/plastic_switch_L.wav')
-local switcher_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/metal_switch_L.wav')
+local switcher_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/switch_small_L.wav')
 local button_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/plastic_btn_L.wav')
 
 local rotary_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/plastic_switch_R.wav')
-local switcher_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/metal_switch_R.wav')
+local switcher_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/switch_small_R.wav')
 local button_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/plastic_btn_R.wav')
 
 local panel_x=0.1375566

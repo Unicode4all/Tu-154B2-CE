@@ -146,16 +146,25 @@ main_pressure = globalPropertyi("tu154b2/custom/alarm/main_pressure") -- раз�
 local rotary_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/plastic_switch_L.wav')
 local rotary_sound2_L = loadSample(moduleDirectory .. '/Custom Sounds/plastic_gal_L.wav')
 local switcher_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/metal_switch_L.wav')
-local switcher_sound_2_L= loadSample(moduleDirectory .. '/Custom Sounds/metal_switch2_L.wav')
+local switcher_sound_2_L= loadSample(moduleDirectory .. '/Custom Sounds/new_snds/bleed_sw_L.wav')
 local cap_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/cap_L.wav')
 local button_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/plastic_btn_L.wav')
 
 local rotary_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/plastic_switch_R.wav')
 local rotary_sound2_R = loadSample(moduleDirectory .. '/Custom Sounds/plastic_gal_R.wav')
 local switcher_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/metal_switch_R.wav')
-local switcher_sound_2_R= loadSample(moduleDirectory .. '/Custom Sounds/metal_switch2_R.wav')
+local switcher_sound_2_R= loadSample(moduleDirectory .. '/Custom Sounds/new_snds/bleed_sw_R.wav')
 local cap_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/cap_R.wav')
 local button_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/plastic_btn_R.wav')
+
+local temp_latch_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/temp_sw_latch_L.wav')
+local temp_latch_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/temp_sw_latch_R.wav')
+
+local temp_hold_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/temp_sw_hold_L.wav')
+local temp_hold_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/temp_sw_hold_R.wav')
+
+local bleed_sw_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/bleed_sw_L.wav')
+local bleed_sw_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/bleed_sw_R.wav')
 
 local panel_x=0.727
 local panel_z=-20.836
@@ -652,16 +661,16 @@ local function check_switchers(gain_L, gain_R,dist)
 		playSample(switcher_sound_2_R, false)
     end
 	if change_3 ~= 0 then
-		setSampleGain(switcher_sound_L,gain_L*dist)
-		setSampleGain(switcher_sound_R,gain_R*dist)
-		setSampleGain(switcher_sound_2_L,gain_L*dist)
-		setSampleGain(switcher_sound_2_R,gain_R*dist)
+		setSampleGain(temp_latch_L,gain_L*dist)
+		setSampleGain(temp_latch_R,gain_R*dist)
+		setSampleGain(temp_hold_L,gain_L*dist)
+		setSampleGain(temp_hold_R,gain_R*dist)
 		if (cockpit_mode_set_sw==1 and cockpit_mode_set_sw~=cockpit_mode_set_last) or (cabin1_mode_set_sw ==1 and cabin1_mode_set_sw~=cabin1_mode_set_last) or (cabin2_mode_set_sw==1 and cabin2_mode_set_sw~=cabin2_mode_set_last) or (left_sys_mode_set_sw==1 and left_sys_mode_set_sw~=left_sys_mode_set_last) or (right_sys_mode_set_sw==1 and right_sys_mode_set_sw~=right_sys_mode_set_last) or (vvr_left_sw==1 and vvr_left_sw~=vvr_left_last) or (vvr_right_sw==1 and vvr_right_sw~=vvr_right_last) or (cockpit_mode_set_sw==0 and cockpit_mode_set_last==1) or (cabin1_mode_set_sw ==0 and cabin1_mode_set_last==1) or (cabin2_mode_set_sw==0 and cabin2_mode_set_last==1) or (left_sys_mode_set_sw==0 and left_sys_mode_set_last==1) or (right_sys_mode_set_sw==0 and right_sys_mode_set_last==1) or (vvr_left_sw==0 and vvr_left_last==1) or (vvr_right_sw==0 and vvr_right_last==1) then
-			playSample(switcher_sound_L, false)
-			playSample(switcher_sound_R, false)			
+			playSample(temp_latch_L, false)
+			playSample(temp_latch_R, false)			
 		else
-			playSample(switcher_sound_2_L, false)
-			playSample(switcher_sound_2_R, false)
+			playSample(temp_hold_L, false)
+			playSample(temp_hold_R, false)
 		end	
 	end
 	

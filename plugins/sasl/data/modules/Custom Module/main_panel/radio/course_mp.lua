@@ -85,7 +85,7 @@ hascontrol_1 = globalPropertyi("tu154b2/crew/hascontrol_1") -- Have control. 0 =
 local rot_small_sound = loadSample(moduleDirectory .. '/Custom Sounds/cursmp.wav')
 local button_sound = loadSample(moduleDirectory .. '/Custom Sounds/plastic_btn.wav')
 local rotary_sound = loadSample(moduleDirectory .. '/Custom Sounds/plastic_switch.wav')
-local switcher_sound = loadSample(moduleDirectory .. '/Custom Sounds/plastic_switch.wav')
+local switcher_sound = loadSample(moduleDirectory .. 'Custom Sounds/new_snds/switch_small_L.wav')
 
 
 setSampleGain(rot_small_sound, 700)
@@ -142,7 +142,7 @@ local function switchers()
 	
 	local summ = nav_mode_sw + nav_man_auto_sw + nav_mile_km_sw
 	
-	if summ ~= sw_summ_last then playSample(switcher_sound, false) end
+	--if summ ~= sw_summ_last then playSample(switcher_sound, false) end
 	
 	sw_summ_last = summ
 

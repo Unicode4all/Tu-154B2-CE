@@ -56,13 +56,15 @@ pilot_head = globalPropertyi("sim/graphics/view/pilots_head_psi")
 
 
 local rotary_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/rot_click_L.wav')
+local switcher_small_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/switch_small_L.wav')
 local switcher_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/metal_switch_L.wav')
-local button_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/plastic_btn_L.wav')
+local button_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/pn6_small_press_L.wav')
 local skrip_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/lustra_skrip_L.wav')
 
 local rotary_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/rot_click_R.wav')
+local switcher_small_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/switch_small_R.wav')
 local switcher_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/metal_switch_R.wav')
-local button_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/plastic_btn_R.wav')
+local button_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/pn6_small_press_R.wav')
 local skrip_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/lustra_skrip_R.wav')
 
 local panel_x=0.56377757
@@ -269,10 +271,28 @@ local function check_controls()
 	local msrp_main_switch_sw = get(msrp_main_switch)	
 	local mars_on_sw = get(mars_on)
 	
-	local swt = msrp_mlp_1_sw + msrp_mlp_2_sw + msrp_night_day_sw + msrp_main_switch_sw 
-	swt = swt - msrp_mlp_1_last - msrp_mlp_2_last - msrp_night_day_last - msrp_main_switch_last
+	local swt = msrp_mlp_1_sw + msrp_mlp_2_sw + msrp_night_day_sw
+	swt = swt - msrp_mlp_1_last - msrp_mlp_2_last - msrp_night_day_last
 	
 	if swt ~= 0 then  
+		local z_pos=get(pilot_Z)
+		local z_pos=get(pilot_Z)
+		local x_pos=get(pilot_X)
+		local plt_hdg=get(pilot_head)
+		local gain_L, gain_R = inn_balance (panel_x, panel_z, x_pos, z_pos , plt_hdg)
+		gain_L=gain_L*1000
+		gain_R=gain_R*1000
+		local dist=1
+		if z_pos-panel_z~=0 then
+			dist=math.min(1,1/math.sqrt(math.pow(z_pos-panel_z,2)+math.pow(x_pos-panel_x,2))/dist_gain)
+		end
+		setSampleGain(switcher_small_L,gain_L*dist)
+		setSampleGain(switcher_small_R,gain_R*dist)
+		playSample(switcher_small_L, false)
+		playSample(switcher_small_R, false)
+	
+	end
+	if msrp_main_switch_sw ~= msrp_main_switch_last then  
 		local z_pos=get(pilot_Z)
 		local z_pos=get(pilot_Z)
 		local x_pos=get(pilot_X)
@@ -290,6 +310,8 @@ local function check_controls()
 		playSample(switcher_sound_R, false)
 	
 	end
+	
+	
 	
 	local sard_cap=get(sard_1)+get(sard_2)
 	if sard_last~=sard_cap then  

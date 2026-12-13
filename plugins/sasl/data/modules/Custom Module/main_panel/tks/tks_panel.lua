@@ -41,11 +41,11 @@ pilot_head = globalPropertyi("sim/graphics/view/pilots_head_psi")
 
 
 
-local switcher_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/metal_switch_L.wav')
+local switcher_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/switch_small_L.wav')
 local switcher_2_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/metal_switch2_L.wav')
 local button_sound_L = loadSample(moduleDirectory .. '/Custom Sounds/plastic_btn_L.wav')
 
-local switcher_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/metal_switch_R.wav')
+local switcher_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/new_snds/switch_small_R.wav')
 local switcher_2_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/metal_switch2_R.wav')
 local button_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/plastic_btn_R.wav')
 
