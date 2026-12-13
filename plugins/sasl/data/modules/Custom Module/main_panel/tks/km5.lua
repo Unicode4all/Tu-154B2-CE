@@ -33,12 +33,14 @@ groundspeed = globalPropertyf("sim/flightmodel2/position/groundspeed")
 slat_heat = globalPropertyf("sim/cockpit2/ice/ice_surfce_heat_on")
 defineProperty("flux_err", globalPropertyf("tu154b2/custom/tks/flux_initial_err"))
 defineProperty("flux_err_dist", globalPropertyf("tu154b2/custom/tks/flux_initial_dist"))
+roll_a = globalPropertyf("tu154b2/custom/SC/P_dot")
 
 -- Smart Copilot
 ismaster = globalPropertyf("tu154b2/crew/ismaster") -- Master. 0 = plugin not found, 1 = slave 2 = master
 hascontrol_1 = globalPropertyf("tu154b2/crew/hascontrol_1") -- Have control. 0 = plugin not found, 1 = no control 2 = has control
 defineProperty("tks_on", globalPropertyi("tu154b2/custom/switchers/ovhd/tks_on_1")) -- выключатель ТКС 
-roll_a = globalPropertyf("sim/flightmodel/position/P_dot")
+roll_a_sim = globalPropertyf("sim/flightmodel/position/P_dot")
+contr = globalPropertyi("tu154b2/crew/hascontrol_1")
 defineProperty("roll_factor", 1)
 
 -- defineProperty("db1", globalPropertyf("tu154b2/custom/controlls/debug1"))
@@ -108,9 +110,10 @@ function update()
 	end
 	-- flux gate heading
 	local roll_err = roll_a_amp * math.sin(2*start_timer) * math.exp(-damp_timer)
-	if math.abs(get(roll_a)) > 5 then
+	local p_dot = get(roll_a)
+	if math.abs(p_dot) > 5 then
 		damp_timer = 0
-		roll_a_amp = math.random(1,2) * get(roll_a)
+		roll_a_amp = math.random(1,2) * p_dot
 	end
 	local id_head = true_mag + tilt_err + acc_err + rand_err + stand_err * stand_err_c + 5 * get(slat_heat) + roll_err
 	if id_head>360 then
@@ -164,6 +167,9 @@ if MASTER then
 
 	set(km5_needle, needle_act)
 
+end
+if get(hascontrol_1) ~= 1 then
+	set(roll_a,get(roll_a_sim))
 end
 	
 	-- set result mag course
