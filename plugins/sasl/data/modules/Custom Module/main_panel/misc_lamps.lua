@@ -127,7 +127,7 @@ anim_rud3 = globalPropertyf("tu154b2/custom/controlls/throttle_3") -- РУД 3
 lamp_1 = globalPropertyi("tu154b2/custom/failures/lamp_1")
 lamp_2 = globalPropertyi("tu154b2/custom/failures/lamp_2")
 
-
+hascontrol_1 = globalPropertyf("tu154b2/crew/hascontrol_1")
 
 
 local button_sound = loadSample(moduleDirectory .. '/Custom Sounds/plastic_btn.wav')
@@ -231,11 +231,11 @@ function update()
 	local mach = get(mach_sim)
 	
 	local over_spd = (alt_std_mtr < 7000 and ias > 600) or (alt_std_mtr >= 7000 and alt_std_mtr < 10300 and ias > 575) or (alt_std_mtr >= 10300 and mach > 0.88)
-	
-	set(speaker_speed, bool2int(over_spd))
-	
 	local speed_high_brt = math.max(bool2int(over_spd) * lamps_brt, test_btn)
-	set(speed_high, speed_high_brt)
+	if get(hascontrol_1) ~= 1 then
+		set(speaker_speed, bool2int(over_spd))	
+		set(speed_high, speed_high_brt)
+	end
 	
 	
 	-- KLN	

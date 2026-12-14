@@ -67,7 +67,7 @@ sensors_caps = globalPropertyi("tu154b2/custom/anim/sensors_caps")  -- чехл�
 --db1 = globalPropertyf("tu154b2/custom/controlls/debug1")
 
 -- Smart Copilot
-ismaster = globalPropertyf("tu154b2/crew/ismaster") -- Master. 0 = plugin not found, 1 = slave 2 = master
+--ismaster = globalPropertyf("tu154b2/crew/ismaster") -- Master. 0 = plugin not found, 1 = slave 2 = master
 hascontrol_1 = globalPropertyf("tu154b2/crew/hascontrol_1") -- Have control. 0 = plugin not found, 1 = no control 2 = has control
 
 
@@ -98,7 +98,7 @@ local p_d=get(p_q)
 
 function update()
 	
-	local MASTER = get(ismaster) ~= 1	
+	local MASTER = get(hascontrol_1) ~= 1	
 	
 	local power = bool2int(get(bus27_volt_right) > 13 and get(bus115_3_volt) > 110 and (get(auasp_on) == 1 or get(deflection_mtr_1) < 0.05) and get(uap_fail) < 6)
 	local passed = get(frame_time)

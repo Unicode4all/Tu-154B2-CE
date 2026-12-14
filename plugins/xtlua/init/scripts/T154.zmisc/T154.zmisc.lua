@@ -267,6 +267,7 @@ simDR_spoolup =  find_dataref("sim/aircraft/engine/acf_spooltime_turbine")
 simDR_seatbelts = find_dataref("tu154b2/custom/switchers/ovhd/sign_belts")
 simDR_SL_press = find_dataref("sim/weather/region/sealevel_pressure_pas")
 simDR_agl = find_dataref("sim/flightmodel/position/y_agl")
+simDR_contr = find_dataref("tu154b2/crew/hascontrol_1")
 
 cab_alt_new =  find_dataref("tu154b2/custom/gauges/airbleed/cabin_alt_new")
 cab_diff_new =  find_dataref("tu154b2/custom/gauges/airbleed/cabin_diff_new")
@@ -1121,9 +1122,10 @@ simDR_busters_cap = buster_cap
 -- end
     
     
-    
-gforce_maxn = 1 + gforce_maxn_loc 
-gforce_minn = 1 - gforce_minn_loc 
+if simDR_contr ~= 1 then
+	gforce_maxn = 1 + gforce_maxn_loc 
+	gforce_minn = 1 - gforce_minn_loc
+end
    
 if gforce_reset_butt > 0.5 then
    gforce_reset_butt_loc = gforce_reset_butt -0.5
