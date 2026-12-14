@@ -191,7 +191,7 @@ roll_spoil_L_ph = globalPropertyf("tu154b2/custom/controlls/spoil_L_phys")
 roll_spoil_R_ph = globalPropertyf("tu154b2/custom/controlls/spoil_R_phys")
 rud_coeff = globalPropertyf("tu154b2/custom/controlls/rudder_coeff")
 ua = globalPropertyf("sim/flightmodel2/misc/AoA_angle_degrees")
---db1 = globalPropertyf("tu154b2/custom/controlls/debug1")
+-- db1 = globalPropertyf("tu154b2/custom/controlls/debug1")
 
  -- initialise some datarefs
 
@@ -224,7 +224,7 @@ local pitch_joy_prev=0
 local joy_pitch2=0
 local elev_coef = get(elev_coeff)
 -- local joy_pitch2_prev=0
-local reduce=0
+local reduce=1
 local yoke_tbl = {
 {-2, -2},
 {-1, -1},
@@ -632,12 +632,13 @@ end
 	if pitch_pos_act<0 then
 		stab_aoa=-stab_aoa
 	end
-	elev_coef = -0.04408*stab_aoa + 0.6595
-	if elev_coef>1 then
-		elev_coef=1
-	elseif elev_coef<0.45 then
-		elev_coef=0.45
-	end
+	-- elev_coef = -0.04408*stab_aoa + 0.6595
+	-- if elev_coef>1 then
+		-- elev_coef=1
+	-- elseif elev_coef<0.45 then
+		-- elev_coef=0.45
+	-- end
+	elev_coef = 0.7
 	elev_coef=elev_coef*interpolate(stab_stall_tbl,get(ua))-- reduce effectiveness with stalling stab
 	local elev_left = 0 
 	local elev_right = 0 
