@@ -350,12 +350,6 @@ function update()
 		
 		if not eng1_starting and not eng2_starting and not eng3_starting and start_button and doors and starter_press > 1.5 and sys_data_tbl.auto_fuel_on > 0 and fuel_system then
 			if eng_select == 1 and power27L and rpm1 < RPM_APD_OFF then
-				failstart_1=math.random(0,0.999)
-				if failstart_1>1+math.max(-20,out_temp)/20 then
-					failstart_1=1
-				else
-					failstart_1=0
-				end
 				set(sim_ignition1, start_mode) 
 				set(sim_igniter1, start_mode)
 				eng1_start_time = time_now
@@ -368,12 +362,6 @@ function update()
 				eng2_starting_air = false
 				eng3_starting_air = false
 			elseif eng_select == 2 and power27R and rpm2 < RPM_APD_OFF then
-				failstart_2=math.random(0,0.999)
-				if failstart_2>1+math.max(-20,out_temp)/20 then
-					failstart_2=1
-				else
-					failstart_2=0
-				end
 				set(sim_ignition2, start_mode) 
 				set(sim_igniter2, start_mode)
 				eng2_start_time = time_now
@@ -385,12 +373,6 @@ function update()
 				eng2_starting_air = false
 				eng3_starting_air = false
 			elseif eng_select == 3 and power27R and rpm3 < RPM_APD_OFF then
-				failstart_3=math.random(0,0.999)
-				if failstart_3>1+math.max(-20,out_temp)/20 then
-					failstart_3=1
-				else
-					failstart_3=0
-				end
 				set(sim_ignition3, start_mode) 
 				set(sim_igniter3, start_mode)
 				eng3_start_time = time_now
@@ -435,6 +417,14 @@ function update()
 		
 		-- start fuel
 		if rpm1 >= RPM_FOR_FUEL_IN then
+			if get(fuel_in_1) == 0 then
+				failstart_1=math.random(0,0.999)
+				if failstart_1>1+math.max(-30,out_temp)/30 and heater_cur_1 < 5 then
+					failstart_1=1
+				else
+					failstart_1=0
+				end
+			end
 			set(fuel_in_1, start_mode*stop_1)
 		end
 		
@@ -502,6 +492,14 @@ function update()
 		end
 		-- start fuel
 		if rpm2 >= RPM_FOR_FUEL_IN then
+			if get(fuel_in_2) == 0 then
+				failstart_2=math.random(0,0.999)
+				if failstart_2>1+math.max(-32,out_temp)/32 and heater_cur_2 < 5 then
+					failstart_2=1
+				else
+					failstart_2=0
+				end
+			end
 			set(fuel_in_2, start_mode*stop_2)
 		end
 		
@@ -564,7 +562,16 @@ function update()
 		end		
 		-- start fuel
 		if rpm3 >= RPM_FOR_FUEL_IN then
+			if get(fuel_in_3) == 0 then
+				failstart_3=math.random(0,0.999)
+				if failstart_3>1+math.max(-30,out_temp)/30 and heater_cur_3 < 5 then
+					failstart_3=1
+				else
+					failstart_3=0
+				end
+			end
 			set(fuel_in_3, start_mode*stop_3)
+			
 		end
 		
 		-- start ignition
@@ -665,18 +672,18 @@ function update()
 		heater_cur_1 = 50*math.max(heat,air_start)*bool2int(eng1_starting or eng1_starting_air)*get(sim_ignition1)
 		set(fuel_1,interpolate(fuel_table,rpm1)-eng1_rt)
 		-- fuel is flooding the engine during a failed start
-		if failstart_1==1 and burn_1>0 then
+		if failstart_1==1 and get(fuel_in_1) > 0 then
 			overtemp_1=overtemp_1+passed
-			if overtemp_1>3 then
-				overtemp_1=3
+			if overtemp_1>4.5 then
+				overtemp_1=4.5
 			end
 		end
 		local a=-c_aero*dens*math.pow(rpm1,2)+c_q*q-c_f+c_burn*(1-math.min(1,overtemp_1)*0.5)*interpolate(burn_tbl,rpm1)*burn_1*(1-eng1_rt)*(1-failstart_1)+c_starter*interpolate(strt_tbl,rpm1)*get(start_run_1)
 		start_1=start_1+a/M_rot*passed
 		set(eng_rpm1,start_1)
-		if heat>0 then
-			failstart_1=0
-		end
+		-- if heat>0 then
+			-- failstart_1=0
+		-- end
 	else
 		set(fuel_1,1-eng1_rt)
 		start_1 = rpm1
@@ -687,22 +694,22 @@ function update()
 	if eng2_starting or (burn_2>0 and rpm2<=54.2 and sys_data_tbl.eng_fire_timer_2 < 20) then
 		heater_cur_2 = 50*math.max(heat,air_start)*bool2int(eng2_starting or eng2_starting_air)*get(sim_ignition2)
 		set(fuel_2,interpolate(fuel_table,rpm2)-eng2_rt)
-		if failstart_2==1 and burn_2>0 then
+		if failstart_2==1 and get(fuel_in_2) > 0 then
 			overtemp_2=overtemp_2+passed
-			if overtemp_2>3 then
-				overtemp_2=3
+			if overtemp_2>5 then
+				overtemp_2=5
 			end
 		end
 		local a=-c_aero*dens*math.pow(rpm2,2)+c_q*q-c_f+c_burn*(1-math.min(1,overtemp_2)*0.5)*math.min(interpolate(burn_tbl,rpm2),burn_lim)*burn_2*(1-eng2_rt)*(1-failstart_2)+c_starter*interpolate(strt_tbl,rpm2)*get(start_run_2)
-		overtemp_2=overtemp_2-passed/20
-		if overtemp_2<0 then
-			overtemp_2=0
-		end
+		-- overtemp_2=overtemp_2-passed/20
+		-- if overtemp_2<0 then
+			-- overtemp_2=0
+		-- end
 		start_2=start_2+a/M_rot*passed
 		set(eng_rpm2,start_2)
-		if heat>0 then
-			failstart_2=0
-		end
+		-- if heat>0 then
+			-- failstart_2=0
+		-- end
 	else
 		set(fuel_2,1-eng2_rt)
 		start_2 = rpm2
@@ -713,22 +720,22 @@ function update()
 	if eng3_starting or (burn_3>0 and rpm3<=54.2 and sys_data_tbl.eng_fire_timer_3 < 20) then
 		heater_cur_3 = 50*math.max(heat,air_start)*bool2int(eng3_starting or eng3_starting_air)*get(sim_ignition3)
 		set(fuel_3,interpolate(fuel_table,rpm3)-eng3_rt)
-		if failstart_3==1 and burn_3>0 then
+		if failstart_3==1 and get(fuel_in_3) > 0 then
 			overtemp_3=overtemp_3+passed
-			if overtemp_3>3 then
-				overtemp_3=3
+			if overtemp_3>5 then
+				overtemp_3=5
 			end
 		end
 		local a=-c_aero*dens*math.pow(rpm3,2)+c_q*q-c_f+c_burn*(1-math.min(1,overtemp_3)*0.5)*math.min(interpolate(burn_tbl,rpm3),burn_lim)*burn_3*(1-eng3_rt)*(1-failstart_3)+c_starter*interpolate(strt_tbl,rpm3)*get(start_run_3)
-		overtemp_3=overtemp_3-passed/20
-		if overtemp_3<0 then
-			overtemp_3=0
-		end
+		-- overtemp_3=overtemp_3-passed/20
+		-- if overtemp_3<0 then
+			-- overtemp_3=0
+		-- end
 		start_3=start_3+a/M_rot*passed
 		set(eng_rpm3,start_3)
-		if heat>0 then
-			failstart_3=0
-		end
+		-- if heat>0 then
+			-- failstart_3=0
+		-- end
 	else
 		set(fuel_3,1-eng3_rt)
 		start_3 = rpm3
@@ -775,15 +782,15 @@ function update()
 	
 	if get(ismaster) ~= 1 then 	
 		-- excess fuel is purged from the engine
-		overtemp_1=overtemp_1-passed*rpm1/200
+		overtemp_1=overtemp_1-passed*math.pow(rpm1,2) / 4000
 		if overtemp_1<0 then
 			overtemp_1=0
 		end	
-		overtemp_2=overtemp_2-passed*rpm2/200
+		overtemp_2=overtemp_2-passed*math.pow(rpm2,2) / 4000
 		if overtemp_2<0 then
 			overtemp_2=0
 		end	
-		overtemp_3=overtemp_3-passed*rpm3/200
+		overtemp_3=overtemp_3-passed*math.pow(rpm3,2) / 4000
 		if overtemp_3<0 then
 			overtemp_3=0
 		end	
