@@ -431,13 +431,13 @@ function update()
 		set(sim_pitot_heat_3, bool2int(ppd_temp_2>1)) 			
 		set(sim_pitot_heat_2, bool2int(ppd_temp_3>1))
 		--overheat
-		if ppd_temp_1>97 then
+		if ppd_temp_1>127 then
 			set(rel_ice_pitot_heat1,6)
 		end
-		if ppd_temp_2>98 then
+		if ppd_temp_2>128 then
 			set(rel_ice_pitot_heat2,6)
 		end
-		if ppd_temp_3>95 then
+		if ppd_temp_3>125 then
 			set(rel_ice_pitot_heat3,6)
 		end
 		local static_heat=bool2int(temp_cockpit>5)
