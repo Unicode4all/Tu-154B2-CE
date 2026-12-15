@@ -418,8 +418,8 @@ function update()
 		-- start fuel
 		if rpm1 >= RPM_FOR_FUEL_IN then
 			if get(fuel_in_1) == 0 then
-				failstart_1=math.random(0,0.999)
-				if failstart_1>1+math.max(-30,out_temp)/30 and heater_cur_1 < 5 then
+				failstart_1=math.random()
+				if failstart_1 < out_temp / -30 and heater_cur_1 < 5 then
 					failstart_1=1
 				else
 					failstart_1=0
@@ -493,8 +493,8 @@ function update()
 		-- start fuel
 		if rpm2 >= RPM_FOR_FUEL_IN then
 			if get(fuel_in_2) == 0 then
-				failstart_2=math.random(0,0.999)
-				if failstart_2>1+math.max(-32,out_temp)/32 and heater_cur_2 < 5 then
+				failstart_2=math.random()
+				if failstart_2 < out_temp / -30 and heater_cur_2 < 5 then
 					failstart_2=1
 				else
 					failstart_2=0
@@ -563,8 +563,8 @@ function update()
 		-- start fuel
 		if rpm3 >= RPM_FOR_FUEL_IN then
 			if get(fuel_in_3) == 0 then
-				failstart_3=math.random(0,0.999)
-				if failstart_3>1+math.max(-30,out_temp)/30 and heater_cur_3 < 5 then
+				failstart_3=math.random()
+				if failstart_3 < out_temp / -30 and heater_cur_3 < 5 then
 					failstart_3=1
 				else
 					failstart_3=0
@@ -678,7 +678,7 @@ function update()
 				overtemp_1=4.5
 			end
 		end
-		local a=-c_aero*dens*math.pow(rpm1,2)+c_q*q-c_f+c_burn*(1-math.min(1,overtemp_1)*0.5)*interpolate(burn_tbl,rpm1)*burn_1*(1-eng1_rt)*(1-failstart_1)+c_starter*interpolate(strt_tbl,rpm1)*get(start_run_1)
+		local a=-c_aero*dens*math.pow(rpm1,2)+c_q*q-c_f+c_burn*(1-bool2int(overtemp_1>0.1)*0.3)*interpolate(burn_tbl,rpm1)*burn_1*(1-eng1_rt)*(1-failstart_1)+c_starter*interpolate(strt_tbl,rpm1)*get(start_run_1)
 		start_1=start_1+a/M_rot*passed
 		set(eng_rpm1,start_1)
 		-- if heat>0 then
@@ -700,7 +700,7 @@ function update()
 				overtemp_2=5
 			end
 		end
-		local a=-c_aero*dens*math.pow(rpm2,2)+c_q*q-c_f+c_burn*(1-math.min(1,overtemp_2)*0.5)*math.min(interpolate(burn_tbl,rpm2),burn_lim)*burn_2*(1-eng2_rt)*(1-failstart_2)+c_starter*interpolate(strt_tbl,rpm2)*get(start_run_2)
+		local a=-c_aero*dens*math.pow(rpm2,2)+c_q*q-c_f+c_burn*(1-bool2int(overtemp_2>0.1)*0.3)*math.min(interpolate(burn_tbl,rpm2),burn_lim)*burn_2*(1-eng2_rt)*(1-failstart_2)+c_starter*interpolate(strt_tbl,rpm2)*get(start_run_2)
 		-- overtemp_2=overtemp_2-passed/20
 		-- if overtemp_2<0 then
 			-- overtemp_2=0
@@ -726,11 +726,7 @@ function update()
 				overtemp_3=5
 			end
 		end
-		local a=-c_aero*dens*math.pow(rpm3,2)+c_q*q-c_f+c_burn*(1-math.min(1,overtemp_3)*0.5)*math.min(interpolate(burn_tbl,rpm3),burn_lim)*burn_3*(1-eng3_rt)*(1-failstart_3)+c_starter*interpolate(strt_tbl,rpm3)*get(start_run_3)
-		-- overtemp_3=overtemp_3-passed/20
-		-- if overtemp_3<0 then
-			-- overtemp_3=0
-		-- end
+		local a=-c_aero*dens*math.pow(rpm3,2)+c_q*q-c_f+c_burn*(1-bool2int(overtemp_3>0.1)*0.3)*math.min(interpolate(burn_tbl,rpm3),burn_lim)*burn_3*(1-eng3_rt)*(1-failstart_3)+c_starter*interpolate(strt_tbl,rpm3)*get(start_run_3)
 		start_3=start_3+a/M_rot*passed
 		set(eng_rpm3,start_3)
 		-- if heat>0 then
@@ -782,15 +778,15 @@ function update()
 	
 	if get(ismaster) ~= 1 then 	
 		-- excess fuel is purged from the engine
-		overtemp_1=overtemp_1-passed*math.pow(rpm1,2) / 4000
+		overtemp_1=overtemp_1 - passed * math.pow(math.min(rpm1,20),2) / 4000
 		if overtemp_1<0 then
 			overtemp_1=0
 		end	
-		overtemp_2=overtemp_2-passed*math.pow(rpm2,2) / 4000
+		overtemp_2=overtemp_2 - passed * math.pow(math.min(rpm2,20),2) / 3500
 		if overtemp_2<0 then
 			overtemp_2=0
 		end	
-		overtemp_3=overtemp_3-passed*math.pow(rpm3,2) / 4000
+		overtemp_3=overtemp_3 - passed * math.pow(math.min(rpm3,20),2) / 4000
 		if overtemp_3<0 then
 			overtemp_3=0
 		end	
