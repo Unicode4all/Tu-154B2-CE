@@ -672,7 +672,7 @@ function update()
 		heater_cur_1 = 50*math.max(heat,air_start)*bool2int(eng1_starting or eng1_starting_air)*get(sim_ignition1)
 		set(fuel_1,interpolate(fuel_table,rpm1)-eng1_rt)
 		-- fuel is flooding the engine during a failed start
-		if failstart_1==1 and get(fuel_in_1) > 0 then
+		if failstart_1==1 and burn_1 > 0 then
 			overtemp_1=overtemp_1+passed
 			if overtemp_1>4.5 then
 				overtemp_1=4.5
@@ -694,7 +694,7 @@ function update()
 	if eng2_starting or (burn_2>0 and rpm2<=54.2 and sys_data_tbl.eng_fire_timer_2 < 20) then
 		heater_cur_2 = 50*math.max(heat,air_start)*bool2int(eng2_starting or eng2_starting_air)*get(sim_ignition2)
 		set(fuel_2,interpolate(fuel_table,rpm2)-eng2_rt)
-		if failstart_2==1 and get(fuel_in_2) > 0 then
+		if failstart_2==1 and burn_2 > 0 then
 			overtemp_2=overtemp_2+passed
 			if overtemp_2>5 then
 				overtemp_2=5
@@ -720,7 +720,7 @@ function update()
 	if eng3_starting or (burn_3>0 and rpm3<=54.2 and sys_data_tbl.eng_fire_timer_3 < 20) then
 		heater_cur_3 = 50*math.max(heat,air_start)*bool2int(eng3_starting or eng3_starting_air)*get(sim_ignition3)
 		set(fuel_3,interpolate(fuel_table,rpm3)-eng3_rt)
-		if failstart_3==1 and get(fuel_in_3) > 0 then
+		if failstart_3==1 and burn_3 > 0 then
 			overtemp_3=overtemp_3+passed
 			if overtemp_3>5 then
 				overtemp_3=5
