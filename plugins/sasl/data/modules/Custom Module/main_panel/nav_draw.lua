@@ -75,6 +75,7 @@ for i = 1, 200, 1 do
 	table.insert(nd_name_tbl, "")
 end
 local n_FMS = 0
+local n_appr = 0 -- read by the nd_route_draw callbacks, which can run before the first update()
 
 function update()
 	local wp_lat = get(lat)

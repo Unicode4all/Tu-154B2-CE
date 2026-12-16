@@ -47,7 +47,17 @@ defineProperty("SC_int_brakes_L", globalPropertyf("tu154b2/custom/SC/brakes/int_
 defineProperty("SC_int_brakes_R", globalPropertyf("tu154b2/custom/SC/brakes/int_brakes_R")) 
 
 defineProperty("SC_parkbrake", globalPropertyf("tu154b2/custom/SC/controls/parkbrake")) 
-role = globalPropertys("crew154/roles/current")
+-- Crew154 is optional. Look its role dataref up lazily (silently): without the
+-- plugin get(role) was get(nil), string.find(nil) threw every frame and aborted
+-- the whole SASL update pass (everything updated after sc_controls stopped).
+local role_ref = nil
+local function currentRole()
+	if not role_ref then
+		role_ref = sasl.findDataRef("crew154/roles/current", TYPE_STRING, true)
+	end
+	if not role_ref then return "" end
+	return sasl.getDataRef(role_ref) or ""
+end
 role_num = globalPropertyi("tu154b2/custom/crew_role")
 
 
@@ -70,7 +80,7 @@ set(override_wheel_steer, 0)
 
 function update()
 	local role_int = 0
-	local role_str = get(role)
+	local role_str = currentRole()
 	if string.find(role_str,"FO") then
 		role_int = 1
 	elseif string.find(role_str,"FE") then
