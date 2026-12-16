@@ -1,45 +1,45 @@
 -- absu failures
 
 -- failures
-defineProperty("absu_ra56_roll_fail", globalPropertyi("tu154b2/custom/failures/absu_ra56_roll_fail")) -- отказ ra56
-defineProperty("absu_ra56_pitch_fail", globalPropertyi("tu154b2/custom/failures/absu_ra56_pitch_fail")) -- отказ ra56
-defineProperty("absu_ra56_yaw_fail", globalPropertyi("tu154b2/custom/failures/absu_ra56_yaw_fail")) -- отказ ra56
+absu_ra56_roll_fail = globalPropertyi("tu154b2/custom/failures/absu_ra56_roll_fail") -- отказ ra56
+absu_ra56_pitch_fail = globalPropertyi("tu154b2/custom/failures/absu_ra56_pitch_fail") -- отказ ra56
+absu_ra56_yaw_fail = globalPropertyi("tu154b2/custom/failures/absu_ra56_yaw_fail") -- отказ ra56
 
-defineProperty("absu_at1_fail", globalPropertyi("tu154b2/custom/failures/absu_at_chan1_fail")) -- отказ AT
-defineProperty("absu_at2_fail", globalPropertyi("tu154b2/custom/failures/absu_at_chan2_fail")) -- отказ AT
+absu_at1_fail = globalPropertyi("tu154b2/custom/failures/absu_at_chan1_fail") -- отказ AT
+absu_at2_fail = globalPropertyi("tu154b2/custom/failures/absu_at_chan2_fail") -- отказ AT
 
-defineProperty("absu_contr_roll_fail", globalPropertyi("tu154b2/custom/failures/absu_contr_roll_fail")) -- отказ бокового управления
-defineProperty("absu_contr_pitch_fail", globalPropertyi("tu154b2/custom/failures/absu_contr_pitch_fail")) -- отказ продольного управления
-defineProperty("absu_calc_toga_fail", globalPropertyi("tu154b2/custom/failures/absu_calc_toga_fail")) -- отказ вычислителя УХОД
+absu_contr_roll_fail = globalPropertyi("tu154b2/custom/failures/absu_contr_roll_fail") -- отказ бокового управления
+absu_contr_pitch_fail = globalPropertyi("tu154b2/custom/failures/absu_contr_pitch_fail") -- отказ продольного управления
+absu_calc_toga_fail = globalPropertyi("tu154b2/custom/failures/absu_calc_toga_fail") -- отказ вычислителя УХОД
 
-defineProperty("absu_calc_roll_fail", globalPropertyi("tu154b2/custom/failures/absu_calc_roll_fail")) -- отказ бокового канала СТУ
-defineProperty("absu_calc_pitch_fail", globalPropertyi("tu154b2/custom/failures/absu_calc_pitch_fail")) -- отказ продольного канала СТУ
+absu_calc_roll_fail = globalPropertyi("tu154b2/custom/failures/absu_calc_roll_fail") -- отказ бокового канала СТУ
+absu_calc_pitch_fail = globalPropertyi("tu154b2/custom/failures/absu_calc_pitch_fail") -- отказ продольного канала СТУ
 
 
 -- define sources
-defineProperty("frame_time", globalPropertyf("tu154b2/custom/time/frame_time")) -- flight time
-defineProperty("failures_enabled", globalPropertyi("tu154b2/custom/failures/failures_enabled"))
+frame_time = globalPropertyf("tu154b2/custom/time/frame_time") -- flight time
+failures_enabled = globalPropertyi("tu154b2/custom/failures/failures_enabled")
 
 -- Smart Copilot
-defineProperty("ismaster", globalPropertyf("tu154b2/crew/ismaster")) -- Master. 0 = plugin not found, 1 = slave 2 = master
-defineProperty("hascontrol_1", globalPropertyf("tu154b2/crew/hascontrol_1")) -- Have control. 0 = plugin not found, 1 = no control 2 = has control
+ismaster = globalPropertyf("tu154b2/crew/ismaster") -- Master. 0 = plugin not found, 1 = slave 2 = master
+hascontrol_1 = globalPropertyf("tu154b2/crew/hascontrol_1") -- Have control. 0 = plugin not found, 1 = no control 2 = has control
 
-defineProperty("mgv_thet_2", globalPropertyf("tu154b2/custom/gyro/ahz_pitch_int_L"))
-defineProperty("mgv_thet_3", globalPropertyf("tu154b2/custom/gyro/ahz_pitch_int_R"))
-defineProperty("mgv_thet_1", globalPropertyf("tu154b2/custom/gyro/mgv_contr_pitch"))
-defineProperty("mgv_gam_2", globalPropertyf("tu154b2/custom/bkk/pkp_roll_left")) -- крен на АГР + в право
-defineProperty("mgv_gam_3", globalPropertyf("tu154b2/custom/bkk/pkp_roll_right")) -- крен на АГР + в право
-defineProperty("mgv_gam_1", globalPropertyf("tu154b2/custom/gyro/mgv_contr_roll")) -- крен на АГР + в право
-defineProperty("rel_trim_elv", globalPropertyi("sim/operation/failures/rel_trim_elv"))
-defineProperty("elev_trimm_1_pk", globalPropertyi("sim/custom/b2/elev_trimm_1_pk")) -- 
-defineProperty("elev_trimm_2_pk", globalPropertyi("sim/custom/b2/elev_trimm_2_pk")) -- 
+mgv_thet_2 = globalPropertyf("tu154b2/custom/gyro/ahz_pitch_int_L")
+mgv_thet_3 = globalPropertyf("tu154b2/custom/gyro/ahz_pitch_int_R")
+mgv_thet_1 = globalPropertyf("tu154b2/custom/gyro/mgv_contr_pitch")
+mgv_gam_2 = globalPropertyf("tu154b2/custom/bkk/pkp_roll_left") -- крен на АГР + в право
+mgv_gam_3 = globalPropertyf("tu154b2/custom/bkk/pkp_roll_right") -- крен на АГР + в право
+mgv_gam_1 = globalPropertyf("tu154b2/custom/gyro/mgv_contr_roll") -- крен на АГР + в право
+rel_trim_elv = globalPropertyi("sim/operation/failures/rel_trim_elv")
+elev_trimm_1_pk = globalPropertyi("sim/custom/b2/elev_trimm_1_pk") -- 
+elev_trimm_2_pk = globalPropertyi("sim/custom/b2/elev_trimm_2_pk") -- 
 
-defineProperty("db1", globalPropertyf("tu154b2/custom/controlls/debug1"))
-defineProperty("db2", globalPropertyf("tu154b2/custom/controlls/debug2"))
-defineProperty("db3", globalPropertyf("tu154b2/custom/controlls/debug3"))
-defineProperty("db4", globalPropertyf("tu154b2/custom/controlls/debug4"))
-defineProperty("db5", globalPropertyf("tu154b2/custom/controlls/debug5"))
-defineProperty("db6", globalPropertyf("tu154b2/custom/controlls/debug6"))
+-- db1 = globalPropertyf("tu154b2/custom/controlls/debug1")
+-- db2 = globalPropertyf("tu154b2/custom/controlls/debug2")
+-- db3 = globalPropertyf("tu154b2/custom/controlls/debug3")
+-- db4 = globalPropertyf("tu154b2/custom/controlls/debug4")
+-- db5 = globalPropertyf("tu154b2/custom/controlls/debug5")
+-- db6 = globalPropertyf("tu154b2/custom/controlls/debug6")
 
 absu_svk_tbl.bdg_tet_1_drive_fail = 0 
 absu_svk_tbl.bdg_tet_2_drive_fail = 0 

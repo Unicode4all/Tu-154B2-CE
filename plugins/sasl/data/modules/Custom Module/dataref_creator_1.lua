@@ -142,7 +142,8 @@ createGlobalPropertyi("tu154b2/custom/controll/parking_brake", 0) -- ручка 
 createGlobalPropertyi("tu154b2/custom/controll/emerg_gear_ext", 0) -- ручка аварийного выпуска шасси
 createGlobalPropertyf("tu154b2/custom/controll/flaps_lever", 0) -- ручка выпуска закрылок. 0-45
 createGlobalPropertyi("tu154b2/custom/controll/gear_lever", 0) -- ручка выпуска шасси. -1 - уборка, 0 - нейтр, +1 - выпуск
-createGlobalPropertyi("tu154b2/custom/controll/elev_trimm_switcher", 0) -- ручка управления триммером РВ. -1 - пикирование, 0 - нейтр, +1 кабрирование
+createGlobalPropertyi("tu154b2/custom/controll/elev_trimm_switcher_L", 0) -- ручка управления триммером РВ. -1 - пикирование, 0 - нейтр, +1 кабрирование
+createGlobalPropertyi("tu154b2/custom/controll/elev_trimm_switcher_R", 0) -- ручка управления триммером РВ. -1 - пикирование, 0 - нейтр, +1 кабрирование
 createGlobalPropertyi("tu154b2/custom/controll/stab_man_cap", 0) -- крышка управления стабилизатором
 createGlobalPropertyi("tu154b2/custom/controll/stab_manual", 0) -- ручное уплавение стабилизатором. 0 - нейтр, +1 - кабрирование
 createGlobalPropertyi("tu154b2/custom/controll/stab_setting", 1) -- положение центровки для стаба. 0 - З, 1 - С, 2 - П
@@ -1482,10 +1483,14 @@ createGlobalPropertyi("tu154b2/custom/lights/left_pkp_set", 0)
 createGlobalPropertyi("tu154b2/custom/lights/right_pkp_set", 0)
 createGlobalPropertyf("tu154b2/custom/lights/left_pkp", 0)
 createGlobalPropertyf("tu154b2/custom/lights/right_pkp", 0)
-createGlobalPropertyf("tu154b2/custom/controlls/debug1", 1)
-createGlobalPropertyf("tu154b2/custom/controlls/debug2", 1)
-createGlobalPropertyf("tu154b2/custom/controlls/debug3", 1)
-createGlobalPropertyf("tu154b2/custom/controlls/debug4", 1)
-createGlobalPropertyf("tu154b2/custom/controlls/debug5", 1)
-createGlobalPropertyf("tu154b2/custom/controlls/debug6", 1)
-createGlobalPropertys("tu154b2/custom/controlls/debugstr")
+createGlobalPropertyi("tu154b2/custom/buttons/absu_ko_left", 0)
+createGlobalPropertyi("tu154b2/custom/buttons/absu_ko_right", 0)
+createGlobalPropertyi("tu154b2/custom/buttons/absu_uchod_left", 0)
+createGlobalPropertyi("tu154b2/custom/buttons/absu_uchod_right", 0)
+-- createGlobalPropertyf("tu154b2/custom/controlls/debug1", 1)
+-- createGlobalPropertyf("tu154b2/custom/controlls/debug2", 1)
+-- createGlobalPropertyf("tu154b2/custom/controlls/debug3", 1)
+-- createGlobalPropertyf("tu154b2/custom/controlls/debug4", 1)
+-- createGlobalPropertyf("tu154b2/custom/controlls/debug5", 1)
+-- createGlobalPropertyf("tu154b2/custom/controlls/debug6", 1)
+-- createGlobalPropertys("tu154b2/custom/controlls/debugstr")

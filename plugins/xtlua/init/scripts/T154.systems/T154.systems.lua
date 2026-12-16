@@ -602,13 +602,13 @@ function absu_reset_CMDhandler(phase, duration)
     end
 end
 
-function absu_toga_CMDhandler(phase, duration) 
-    if phase == 0 then
-            simDR_absu_toga = 1
-    elseif phase == 2 then
-            simDR_absu_toga = 0
-    end
-end
+-- function absu_toga_CMDhandler(phase, duration) 
+    -- if phase == 0 then
+            -- simDR_absu_toga = 1
+    -- elseif phase == 2 then
+            -- simDR_absu_toga = 0
+    -- end
+-- end
 
 function absu_stab_CMDhandler(phase, duration) 
     if phase == 0 then
@@ -757,7 +757,7 @@ absu_pos_cmnd	= create_command("t154/absu/pos", "ABSU LDG Switch", absu_pos_CMDh
 absu_nav_cmnd	= create_command("t154/absu/nav", "ABSU NAV Switch", absu_nav_CMDhandler)
 absu_dir_cmnd	= create_command("t154/absu/dir", "ABSU FD Switch", absu_dir_CMDhandler)
 absu_stab_cmnd	= create_command("t154/absu/stab", "ABSU STAB", absu_stab_CMDhandler)
-absu_toga_cmnd	= create_command("t154/absu/toga", "ABSU Go Around", absu_toga_CMDhandler)
+--absu_toga_cmnd	= create_command("t154/absu/toga", "ABSU Go Around", absu_toga_CMDhandler)
 absu_speedup_cmnd	= create_command("t154/absu/at_up", "ABSU AT Speed INC", absu_speed_up_CMDhandler)
 absu_speeddn_cmnd	= create_command("t154/absu/at_dn", "ABSU AT Speed DEC", absu_speed_dn_CMDhandler)
 absu_pitchup_cmnd	= create_command("t154/absu/pitch_up", "ABSU Pitch Up", absu_pitch_up_CMDhandler)

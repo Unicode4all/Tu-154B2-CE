@@ -21,7 +21,7 @@ overr = globalPropertyf("sim/operation/override/override_control_surfaces") -- o
 -- controls
 speedbrake_ratio = globalPropertyf("sim/cockpit2/controls/speedbrake_ratio") -- sim speedbrake lever
 
-elev_trimm_sw = globalPropertyi("tu154b2/custom/controll/elev_trimm_switcher") -- ручка управления триммером РВ. -1 - пикирование, 0 - нейтр, +1 кабрирование
+--elev_trimm_sw = globalPropertyi("tu154b2/custom/controll/elev_trimm_switcher") -- ручка управления триммером РВ. -1 - пикирование, 0 - нейтр, +1 кабрирование
 ail_trimm_sw = globalPropertyi("tu154b2/custom/controll/ail_trimm_sw") -- переключатель триммера элеронов
 rudd_trimm_sw = globalPropertyi("tu154b2/custom/controll/rudd_trimm_sw") -- переключатель триммера РН
 

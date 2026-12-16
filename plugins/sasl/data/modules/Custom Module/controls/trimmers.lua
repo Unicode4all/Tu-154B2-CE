@@ -4,7 +4,8 @@
 
 
 -- controls
-elev_trimm_sw = globalPropertyi("tu154b2/custom/controll/elev_trimm_switcher") -- ручка управления триммером РВ. -1 - пикирование, 0 - нейтр, +1 кабрирование
+elev_trimm_sw = globalPropertyi("tu154b2/custom/controll/elev_trimm_switcher_L") -- ручка управления триммером РВ. -1 - пикирование, 0 - нейтр, +1 кабрирование
+elev_trimm_sw2 = globalPropertyi("tu154b2/custom/controll/elev_trimm_switcher_R")
 ail_trimm_sw = globalPropertyi("tu154b2/custom/controll/ail_trimm_sw") -- переключатель триммера элеронов
 rudd_trimm_sw = globalPropertyi("tu154b2/custom/controll/rudd_trimm_sw") -- переключатель триммера РН
 
@@ -77,6 +78,8 @@ ail_trim_sim = globalPropertyf("sim/flightmodel2/controls/aileron_trim")
 elev_trim_sim = globalPropertyf("sim/flightmodel2/controls/elevator_trim")
 rud_trim_sim = globalPropertyf("sim/flightmodel2/controls/rudder_trim")
 
+role = globalPropertyi("tu154b2/custom/crew_role")
+
 -- sound
 local trimm_up = loadSample(moduleDirectory .. '/Custom Sounds/trimm_up.wav')
 local trimm_down = loadSample(moduleDirectory .. '/Custom Sounds/trimm_down.wav')
@@ -141,7 +144,7 @@ function update()
 	local CC_27L = get(ctr_27_L_cc)
 	local CC_27R = get(ctr_27_R_cc)
 	
-	local elev_tr_sw = get(elev_trimm_sw)
+	local elev_tr_sw = get(elev_trimm_sw) + get(elev_trimm_sw2)
 	local emer_tr_sw = get(emerg_elev_trimm)
 	local absu_tr_pt = get(absu_pitch_trimm)
 	
@@ -315,11 +318,17 @@ end
 pitch_UP_comm = findCommand("sim/flight_controls/pitch_trim_up")
 function pitch_UP_hnd(phase)  -- for all commands phase equals: 0 on press; 1 while holding; 2 on release
 	if (1 == phase or 0 == phase) then
-		set(elev_trimm_sw, 1)
-		--if 0 == phase then playSample(trimm_up, false) end
+		if get(role) == 0 then
+			set(elev_trimm_sw, 1)
+		elseif get(role) == 1 then
+			set(elev_trimm_sw2, 1)
+		end
 	else
-		set(elev_trimm_sw, 0)
-		--playSample(trimm_ctr, false)
+		if get(role) == 0 then
+			set(elev_trimm_sw, 0)
+		elseif get(role) == 1 then
+			set(elev_trimm_sw2, 0)
+		end
     end
 return 0
 end
@@ -329,11 +338,17 @@ registerCommandHandler(pitch_UP_comm, 0, pitch_UP_hnd)
 pitch_DOWN_comm = findCommand("sim/flight_controls/pitch_trim_down")
 function pitch_DOWN_hnd(phase)  -- for all commands phase equals: 0 on press; 1 while holding; 2 on release
 	if (1 == phase or 0 == phase) then
-		set(elev_trimm_sw, -1)
-		--if 0 == phase then playSample(trimm_down, false) end
+		if get(role) == 0 then
+			set(elev_trimm_sw, -1)
+		elseif get(role) == 1 then
+			set(elev_trimm_sw2, -1)
+		end
 	else
-		set(elev_trimm_sw, 0)
-		--playSample(trimm_ctr, false)
+		if get(role) == 0 then
+			set(elev_trimm_sw, 0)
+		elseif get(role) == 1 then
+			set(elev_trimm_sw2, 0)
+		end
     end
 return 0
 end

@@ -104,8 +104,8 @@ apd_working_2 = globalPropertyf("tu154b2/custom/start/apd_working_2") -- раб�
 apd_working_3 = globalPropertyf("tu154b2/custom/start/apd_working_3") -- работа системы запуска
 
 gear2_deflect = globalProperty("sim/flightmodel2/gear/tire_vertical_deflection_mtr[1]") 
-db1 = globalPropertyf("tu154b2/custom/controlls/debug1")
---db2 = globalPropertyf("tu154b2/custom/controlls/debug2")
+-- db1 = globalPropertyf("tu154b2/custom/controlls/debug1")
+-- db2 = globalPropertyf("tu154b2/custom/controlls/debug2")
 sim_engine_on_fire4 = globalPropertyi("sim/operation/failures/rel_engfir3") 
 fire_sys_cc = globalPropertyf("tu154b2/custom/fire/fire_sys_cc")
 apu_cool_fail = globalPropertyi("tu154b2/custom/failures/apu_fail_oil_cooler")

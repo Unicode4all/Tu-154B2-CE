@@ -1,101 +1,101 @@
 -- this is auto-throttle logic
 
 -- sources
-defineProperty("ias_left", globalPropertyf("tu154b2/custom/gauges/speed/ias_left")) -- приборная скорость КВС
-defineProperty("ias_right", globalPropertyf("tu154b2/custom/gauges/speed/ias_right")) -- приборная скорость 2П
+ias_left = globalPropertyf("tu154b2/custom/gauges/speed/ias_left") -- приборная скорость КВС
+ias_right = globalPropertyf("tu154b2/custom/gauges/speed/ias_right") -- приборная скорость 2П
 
 -- controls
-defineProperty("absu_speed_change", globalPropertyi("tu154b2/custom/switchers/console/absu_speed_change")) -- ручка изменения скорости. 
-defineProperty("absu_speed_off", globalPropertyi("tu154b2/custom/switchers/console/absu_speed_off")) -- отключение 1 и 2
-defineProperty("absu_speed_prepare", globalPropertyi("tu154b2/custom/switchers/console/absu_speed_prepare")) -- подготовка
-defineProperty("absu_speed_us_right_left", globalPropertyi("tu154b2/custom/switchers/console/absu_speed_us_right_left")) -- подготовка
+absu_speed_change = globalPropertyi("tu154b2/custom/switchers/console/absu_speed_change") -- ручка изменения скорости. 
+absu_speed_off = globalPropertyi("tu154b2/custom/switchers/console/absu_speed_off") -- отключение 1 и 2
+absu_speed_prepare = globalPropertyi("tu154b2/custom/switchers/console/absu_speed_prepare") -- подготовка
+absu_speed_us_right_left = globalPropertyi("tu154b2/custom/switchers/console/absu_speed_us_right_left") -- подготовка
 
-defineProperty("absu_stab_speed", globalPropertyi("tu154b2/custom/buttons/console/absu_stab_speed")) -- кнопка C на панели АБСУ
-defineProperty("absu_throt_off_1", globalPropertyi("tu154b2/custom/buttons/console/absu_throt_off_1")) -- кнопка откл Г1 на панели АБСУ
-defineProperty("absu_throt_off_2", globalPropertyi("tu154b2/custom/buttons/console/absu_throt_off_2")) -- кнопка откл Г2 на панели АБСУ
-defineProperty("absu_throt_off_3", globalPropertyi("tu154b2/custom/buttons/console/absu_throt_off_3")) -- кнопка откл Г3 на панели АБСУ
+absu_stab_speed = globalPropertyi("tu154b2/custom/buttons/console/absu_stab_speed") -- кнопка C на панели АБСУ
+absu_throt_off_1 = globalPropertyi("tu154b2/custom/buttons/console/absu_throt_off_1") -- кнопка откл Г1 на панели АБСУ
+absu_throt_off_2 = globalPropertyi("tu154b2/custom/buttons/console/absu_throt_off_2") -- кнопка откл Г2 на панели АБСУ
+absu_throt_off_3 = globalPropertyi("tu154b2/custom/buttons/console/absu_throt_off_3") -- кнопка откл Г3 на панели АБСУ
 
-defineProperty("anim_rud1", globalPropertyf("tu154b2/custom/controlls/throttle_1")) -- РУД 1
-defineProperty("anim_rud2", globalPropertyf("tu154b2/custom/controlls/throttle_2")) -- РУД 2
-defineProperty("anim_rud3", globalPropertyf("tu154b2/custom/controlls/throttle_3")) -- РУД 3
+anim_rud1 = globalPropertyf("tu154b2/custom/controlls/throttle_1") -- РУД 1
+anim_rud2 = globalPropertyf("tu154b2/custom/controlls/throttle_2") -- РУД 2
+anim_rud3 = globalPropertyf("tu154b2/custom/controlls/throttle_3") -- РУД 3
 
---defineProperty("tro_comm_1", globalPropertyf("sim/flightmodel/engine/ENGN_thro[0]"))
---defineProperty("tro_comm_2", globalPropertyf("sim/flightmodel/engine/ENGN_thro[1]"))
---defineProperty("tro_comm_3", globalPropertyf("sim/flightmodel/engine/ENGN_thro[2]"))
+--tro_comm_1 = globalPropertyf("sim/flightmodel/engine/ENGN_thro[0]")
+--tro_comm_2 = globalPropertyf("sim/flightmodel/engine/ENGN_thro[1]")
+--tro_comm_3 = globalPropertyf("sim/flightmodel/engine/ENGN_thro[2]")
 
-defineProperty("tro_comm_1", globalPropertyf("tu154b2/custom/SC/engine/ENGN_thro_0")) 
-defineProperty("tro_comm_2", globalPropertyf("tu154b2/custom/SC/engine/ENGN_thro_1")) 
-defineProperty("tro_comm_3", globalPropertyf("tu154b2/custom/SC/engine/ENGN_thro_2"))
+tro_comm_1 = globalPropertyf("tu154b2/custom/SC/engine/ENGN_thro_0") 
+tro_comm_2 = globalPropertyf("tu154b2/custom/SC/engine/ENGN_thro_1") 
+tro_comm_3 = globalPropertyf("tu154b2/custom/SC/engine/ENGN_thro_2")
 
 
-defineProperty("absu_nav_on", globalPropertyi("tu154b2/custom/switchers/console/absu_nav_on")) -- стрелки навигация
-defineProperty("absu_landing_on", globalPropertyi("tu154b2/custom/switchers/console/absu_landing_on")) -- стрелки посадка
+absu_nav_on = globalPropertyi("tu154b2/custom/switchers/console/absu_nav_on") -- стрелки навигация
+absu_landing_on = globalPropertyi("tu154b2/custom/switchers/console/absu_landing_on") -- стрелки посадка
 
-defineProperty("roll_main_mode", globalPropertyi("tu154b2/custom/absu/roll_main_mode")) -- основной режим АБСУ по крену. 0 - выкл, 1 - штурвальный - 2 - стаб
-defineProperty("pitch_main_mode", globalPropertyi("tu154b2/custom/absu/pitch_main_mode")) -- основной режим АБСУ по тангажу. 0 - выкл, 1 - штурвальный - 2 - стаб
+roll_main_mode = globalPropertyi("tu154b2/custom/absu/roll_main_mode") -- основной режим АБСУ по крену. 0 - выкл, 1 - штурвальный - 2 - стаб
+pitch_main_mode = globalPropertyi("tu154b2/custom/absu/pitch_main_mode") -- основной режим АБСУ по тангажу. 0 - выкл, 1 - штурвальный - 2 - стаб
 
---defineProperty("roll_sub_mode", globalPropertyi("tu154b2/custom/absu/roll_sub_mode")) -- режим АБСУ по крену. 0 - выкл, 1 - стаб, 2 - ЗК, 3 - НВУ, 4 - АЗ1, 5 - АЗ2, 6 - заход, 7 - уход, 10 - арм ЗАХОД
-defineProperty("pitch_sub_mode", globalPropertyi("tu154b2/custom/absu/pitch_sub_mode")) -- режим АБСУ по тангажу. 0 - выкл, 1 - стаб, 2 - V, 3 - M, 4 - H, 5 - глисс, 6 - уход, 10 - арм ГЛИСС
+--roll_sub_mode = globalPropertyi("tu154b2/custom/absu/roll_sub_mode") -- режим АБСУ по крену. 0 - выкл, 1 - стаб, 2 - ЗК, 3 - НВУ, 4 - АЗ1, 5 - АЗ2, 6 - заход, 7 - уход, 10 - арм ЗАХОД
+pitch_sub_mode = globalPropertyi("tu154b2/custom/absu/pitch_sub_mode") -- режим АБСУ по тангажу. 0 - выкл, 1 - стаб, 2 - V, 3 - M, 4 - H, 5 - глисс, 6 - уход, 10 - арм ГЛИСС
 
 -- power
-defineProperty("bus27_volt_left", globalPropertyf("tu154b2/custom/elec/bus27_volt_left"))
-defineProperty("bus27_volt_right", globalPropertyf("tu154b2/custom/elec/bus27_volt_right"))
+bus27_volt_left = globalPropertyf("tu154b2/custom/elec/bus27_volt_left")
+bus27_volt_right = globalPropertyf("tu154b2/custom/elec/bus27_volt_right")
 
-defineProperty("bus36_volt_left", globalPropertyf("tu154b2/custom/elec/bus36_volt_left"))
+bus36_volt_left = globalPropertyf("tu154b2/custom/elec/bus36_volt_left")
 
-defineProperty("bus115_1_volt", globalPropertyf("tu154b2/custom/elec/bus115_1_volt"))
+bus115_1_volt = globalPropertyf("tu154b2/custom/elec/bus115_1_volt")
 
-defineProperty("absu_at_power_cc", globalPropertyf("tu154b2/custom/absu_at_power_cc")) -- потребление тока АБСУ
-
-
+absu_at_power_cc = globalPropertyf("tu154b2/custom/absu_at_power_cc") -- потребление тока АБСУ
 
 
-defineProperty("frame_time", globalPropertyf("tu154b2/custom/time/frame_time")) -- time of frame
+
+
+frame_time = globalPropertyf("tu154b2/custom/time/frame_time") -- time of frame
 
 -- results
-defineProperty("ias_yellow_left", globalPropertyf("tu154b2/custom/gauges/speed/ias_yellow_left")) -- желтый маркер на индкиторе скорости КВС
-defineProperty("ias_yellow_right", globalPropertyf("tu154b2/custom/gauges/speed/ias_yellow_right")) -- желтый маркер на индкиторе скорости 2П
+ias_yellow_left = globalPropertyf("tu154b2/custom/gauges/speed/ias_yellow_left") -- желтый маркер на индкиторе скорости КВС
+ias_yellow_right = globalPropertyf("tu154b2/custom/gauges/speed/ias_yellow_right") -- желтый маркер на индкиторе скорости 2П
 
 
-defineProperty("absu_at_dif_left", globalPropertyf("tu154b2/custom/absu_at_dif_left")) -- разность скоростей для индикации на ПКП
-defineProperty("absu_at_dif_right", globalPropertyf("tu154b2/custom/absu_at_dif_right")) -- разность скоростей для индикации на ПКП
+absu_at_dif_left = globalPropertyf("tu154b2/custom/absu_at_dif_left") -- разность скоростей для индикации на ПКП
+absu_at_dif_right = globalPropertyf("tu154b2/custom/absu_at_dif_right") -- разность скоростей для индикации на ПКП
 
 
-defineProperty("rud_1_spd", globalPropertyf("tu154b2/custom/absu/rud_1_spd")) -- скорость изменения положения рычага
-defineProperty("rud_2_spd", globalPropertyf("tu154b2/custom/absu/rud_2_spd")) -- скорость изменения положения рычага
-defineProperty("rud_3_spd", globalPropertyf("tu154b2/custom/absu/rud_3_spd")) -- скорость изменения положения рычага
+rud_1_spd = globalPropertyf("tu154b2/custom/absu/rud_1_spd") -- скорость изменения положения рычага
+rud_2_spd = globalPropertyf("tu154b2/custom/absu/rud_2_spd") -- скорость изменения положения рычага
+rud_3_spd = globalPropertyf("tu154b2/custom/absu/rud_3_spd") -- скорость изменения положения рычага
 
-defineProperty("stu_mode", globalPropertyi("tu154b2/custom/absu/stu_mode")) -- режимы автомата тяги 0 - выкл, 1 - вкл, 2 - готов, 3 стаб, 4 - уход	
-defineProperty("toga_command", globalPropertyi("tu154b2/custom/absu/toga_comm")) -- 	режим УХОД
+stu_mode = globalPropertyi("tu154b2/custom/absu/stu_mode") -- режимы автомата тяги 0 - выкл, 1 - вкл, 2 - готов, 3 стаб, 4 - уход	
+toga_command = globalPropertyi("tu154b2/custom/absu/toga_comm") -- 	режим УХОД
 
 
 -- Smart Copilot
-defineProperty("ismaster", globalPropertyf("tu154b2/crew/ismaster")) -- Master. 0 = plugin not found, 1 = slave 2 = master
-defineProperty("hascontrol_1", globalPropertyf("tu154b2/crew/hascontrol_1")) -- Have control. 0 = plugin not found, 1 = no control 2 = has control
+ismaster = globalPropertyf("tu154b2/crew/ismaster") -- Master. 0 = plugin not found, 1 = slave 2 = master
+hascontrol_1 = globalPropertyf("tu154b2/crew/hascontrol_1") -- Have control. 0 = plugin not found, 1 = no control 2 = has control
 
 -- failures
-defineProperty("absu_at1_fail", globalPropertyi("tu154b2/custom/failures/absu_at1_fail")) -- отказ AT
-defineProperty("absu_at2_fail", globalPropertyi("tu154b2/custom/failures/absu_at2_fail")) -- отказ AT
-defineProperty("absu_at_fail", globalPropertyi("tu154b2/custom/failures/absu_at_fail"))
+absu_at1_fail = globalPropertyi("tu154b2/custom/failures/absu_at1_fail") -- отказ AT
+absu_at2_fail = globalPropertyi("tu154b2/custom/failures/absu_at2_fail") -- отказ AT
+absu_at_fail = globalPropertyi("tu154b2/custom/failures/absu_at_fail")
 
 -- XP 11.10 fix
-defineProperty("sim_vers", globalPropertyi("sim/version/xplane_internal_version")) -- версия сима
+sim_vers = globalPropertyi("sim/version/xplane_internal_version") -- версия сима
 
 
-defineProperty("absu_thro1_lit", globalPropertyi("tu154b2/custom/lights/button/absu_thro1"))
-defineProperty("absu_thro2_lit", globalPropertyi("tu154b2/custom/lights/button/absu_thro2"))
-defineProperty("absu_thro3_lit", globalPropertyi("tu154b2/custom/lights/button/absu_thro3"))
-defineProperty("absu_spd_btn_lit", globalPropertyi("tu154b2/custom/lights/button/absu_stab_spd"))
-defineProperty("g_ax", globalPropertyf("sim/flightmodel2/misc/gforce_axil"))
-defineProperty("bkk_pitch", globalPropertyf("tu154b2/custom/bkk/bkk_pitch"))
-defineProperty("throttle_lock", globalPropertyf("tu154b2/custom/controlls/throttle_lock"))
-defineProperty("at_fail_signal", globalPropertyi("tu154b2/custom/absu/at_fail_signal")) -- сигнал на сирену
-defineProperty("man_at", globalPropertyi("tu154b2/custom/failures/absu_man_at"))
-defineProperty("at_blocked", globalPropertyi("tu154b2/custom/failures/absu_at_blocked"))
-defineProperty("absu_power_cc", globalPropertyf("tu154b2/custom/absu_power_cc")) -- потребление тока АБСУ
-defineProperty("vkv2_fail", globalPropertyi("tu154b2/custom/failures/absu_speed_fail"))
--- defineProperty("db1", globalPropertyf("tu154b2/custom/controlls/debug1"))
--- defineProperty("db2", globalPropertyf("tu154b2/custom/controlls/debug2"))
+absu_thro1_lit = globalPropertyi("tu154b2/custom/lights/button/absu_thro1")
+absu_thro2_lit = globalPropertyi("tu154b2/custom/lights/button/absu_thro2")
+absu_thro3_lit = globalPropertyi("tu154b2/custom/lights/button/absu_thro3")
+absu_spd_btn_lit = globalPropertyi("tu154b2/custom/lights/button/absu_stab_spd")
+g_ax = globalPropertyf("sim/flightmodel2/misc/gforce_axil")
+bkk_pitch = globalPropertyf("tu154b2/custom/bkk/bkk_pitch")
+throttle_lock = globalPropertyf("tu154b2/custom/controlls/throttle_lock")
+at_fail_signal = globalPropertyi("tu154b2/custom/absu/at_fail_signal") -- сигнал на сирену
+man_at = globalPropertyi("tu154b2/custom/failures/absu_man_at")
+at_blocked = globalPropertyi("tu154b2/custom/failures/absu_at_blocked")
+absu_power_cc = globalPropertyf("tu154b2/custom/absu_power_cc") -- потребление тока АБСУ
+vkv2_fail = globalPropertyi("tu154b2/custom/failures/absu_speed_fail")
+-- db1 = globalPropertyf("tu154b2/custom/controlls/debug1")
+-- db2 = globalPropertyf("tu154b2/custom/controlls/debug2")
 
 local AT_mode = 0 -- 0 = off, 1 = sync spd, 2 = prepare, 3 = work, 4 = TOGA
 

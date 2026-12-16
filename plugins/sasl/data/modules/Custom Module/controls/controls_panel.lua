@@ -27,7 +27,8 @@ buster_on_2 = globalPropertyi("tu154b2/custom/switchers/console/buster_on_2") --
 buster_on_3 = globalPropertyi("tu154b2/custom/switchers/console/buster_on_3") -- выключатель бустера
 busters_cap = globalPropertyi("tu154b2/custom/switchers/console/busters_cap") -- крышка выключателей бустеров
 
-elev_trimm_switcher = globalPropertyi("tu154b2/custom/controll/elev_trimm_switcher") -- ручка управления триммером РВ. -1 - пикирование, 0 - нейтр, +1 кабрирование
+elev_trimm_switcher = globalPropertyi("tu154b2/custom/controll/elev_trimm_switcher_L") -- ручка управления триммером РВ. -1 - пикирование, 0 - нейтр, +1 кабрирование
+elev_trimm_switcher2 = globalPropertyi("tu154b2/custom/controll/elev_trimm_switcher_R") -- ручка управления триммером РВ. -1 - пикирование, 0 - нейтр, +1 кабрирование
 
 emerg_elev_trimm = globalPropertyi("tu154b2/custom/switchers/console/emerg_elev_trimm") -- аварийное управление триммером
 emerg_elev_trimm_cap = globalPropertyi("tu154b2/custom/switchers/console/emerg_elev_trimm_cap") -- аварийное управление триммером
@@ -614,6 +615,7 @@ local emer_elev_prev_sw=0
 local nosewheel_turn_enable_prev=0
 local azs_prev=0
 local trimm_prev=0
+local trimm_prev2=0
 
 
 local function caps_check()
@@ -628,6 +630,7 @@ local function caps_check()
 	local flaps_sel_cap_sw = get(flaps_sel_cap)
 	local emerg_elev_trimm_cap_sw = get(emerg_elev_trimm_cap)
 	local trimm=get(elev_trimm_switcher)
+	local trimm2=get(elev_trimm_switcher2)
 	
 	if busters_cap_sw == 0 and get(buster_on_1) * get(buster_on_2) * get(buster_on_3) == 0 then 
 		set(busters_cap, 1) 
@@ -747,12 +750,31 @@ local function caps_check()
 		playSample(trimm_sound_R, false)
 	end
 	
+	if trimm_prev2~=trimm2 then	
+		local z_pos=get(pilot_Z)
+		local z_pos=get(pilot_Z)
+		local x_pos=get(pilot_X)
+		local plt_hdg=get(pilot_head)
+		local gain_L, gain_R = inn_balance (-yoke_x, yoke_z, x_pos, z_pos , plt_hdg)
+		gain_L=gain_L*1000
+		gain_R=gain_R*1000
+		local dist=1
+		if z_pos-yoke_z~=0 then
+			dist=math.min(1,1/math.sqrt(math.pow(z_pos-yoke_z,2)+math.pow(x_pos+yoke_x,2))/dist_gain)
+		end
+		setSampleGain(trimm_sound_L,gain_L*dist)
+		setSampleGain(trimm_sound_R,gain_R*dist)
+		playSample(trimm_sound_L, false)
+		playSample(trimm_sound_R, false)
+	end
+	
 	changes_glare_prev=changes_glare
 	changes_ovhd_prev=changes_ovhd
     changes_ovhd_left_prev=changes_ovhd_left
     changes_bust_prev=changes_bust
 	emer_elev_prev=emerg_elev_trimm_cap_sw
 	trimm_prev=trimm
+	trimm_prev2=trimm2
 	
 	-- set switchers under caps
 	if nosewheel_turn_cap_sw == 0 then set(nosewheel_turn_sel, 0) end

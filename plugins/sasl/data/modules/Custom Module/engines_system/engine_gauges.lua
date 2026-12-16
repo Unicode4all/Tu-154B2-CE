@@ -242,7 +242,7 @@ knd_3 = globalPropertyf("tu154b2/custom/engines/knd_3")
 -- db1 = globalPropertyf("tu154b2/custom/controlls/debug1")
 -- db2 = globalPropertyf("tu154b2/custom/controlls/debug2")
 -- db3 = globalPropertyf("tu154b2/custom/controlls/debug3")
-db4 = globalPropertyf("tu154b2/custom/controlls/debug4")
+-- db4 = globalPropertyf("tu154b2/custom/controlls/debug4")
 
 sys_data_tbl.eng_oil_p_1 = 0
 sys_data_tbl.eng_oil_p_2 = 0

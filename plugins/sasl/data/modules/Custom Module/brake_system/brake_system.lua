@@ -433,13 +433,16 @@ function update()
     local local_pedal_L = math.max(brake_1, sim_brake, left_brk)
     local local_pedal_R = math.max(brake_2, sim_brake, right_brk)
     local crew_active = crew_control.active()
+	local role = get(role_num)
+	if role == 0 then
+		if brake_1 > 0.8 and brake_2 > 0.8 then set(parking_brake, 0) end -- release park lever, if pedals pressed.
+	end
     if crew_active then
         set(pedal_L_input, local_pedal_L)
         set(pedal_R_input, local_pedal_R)
         brake_1 = get(pedal_L_result)
         brake_2 = get(pedal_R_result)
     end
-
 	
 	--[[
 	-- define numbers of pedal axies, if any
@@ -604,7 +607,6 @@ function update()
 		set(r_brake_add, math.min(math.max(right_blake*(1-park_lvr),right_blake_emer)*brake_c,max_brake))
 		set(parkbrake_2, park)
 	end
-    local role = get(role_num)
     local offline = get(ismaster) == 0
     if role == 0 then
         set(brake_L, math.max(local_pedal_L, park_lvr))
@@ -726,10 +728,7 @@ if have_control then
 	set(int_brakes_R, math.max(right_blake, park))
 	set(gear2_chock, blocks)
 	set(gear3_chock, blocks)
-	
-	if brake_1 > 0.8 and brake_2 > 0.8 then set(parking_brake, 0) end -- release park lever, if pedals pressed.
-	
-	
+
 end
 
 	

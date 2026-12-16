@@ -54,7 +54,7 @@ disp_brt = globalProperty("sim/cockpit2/switches/instrument_brightness_ratio[0]"
 
 -- defineProperty("db1", globalPropertyf("tu154b2/custom/controlls/debug1"))
 -- defineProperty("db2", globalPropertyf("tu154b2/custom/controlls/debug2"))
-defineProperty("db3", globalPropertyf("tu154b2/custom/controlls/debug3"))
+-- defineProperty("db3", globalPropertyf("tu154b2/custom/controlls/debug3"))
 
 local knob_1_prev=0
 local knob_2_prev=0

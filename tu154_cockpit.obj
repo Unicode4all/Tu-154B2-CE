@@ -17671,12 +17671,12 @@ ANIM_begin
 			TRIS 4626 336
 			ANIM_begin
 				ANIM_hide 0.000000 0.000000 tu154b2/custom/anim/show_yokes
-				ATTR_manip_command button sim/engines/TOGA_power
+				ATTR_manip_push button 1 0 tu154b2/custom/buttons/absu_uchod_right
 				TRIS 4962 6
 			ANIM_end
 			ANIM_begin
 				ANIM_hide 0.000000 0.000000 tu154b2/custom/anim/show_yokes
-				ATTR_manip_command button sim/autopilot/fdir_toggle
+				ATTR_manip_push button 1 0 tu154b2/custom/buttons/absu_ko_right
 				TRIS 4968 6
 			ANIM_end
 		ANIM_end
@@ -17711,12 +17711,12 @@ ANIM_begin
 			ANIM_end
 			ANIM_begin
 				ANIM_hide 0.000000 0.000000 tu154b2/custom/anim/show_yokes
-				ATTR_manip_command button sim/engines/TOGA_power
+				ATTR_manip_push button 1 0 tu154b2/custom/buttons/absu_uchod_left
 				TRIS 5436 6
 			ANIM_end
 			ANIM_begin
 				ANIM_hide 0.000000 0.000000 tu154b2/custom/anim/show_yokes
-				ATTR_manip_command button sim/autopilot/fdir_toggle
+				ATTR_manip_push button 1 0 tu154b2/custom/buttons/absu_ko_left
 				TRIS 5442 6
 			ANIM_end
 		ANIM_end

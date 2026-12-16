@@ -162556,7 +162556,7 @@ IDX	147515
 										ANIM_begin
 										ANIM_trans	0.49436	-21.329201	1.6106	0.49436	-21.329201	1.6106
 										ANIM_rotate	1	0	0	90.00021	90.00021
-										ANIM_trans_begin	CMND=sim/autopilot/fdir_toggle
+										ANIM_trans_begin	tu154b2/custom/buttons/absu_ko_left
 										ANIM_trans_key	0	0	0	-0
 										ANIM_trans_key	1	0	0	-0.004
 										ANIM_trans_end
@@ -162565,7 +162565,7 @@ IDX	147515
 										ANIM_begin
 										ANIM_trans	0.49436	-21.329201	1.6106	0.49436	-21.329201	1.6106
 										ANIM_rotate	1	0	0	90.00021	90.00021
-										ANIM_trans_begin	CMND=sim/engines/TOGA_power
+										ANIM_trans_begin	tu154b2/custom/buttons/absu_uchod_left
 										ANIM_trans_key	0	0	0	-0
 										ANIM_trans_key	1	0	0	-0.004
 										ANIM_trans_end
@@ -162587,7 +162587,7 @@ IDX	147515
 												ANIM_rotate	0	1	0	117.94852	117.94852
 												ANIM_rotate	0	0	-1	-5.7633825	-5.7633825
 												ANIM_rotate	1	0	0	93.468324	93.468324
-												ANIM_rotate_begin	0	1	-0	tu154b2/custom/controll/elev_trimm_switcher
+												ANIM_rotate_begin	0	1	-0	tu154b2/custom/controll/elev_trimm_switcher_L
 												ANIM_rotate_key	0	0
 												ANIM_rotate_key	1	20.000238
 												ANIM_rotate_end
@@ -162629,7 +162629,7 @@ IDX	147515
 										ANIM_begin
 										ANIM_trans	-0.5043	-21.329201	1.6106	-0.5043	-21.329201	1.6106
 										ANIM_rotate	1	0	0	90.00021	90.00021
-										ANIM_trans_begin	CMND=sim/autopilot/fdir_toggle
+										ANIM_trans_begin	tu154b2/custom/buttons/absu_ko_right
 										ANIM_trans_key	0	0	0	-0
 										ANIM_trans_key	1	0	0	-0.004
 										ANIM_trans_end
@@ -162638,7 +162638,7 @@ IDX	147515
 										ANIM_begin
 										ANIM_trans	-0.5043	-21.329201	1.6106	-0.5043	-21.329201	1.6106
 										ANIM_rotate	1	0	0	90.00021	90.00021
-										ANIM_trans_begin	CMND=sim/engines/TOGA_power
+										ANIM_trans_begin	tu154b2/custom/buttons/absu_uchod_right
 										ANIM_trans_key	0	0	0	-0
 										ANIM_trans_key	1	0	0	-0.004
 										ANIM_trans_end
@@ -162649,7 +162649,7 @@ IDX	147515
 												ANIM_rotate	0	1	0	61.539678	61.539678
 												ANIM_rotate	0	0	-1	1.3481697	1.3481697
 												ANIM_rotate	1	0	0	87.735881	87.735881
-												ANIM_rotate_begin	0	1	-0	tu154b2/custom/controll/elev_trimm_switcher
+												ANIM_rotate_begin	0	1	-0	tu154b2/custom/controll/elev_trimm_switcher_R
 												ANIM_rotate_key	0	0
 												ANIM_rotate_key	1	20.000238
 												ANIM_rotate_end

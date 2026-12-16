@@ -201,7 +201,8 @@ tks_fail_left = globalPropertyi("tu154b2/custom/tks/fail_left") -- флаг от
 tks_fail_right = globalPropertyi("tu154b2/custom/tks/fail_right") -- флаг отказа
 
 
-elev_trimm_switcher = globalPropertyi("tu154b2/custom/controll/elev_trimm_switcher") -- ручка управления триммером РВ. -1 - пикирование, 0 - нейтр, +1 кабрирование
+elev_trimm_switcher = globalPropertyi("tu154b2/custom/controll/elev_trimm_switcher_L") -- ручка управления триммером РВ. -1 - пикирование, 0 - нейтр, +1 кабрирование
+elev_trimm_switcher2 = globalPropertyi("tu154b2/custom/controll/elev_trimm_switcher_R") -- ручка управления триммером РВ. -1 - пикирование, 0 - нейтр, +1 кабрирование
 emerg_elev_trimm = globalPropertyi("tu154b2/custom/switchers/console/emerg_elev_trimm") -- аварийное управление триммером
 
 
@@ -991,7 +992,7 @@ local function lamps()
 	-- panel lamps
 	
 	local elev_tr_now = get(int_pitch_trim)
-	local trim_fail = bool2int(get(pitch_main_mode) == 2 and get(elev_trimm_switcher) ~= 0)
+	local trim_fail = bool2int(get(pitch_main_mode) == 2 and (get(elev_trimm_switcher) ~= 0 or get(elev_trimm_switcher2) ~= 0))
 	elev_tr_last = elev_tr_now
 	
 	local wrong_trimm_brt = math.max(trim_fail * lamps_brt * day_night, test_btn)

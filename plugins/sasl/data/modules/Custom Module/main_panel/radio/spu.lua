@@ -89,7 +89,7 @@ com2_volume = globalPropertyf("sim/cockpit2/radios/actuators/audio_volume_com2")
 
 rsbn_dot = globalPropertyi("tu154b2/custom/rsbn/morse_dot")
 rsbn_dash = globalPropertyi("tu154b2/custom/rsbn/morse_dash")
-db1 = globalPropertyf("tu154b2/custom/controlls/debug1")
+-- db1 = globalPropertyf("tu154b2/custom/controlls/debug1")
 
 
 local switch_sound = loadSample(moduleDirectory .. '/Custom Sounds/metal_switch.wav')
