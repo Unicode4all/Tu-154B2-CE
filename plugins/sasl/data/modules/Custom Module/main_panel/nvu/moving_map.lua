@@ -211,10 +211,12 @@ local MARK_OFFSET = 22
 --local pa3_rt = sasl.gl.createRenderTarget(size[1], size[2])
 local pa3_custom_scroll = nil
 
-local pa3_shader = sasl.gl.createShaderProgram()
-sasl.gl.loadShader(pa3_shader, "pa3_handdrawn_vert.glsl", SHADER_TYPE_VERTEX)
+-- Not used yet (no useShader/uniforms anywhere). pa3_handdrawn_vert.glsl is GLSL 330,
+-- which the macOS GL 2.1 bridge cannot compile, so loading it only produced log errors.
+--local pa3_shader = sasl.gl.createShaderProgram()
+--sasl.gl.loadShader(pa3_shader, "pa3_handdrawn_vert.glsl", SHADER_TYPE_VERTEX)
 --sasl.gl.loadShader(pa3_shader, "pa3_handdrawn_frag.glsl", SHADER_TYPE_FRAGMENT)
-sasl.gl.linkShaderProgram(pa3_shader)
+--sasl.gl.linkShaderProgram(pa3_shader)
 
 
 local save_scroll_cmd = sasl.createCommand("tu154b2/custom/nvu/pa3/save_scroll", "Save scroll to image")
@@ -2402,10 +2404,12 @@ function drawArrivalTransition(y_legEnd, y_chartTop, lastLeg)
     sasl.gl.restoreInternalLineState()
 end
 
-local map_shader = sasl.gl.createShaderProgram()
-sasl.gl.loadShader(map_shader, "pa3_handdrawn_vert.glsl", SHADER_TYPE_VERTEX)
+-- Not used yet (no useShader/uniforms anywhere). pa3_handdrawn_vert.glsl is GLSL 330,
+-- which the macOS GL 2.1 bridge cannot compile, so loading it only produced log errors.
+--local map_shader = sasl.gl.createShaderProgram()
+--sasl.gl.loadShader(map_shader, "pa3_handdrawn_vert.glsl", SHADER_TYPE_VERTEX)
 --sasl.gl.loadShader(map_shader, "pa3_handdrawn_frag.glsl", SHADER_TYPE_FRAGMENT)
-sasl.gl.linkShaderProgram(map_shader)
+--sasl.gl.linkShaderProgram(map_shader)
 
 function drawMap()
     -- Skip rendering if map doesn't need redraw (already rendered to tiles)

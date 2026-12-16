@@ -126,7 +126,16 @@ FF_2 = globalProperty("sim/cockpit2/engine/indicators/fuel_flow_kg_sec[1]") -- F
 FF_3 = globalProperty("sim/cockpit2/engine/indicators/fuel_flow_kg_sec[2]") -- FF from sim kg/second
 true_airspeed = globalPropertyf("sim/flightmodel2/position/true_airspeed")
 spread = globalPropertyf("tu154b2/custom/engines/thro_spread")
-pushback = globalPropertyi("bp/connected")
+-- BetterPushback is optional. Look its dataref up lazily (silently), so a
+-- missing plugin does not turn get(pushback) into get(nil) -> SASL trying to
+-- load a "pushback" component every frame.
+local pushback_ref = nil
+local function pushbackConnected()
+	if not pushback_ref then
+		pushback_ref = sasl.findDataRef("bp/connected", TYPE_INT, true)
+	end
+	return pushback_ref ~= nil and sasl.getDataRef(pushback_ref) == 1
+end
 
 bleed_1 = globalPropertyf("tu154b2/custom/bleedair/eng_1_bleed")
 bleed_2 = globalPropertyf("tu154b2/custom/bleedair/eng_2_bleed")
@@ -909,7 +918,7 @@ function update()
 		--set(db2,climb_corr)
 		local idle_rt=interpolate(idle_rat_tbl,alt_baro/1000)
 		-- reduce thrust during pushback
-		local pbConnect = get(pushback) == 1
+		local pbConnect = pushbackConnected()
 		local push=1
 		if pbConnect then
 			push=1-0.7
