@@ -63,7 +63,8 @@ function update()
 	-- force fast update on mode switch or gain/elevation change
 	local mode = get(rls_mode)
 	local rad_gain = get(gain)
-	if mode ~= mode_prev or tiltRad ~= tilt_prev or rad_gain ~= gain_prev then
+	-- MAP probes terrain directly. Changing tilt would restart its grid every frame.
+	if mode ~= mode_prev or (mode ~= 1 and tiltRad ~= tilt_prev) or rad_gain ~= gain_prev then
 		frameInterval = 1
 		frameCounter = 0
 		currentColumn = 1

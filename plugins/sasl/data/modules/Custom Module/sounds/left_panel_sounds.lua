@@ -87,6 +87,61 @@ local function inn_balance (src_x, src_z, x, z , cam_hdg)
 end
 
 
+local latun = "tu154b2/custom/latun/"
+local samples = moduleDirectory .. "/Custom Sounds/"
+local head = "sim/graphics/view/pilots_head_"
+local headX, headY, headZ = globalPropertyf(head.."x"), globalPropertyf(head.."y"), globalPropertyf(head.."z")
+local yaw, pitch, roll = globalPropertyf(head.."psi"), globalPropertyf(head.."the"), globalPropertyf(head.."phi")
+
+-- ANIM_trans pivots in kremniy.obj are in metres. Convert the unrotated
+-- attachment and the aircraft reference CG in tu154.acf from feet.
+local mountY = (6.70 - 1.00) * 0.3048
+local mountZ = (68.58 - 73.70) * 0.3048
+local latunSounds = {
+    {ref=globalPropertyi(latun .. "controls/power"), x=-0.97089, y=-1.94353, z=-20.96964,
+        left=switcher_sound_L, right=switcher_sound_R},
+    {ref=globalPropertyi(latun .. "controls/distress"), x=-1.03102, y=-1.92938, z=-20.92229,
+        left=loadSample(samples .. "metal_switch_small_L.wav"), right=loadSample(samples .. "metal_switch_small_R.wav")},
+    {ref=globalPropertyf(latun .. "animation/guard"), cover=true, x=-1.03961, y=-1.92188, z=-20.92510,
+        left=loadSample(samples .. "cap_L.wav"), right=loadSample(samples .. "cap_R.wav")},
+    {ref=globalPropertyi(latun .. "controls/code"), x=-1.01450, y=-1.93605, z=-20.95093,
+        left=loadSample(samples .. "plastic_gal_L.wav"), right=loadSample(samples .. "plastic_gal_R.wav")},
+    {ref=globalPropertyf(latun .. "controls/voltage_trim"), trim=true, x=-1.01774, y=-1.93108, z=-20.98839,
+        left=rotary_sound_2_L, right=rotary_sound_2_R},
+}
+
+local function latun_gains(sound)
+    local dx = sound.x - get(headX)
+    local dy = sound.y + mountY - get(headY)
+    local dz = sound.z + mountZ - get(headZ)
+    local distance = math.sqrt(dx*dx + dy*dy + dz*dz)
+    local h, p, r = math.rad(get(yaw)), math.rad(get(pitch)), math.rad(get(roll))
+    -- Project the source onto the listener's ear axis. X is right, Z is aft.
+    local right = dx*math.cos(h) + dz*math.sin(h)
+    local back = dz*math.cos(h) - dx*math.sin(h)
+    local up = dy*math.cos(p) + back*math.sin(p)
+    local pan = (right*math.cos(r) - up*math.sin(r)) / math.max(distance, 0.001)
+    local gain = (sound.trim and 550 or 1000) / math.max(1, distance * dist_gain)
+    return gain * math.min(1, 1 - 0.85*pan), gain * math.min(1, 1 + 0.85*pan)
+end
+
+local function latun_clicks()
+    for _, sound in ipairs(latunSounds) do
+        local position = get(sound.ref)
+        -- One click on lifting and one when the cover seats after the lever resets.
+        if sound.cover then position = position > 0 end
+        if sound.trim then position = math.floor(position * 50 + 0.5) end
+        if sound.last ~= nil and position ~= sound.last then
+            local left, right = latun_gains(sound)
+            setSampleGain(sound.left, left)
+            setSampleGain(sound.right, right)
+            playSample(sound.left, false)
+            playSample(sound.right, false)
+        end
+        sound.last = position
+    end
+end
+
 local changes_sw_prev=0
 local changes_sw2_prev=0
 local changes_but_prev=0
@@ -94,6 +149,7 @@ local changes_rot_prev=0
 local changes_rot2_prev=0
 
 function update()
+	latun_clicks()
 
 	local changes_sw  = get(wiper)+get(co70_pwr)+get(co70_mch)+get(co70_sel)+get(co63_pwr)+get(co63_mch)+get(vhf2)
 	local changes_sw2 = get(pedal)

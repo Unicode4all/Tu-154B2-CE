@@ -23,6 +23,8 @@ nd_display = sasl.gl.createRenderTarget ( 500 , 400 )
 --include("dataref_creator_4.lua")
 
 sasl.gl.setRenderTextPixelAligned(true )
+-- Register the Greek glyph fallback before the planner loads DIN2014.
+include("text_fallback.lua")
 
 -- 3D panel issue workaround
 fixedPanelWidth = 4096

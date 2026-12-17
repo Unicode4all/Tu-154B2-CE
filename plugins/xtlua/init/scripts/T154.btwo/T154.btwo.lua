@@ -249,6 +249,7 @@ airflow_eject_swc =  deferred_dataref("sim/custom/b2/airflow_eject", "number")
 
 groza_ext = deferred_dataref("sim/custom/b2/groza_ext", "number")
 groza_rot = deferred_dataref("sim/custom/b2/groza_rot", "number")
+groza_visor_removed = deferred_dataref("sim/custom/b2/groza_visor_removed", "number")
 
 vvr_1 = deferred_dataref("sim/custom/b2/vvr_1", "number")
 vvr_2 = deferred_dataref("sim/custom/b2/vvr_2", "number")

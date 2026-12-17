@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PA-3 Scroll Viewer</title>
+<style>
+  :root { --bg: #2b2b2b; --panel: #1e1e1e; --fg: #ddd; --muted: #999; --accent: #e0a040; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 13px/1.4 system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+           padding: 8px 16px; background: var(--panel); border-bottom: 1px solid #000; }
+  header input[type=text] { width: 260px; }
+  header label { color: var(--muted); }
+  #wrap { display: flex; justify-content: center; padding: 16px; }
+  #stage { position: relative; background: #fff; box-shadow: 0 0 0 1px #000; }
+  #stage svg { display: block; width: 100%; height: auto; }
+  /* Cockpit window: the tablet shows a 2048x2048 slice of the 2048 px wide scroll */
+  #window { position: absolute; left: 0; right: 0; border: 3px solid var(--accent); pointer-events: none;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, .35); display: none; }
+  #window.on { display: block; }
+  #window::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px dashed var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <label>Scroll <input id="file" type="text" value="/pa3/renders/USRR-UWUU.svg"></label>
+  <button id="load">Load</button>
+  <label>Zoom <select id="zoom">
+    <option value="0.25">25%</option><option value="0.5" selected>50%</option>
+    <option value="0.75">75%</option><option value="1">100%</option>
+  </select></label>
+  <label><input id="win" type="checkbox"> Tablet window</label>
+  <span id="info"></span>
+</header>
+<div id="wrap"><div id="stage"><div id="img"></div><div id="window"></div></div></div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  if (params.get("f")) $("file").value = params.get("f");
+  const SCROLL_WIDTH = 2048, WINDOW_HEIGHT = 2048;
+
+  // The SVG is inlined (not an <img>) so its @font-face fonts (ISOCPEUR, morse) load
+  let natural = { w: 0, h: 0 };
+  function applyZoom() {
+    if (!natural.w) return;
+    const z = parseFloat($("zoom").value);
+    $("stage").style.width = (natural.w * z) + "px";
+    $("window").style.height = (WINDOW_HEIGHT * z) + "px";
+    placeWindow();
+  }
+  function placeWindow() {
+    // Keep the window centred in the viewport, like the tablet glass over the moving map
+    const stage = $("stage"), win = $("window");
+    const z = parseFloat($("zoom").value);
+    const centre = window.scrollY + innerHeight / 2 - stage.offsetTop;
+    const top = Math.max(0, Math.min(stage.offsetHeight - WINDOW_HEIGHT * z, centre - WINDOW_HEIGHT * z / 2));
+    win.style.top = top + "px";
+  }
+  async function load() {
+    const res = await fetch($("file").value + "?t=" + Date.now());
+    $("img").innerHTML = await res.text();
+    const svg = $("img").querySelector("svg");
+    natural = { w: parseFloat(svg.getAttribute("width")), h: parseFloat(svg.getAttribute("height")) };
+    applyZoom();
+    // Flight starts at the bottom of the scroll
+    window.scrollTo(0, document.body.scrollHeight);
+    $("info").textContent = `${natural.w}×${natural.h} px`;
+  }
+  $("load").onclick = load;
+  $("zoom").onchange = applyZoom;
+  $("win").onchange = () => { $("window").classList.toggle("on", $("win").checked); placeWindow(); };
+  addEventListener("scroll", placeWindow);
+  addEventListener("resize", placeWindow);
+  load();
+</script>
+</body>
+</html>

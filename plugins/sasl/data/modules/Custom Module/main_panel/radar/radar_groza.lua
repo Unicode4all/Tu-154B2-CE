@@ -1,11 +1,12 @@
--- this is rude try to make RLS
-size = {2048, 2048}
+-- Groza controls, EFIS settings and cockpit lighting. The device draws in radar_screen.lua.
 
 -- define property table
 frame_time = globalPropertyf("tu154b2/custom/time/frame_time") -- time of frame
 
-deg1 = globalPropertyf("sim/flightmodel/position/psi") -- acf mag heading
-deg2 = globalPropertyf("sim/flightmodel/position/hpath") -- real mag heading
+local heading = globalPropertyf("sim/flightmodel/position/psi")
+local height_agl = globalPropertyf("sim/flightmodel/position/y_agl")
+local velocity_x = globalPropertyf("sim/flightmodel/position/local_vx")
+local velocity_z = globalPropertyf("sim/flightmodel/position/local_vz")
 
 -- controls
 rls_on = globalPropertyi("tu154b2/custom/switchers/console/rls_on") -- power switch
@@ -44,7 +45,7 @@ bus27_volt_right = globalPropertyf("tu154b2/custom/elec/bus27_volt_right")
 bus36_volt_pts250_1 = globalPropertyf("tu154b2/custom/elec/bus36_volt_pts250_1")
 bus115_3_volt = globalPropertyf("tu154b2/custom/elec/bus115_3_volt")
 
-radar_cc = globalPropertyf("tu154b2/custom/radio/radar_cc") -- потребление тока от РЛС Гроза
+radar_cc = globalPropertyf("tu154b2/custom/radio/radar_cc") -- РїРѕС‚СЂРµР±Р»РµРЅРёРµ С‚РѕРєР° РѕС‚ Р Р›РЎ Р“СЂРѕР·Р°
 
 
 
@@ -67,30 +68,7 @@ EFIS_fix_on = globalProperty("sim/cockpit2/EFIS/EFIS_fix_on")
 EFIS_page = globalProperty("sim/cockpit2/EFIS/EFIS_page[0]")
 EFIS_fail = globalProperty("sim/operation/failures/rel_efis_2")
 
-sweep_angle = globalProperty("sim/cockpit2/EFIS/EFIS_weather_sweep")
 sweep_spd = globalProperty("sim/cockpit2/EFIS/EFIS_weather_sweeps_per_sec")
-
--- images
--- defineProperty("mask1", loadImage("radar_mask1.png", 0, 0, 256, 256))
--- defineProperty("mask2", loadImage("radar_mask2.png", 0, 0, 256, 256))
-defineProperty("mask_drift", loadImage("radar_mask_drift.png", 0, 0, 256, 256))
-defineProperty("mask_drift2", loadImage("radar_mask_drift2.png", 0, 0, 256, 256))
-defineProperty("line", loadImage("radar_line.png", 0, 0, 512, 512))
-
---defineProperty("scale", loadImage("radar_placeholder.png", 0, 340, 1024, 690))
-defineProperty("angle_scale", loadImage("radar_angle_scale.png", 0, 340, 1024, 690))
-
---[[
-needle_1", loadImage("radar_scale.png", 0, 190, 256, 4))
-needle_2", loadImage("radar_scale.png", 0, 200, 256, 4))
-needle_3", loadImage("radar_scale.png", 0, 210, 256, 4))
---]]
-
--- scale_near", loadImage("radar_scale_mark_near.png", 0, 434, 500, 346))
-
--- scale_med", loadImage("radar_scale_marks.png", 0, 434, 500, 346))
--- scale_far", loadImage("radar_scale_mark_far.png", 0, 434, 500, 346))
-
 
 -- engines
 eng1_N1 = globalProperty("sim/flightmodel/engine/ENGN_N1_[0]") -- engine 1 rpm
@@ -109,8 +87,6 @@ rls_right = globalPropertyi("tu154b2/custom/switchers/console/rls_right")
 --beam_angle = globalPropertyf("tu154b2/custom/rls/rls_drift_angle")
 sec_az = globalProperty("sim/cockpit2/EFIS/EFIS_weather_sector_brg")
 sec_width = globalProperty("sim/cockpit2/EFIS/EFIS_weather_sector_width")
-drift_angle = globalPropertyf("sim/flightmodel2/position/drift_angle")
-gs = globalPropertyf("sim/flightmodel/position/groundspeed")
 radar_fail = globalPropertyi("tu154b2/custom/failures/radar_fail") 
 backup_xmt = globalPropertyf("sim/custom/switchers/ovhd/groza_1")
 --auto_tilt = globalProperty("sim/cockpit2/EFIS/EFIS_weather_auto_tilt")
@@ -118,17 +94,12 @@ elev = globalProperty("sim/cockpit2/EFIS/EFIS_weather_tilt")
 gain = globalProperty("sim/cockpit2/EFIS/EFIS_weather_gain")
 grz_left = globalPropertyi("tu154b2/custom/switchers/console/rls_left")
 grz_right = globalPropertyi("tu154b2/custom/switchers/console/rls_right")
-grz_kontr = globalPropertyf("tu154b2/custom/switchers/console/rls_contr")
 rls_nakl = globalProperty("tu154b2/custom/switchers/console/rls_tilt")
 oat = globalPropertyf("sim/weather/aircraft/temperature_ambient_deg_c")
 groz_brg = globalPropertyf("tu154b2/custom/rls/rls_az")
 ismaster = globalPropertyf("tu154b2/crew/ismaster") -- Master. 0 = plugin not found, 1 = slave 2 = master
-spill_arr = globalPropertyfa("tu154b2/custom/lights/rls_beam_spill")
-glow_arr = globalPropertyfa("tu154b2/custom/lights/rls_glow_spill")
-glow_arr2 = globalPropertyfa("tu154b2/custom/lights/rls_glow_spill2")
-spill_angle = globalPropertyf("tu154b2/custom/lights/rls_beam_angle")
--- int_L = globalPropertyf("tu154b2/custom/lights/rls_int_L")
--- int_R = globalPropertyf("tu154b2/custom/lights/rls_int_R")
+local spill_angle = globalPropertyf("tu154b2/custom/lights/rls_beam_angle")
+local visor_removed = globalPropertyf("sim/custom/b2/groza_visor_removed")
 stab = globalProperty("sim/cockpit2/EFIS/EFIS_weather_stab")
 stab_sw = globalProperty("sim/custom/switchers/ovhd/groza_2")
 pkp = globalProperty("tu154b2/custom/switchers/ovhd/pkp_left_on")
@@ -152,107 +123,101 @@ local button_sound_R = loadSample(moduleDirectory .. '/Custom Sounds/plastic_btn
 local panel_x=-0.02691454
 local panel_z=-22.983395
 local dist_gain=5
-local sweep=0
-local sweep_dir=0
-local flicker=0
-local tme=0
-local blanking_timer=0
-local intensity_L = 0
-local intensity_R = 0
---local arc_arr=get(arc_array)
-
---local rend_tgt = sasl.gl.createRenderTarget ( 500 , 500 )
--- sasl.gl.setRenderTarget ( rend_tgt )
-
---testInterfaceTexture=get(scale)
-
-local arc = {}
-for i= 1, 203 do
-   arc[i] = 0
-end
-local arc_ang = {}
-for i= 1, 4 do
-   arc_ang[i] = 0
-end
-local arc_ang2 = {}
-for i= 1, 4 do
-   arc_ang2[i] = 0
-end
-local range_med = {}
-for i= 1, 203 do
-   range_med[i] = 0
-end
-local ang_med = {}
-for i= 1, 4 do
-   ang_med[i] = 0
-end
-local ang_med2 = {}
-for i= 1, 4 do
-   ang_med2[i] = 0
-end
-local range_far = {}
-for i= 1, 203 do
-   range_far[i] = 0
-end
-local ang_far = {}
-for i= 1, 4 do
-   ang_far[i] = 0
-end
-local ang_far2 = {}
-for i= 1, 4 do
-   ang_far2[i] = 0
+-- Fit to the automatic passes before СНОС. The shape factor flattens
+-- the speed through the centre without changing the ±100° endpoints.
+local sweep_limit, sweep_rate, sweep_shape = 100, math.pi / 3.382, 0.32
+local sweep, sweep_velocity, sweep_phase = 0, 0, 0
+local function advanceSweep(dt, leaving_drift)
+    if leaving_drift then
+        -- Invert the scan curve at the hand-steered bearing and retain
+        -- the direction of travel from before manual steering.
+        local u = math.max(-1, math.min(1, sweep / sweep_limit))
+        local phase = math.atan2(u * math.sqrt(1 + sweep_shape), math.sqrt(1 - u*u))
+        sweep_phase = math.cos(sweep_phase) < 0 and math.pi - phase or phase
+    end
+    if dt <= 0 then return end
+    sweep_phase = (sweep_phase + sweep_rate * dt) % (2 * math.pi)
+    local c = math.cos(sweep_phase)
+    local scale = math.sqrt(1 + sweep_shape * c*c)
+    sweep = sweep_limit * math.sin(sweep_phase) / scale
+    -- Analytic derivative keeps the speed dataref in step with the beam.
+    sweep_velocity = sweep_limit * sweep_rate * (1 + sweep_shape) * c / (scale^3)
 end
 
-local range_near = {}
-for i= 1, 203 do
-   range_near[i] = 0
-end
-local ang_near = {}
-for i= 1, 4 do
-   ang_near[i] = 0
-end
-local ang_near2 = {}
-for i= 1, 4 do
-   ang_near2[i] = 0
+-- Aim the broad MAP beam at terrain about two thirds of the way out.
+-- Keep a small depression near the runway and respect the EFIS tilt limit.
+local ground_range_m = { [2] = 30000, [3] = 50000, [4] = 125000, [5] = 250000, [6] = 375000 }
+local function groundTilt()
+    local distance = ground_range_m[get(rls_distance)] or 125000
+    local depression = math.deg(math.atan(get(height_agl) / (distance * 0.65)))
+    return -math.max(2, math.min(15, depression))
 end
 
-local mask_arr = {}
-for i= 1, 203 do
-   mask_arr[i] = 1
+local function driftRate(azimuth)
+    -- X-Plane local axes are +X east, -Z north.
+    local bearing = math.rad(get(heading) + azimuth)
+    local across = get(velocity_x) * math.cos(bearing) + get(velocity_z) * math.sin(bearing)
+    -- Match the previous small-angle slope (~0.00413 Hz per km/h per degree).
+    return 0.85 * math.abs(across)
 end
 
-local mask_avg_L = 0
-local mask_avg_R = 0
-local spill_alpha = 0
-set(spill_arr, 0 ,1)
-set(spill_arr, 1 ,2)
-set(spill_arr, 0 ,3)
-set(spill_arr, 0, 4)
-set(spill_arr, 0.5, 5)
-set(spill_arr, 0.96, 6)
-set(spill_arr, 0, 7)
-set(spill_arr, 0.2031, 8)
-set(spill_arr, 0.9792, 9)
+-- X-Plane reads RGBA, radius, cone cosine, then the unit direction from
+-- the dataref. The literal LIGHT_SPILL_CUSTOM arguments use a different order.
+-- Linear RGB ratios sampled from the rendered CRT at night. Use the
+-- bright sweep for moving reflections and the fading returns for diffuse
+-- spill. Exclude the clipped white centres of the live range dots.
+local sweep_rgb = {0.62, 1, 0.13}
+local glow_rgb = {0.56, 1, 0.14}
 
-set(glow_arr, 0 ,1)
-set(glow_arr, 1 ,2)
-set(glow_arr, 0 ,3)
-set(glow_arr, 1, 4)
-set(glow_arr, 0.5, 5)
-set(glow_arr, 0.55, 6)
-set(glow_arr, 0, 7)
-set(glow_arr, 0.2031, 8)
-set(glow_arr, 0.9792, 9)
+local function spill(name, rgb, radius, cone, x, y, z)
+    local ref = globalPropertyfa("tu154b2/custom/lights/rls_" .. name)
+    local length = math.sqrt(x*x + y*y + z*z)
+    local values = {rgb[1], rgb[2], rgb[3], 0, radius, cone, x/length, y/length, z/length}
+    for i, value in ipairs(values) do set(ref, value, i) end
+    return ref
+end
 
-set(glow_arr2, 0 ,1)
-set(glow_arr2, 1 ,2)
-set(glow_arr2, 0 ,3)
-set(glow_arr2, 1, 4)
-set(glow_arr2, 0.5, 5)
-set(glow_arr2, 0.55, 6)
-set(glow_arr2, 0, 7)
-set(glow_arr2, 0.2031, 8)
-set(glow_arr2, 0.9792, 9)
+-- Graze the lip from inside the opening. The local -X axis turns with
+-- the sweep, parallel to the glass and pointing away from the cap.
+local bezel = spill("bezel_spill", sweep_rgb, 0.045, 0.32, -1, 0, 0)
+-- Virtual sources in front of the glass, aimed outward and down across
+-- the bezel. Keep the centre of the white CRT backing outside the cones.
+local panel_l = spill("panel_spill_L", glow_rgb, 0.36, 0.23, -0.68, -0.71, 0.16)
+local panel_r = spill("panel_spill_R", glow_rgb, 0.36, 0.23,  0.68, -0.71, 0.16)
+local trail_l, trail_r = 0, 0
+
+local function updateSpill(active, drift, angle, dt)
+    local level = active and math.max(0, math.min(1, get(rls_brt))) or 0
+    local side = math.sin(math.rad(angle))
+    -- Estimate both halves of the phosphor without reading back the GPU.
+    -- Even in clear weather the sweep and range marks emit light.
+    local marks = drift and 0 or get(rls_signs)
+    local decay = 10 ^ (-math.max(0, dt) / 3)
+    if active and not drift then
+        local base = 0.07 + 0.10 * marks
+        local left = base + 0.38 * sys_data_tbl.groza_reflect_intensity_L
+        local right = base + 0.38 * sys_data_tbl.groza_reflect_intensity_R
+        trail_l = trail_l * decay + left * (1 - side) * (1 - decay)
+        trail_r = trail_r * decay + right * (1 + side) * (1 - decay)
+    else
+        trail_l, trail_r = 0, 0
+    end
+    -- The cockpit lights see the average of many independently moving flecks.
+    local live = drift and 0.06 or 0.06 + 0.03 * marks
+    local left = level * math.min(1, trail_l + live * (1 - 0.8 * side))
+    local right = level * math.min(1, trail_r + live * (1 + 0.8 * side))
+    -- The hood blocks the wide panel reflections. Native spill cones
+    -- can otherwise reach the adjacent gauges through the housing.
+    local bare = get(visor_removed) == 1
+    local bounce = bare and 0.80 or 0
+    set(panel_l, left * bounce, 4)
+    set(panel_r, right * bounce, 4)
+    set(hood_left, bare and 0 or left)
+    set(hood_right, bare and 0 or right)
+    local spot = level * (drift and 0.2 or 1)
+    set(bezel, bare and 0.25 * spot or 0, 4)
+    set(spill_angle, -90 - angle)
+end
 
 local function inn_balance (src_x, src_z, x, z , cam_hdg)
 
@@ -295,31 +260,20 @@ local function sw_reset()
 end
 
 
-local mask_angle = -10  -- angle for rotate mask
-local rot_spd = 70  -- angular speed for rotate mask. deg/sec
-
-local slip_angle = 0
-local needle_show = 1
 local mode = 0
---local first_mask = true  -- switch between first and second mask
 
 local power_counter = 0
 local power = false
 
-local brightness = 1
-local sign_brt = 1
-local contrast = 1
 
 local range = get(map_range)
 
 local power_sw_last = 0
 local mode_sw_last = 0
 local range_last = 2
-local sweep_prev=0
 local az_sw_last=0
 local drift_fade_tmr=0
 local power_el = false
-local mode_timer=0
 
 local brg_set=0
 local brg=0
@@ -449,49 +403,39 @@ function update()
 
         end
 
-        -- if not power_el then 
-            -- power_counter = 0 
-        -- end
-
-        power = power_counter > 180
-		if mode_sw_last~=mode and (mode_sw_last==0 or mode_sw_last==4) then
-			mode_timer=0
-		elseif mode_timer<2 then
-			mode_timer=mode_timer+passed		
-		end
-		sweep=get(sweep_angle)
-		-- set(db1,power_counter)
-		-- set(db2,bool2int(power))
+        power = groza_test_power or power_counter > 180
 		------------ Radar Modes Logic---------------
 		local xmt_work=bool2int(get(radar_fail) == 0 or get(backup_xmt)>0) 
-		local contr=0.1+0.9*get(grz_kontr)
-		wx_tilt=get(rls_nakl) * bool2int(mode==2 or mode==3) -40 * bool2int(mode==1 or mode==4)
-		--local sweep_a=get(sweep_angle)
-		--local alt=get(agl)
+		-- The shader follows the same warmup, failure and backup transmitter as the EFIS.
+        local active = power and mode >= 1 and mode <= 4 and xmt_work == 1
+        set(scan_active, bool2int(active))
+        if not active then
+            sweep, sweep_velocity, sweep_phase = 0, 0, 0
+        elseif mode < 4 then
+            advanceSweep(passed, mode_sw_last == 4)
+        end
+		wx_tilt = 0
+		if mode == 1 then
+			wx_tilt = groundTilt()
+		elseif mode == 2 or mode == 3 then
+			wx_tilt = get(rls_nakl)
+		elseif mode == 4 then
+			wx_tilt = -40
+		end
 		if mode==0 or not power then -- stby
 			--set(wxr_mode,0)
 			wx_mode=0
 			wx_gain=0
-			if blanking_timer<10 then
-				blanking_timer=blanking_timer+passed
-			end
 			wx_speed=0.01
-			--set(az,sweep_a+1)
-			--set(az_lim,1)
-			-- set(sec_width,104)
-			-- brg=0
-			-- if get(sweep_angle)<1 and get(sweep_angle)>-1 then
-			--set(sweep,0.000001)
-			-- end
 		elseif mode==1 then -- ground
 			wx_az=0
 			wx_speed=2/3
 			wx_mode=4*xmt_work
 			wx_sect=104
 			brg=sweep
-			wx_gain=contr*0.9
-			drift_timer=0
-			blanking_timer=0
+			-- Keep manual gain outside X-Plane's 0.95-1.05 auto detent.
+			local manual = 0.30 + 1.15 * grozaTuning()
+			wx_gain = manual < 0.90 and manual or manual + 0.16
 		elseif mode==2 then -- meteo
 			wx_az=0
 			wx_mode=2*xmt_work
@@ -499,8 +443,6 @@ function update()
 			wx_speed=2/3
 			brg=sweep
 			wx_sect=104
-			drift_timer=0
-			blanking_timer=0
 		elseif mode==3 then --kontur
 			wx_az=0
 			wx_mode=3*xmt_work
@@ -509,16 +451,14 @@ function update()
 			--set(elev,0)
 			wx_sect=104
 			brg=sweep
-			drift_timer=0
-			blanking_timer=0
 		elseif mode==4 then  --drift
 			if MASTER then
 				if get(grz_left)>0 and brg>-110 and brg_set==0 then
-					brg=brg-passed*(get(grz_kontr)*65+5)
+					brg=brg-passed*(get(rls_contr)*65+5)
 					wx_sect=5
 					brg_set=1
 				elseif get(grz_right)>0 and brg<110 and brg_set==0 then
-					brg=brg+passed*(get(grz_kontr)*65+5)
+					brg=brg+passed*(get(rls_contr)*65+5)
 					wx_sect=5
 					brg_set=1
 				else
@@ -530,306 +470,19 @@ function update()
 			--set(beam_angle,brg)
 			wx_mode=4*xmt_work
 			wx_gain=0.75			
-			tme=tme+passed
-			blanking_timer=0
 			local beam_az=brg
-			local ground_spd=get(gs)*3.6
-			local drift=math.abs(get(drift_angle)+beam_az)
-			local w=-2.88107401687228928009e-05*ground_spd + 1.36596200174569151753e-02*drift + 4.13359866935963243817e-03*ground_spd*drift -1.01398890820302947408e-04*math.pow(drift,2)
-			local w_dec=w-math.floor(w)
-			w=math.floor(w)
-			if w_dec>=0.5 then
-				w=w+0.5
-			end
-			w=math.min(w,12)
-			flicker=math.min(2,1+1*math.cos(2*math.pi*w*tme)+math.max(0,1-w/5))/2
 			if drift_fade_tmr<1 then
 				drift_fade_tmr=drift_fade_tmr+passed/4
 				wx_speed=0.01
 			else
-				if drift_fade_tmr<2 then
-					for i= 1, 203 do
-					   range_med[i] = 0
-					end
-					for i= 1, 4 do
-					   ang_med[i] = 0
-					end
-					for i= 1, 4 do
-					   ang_med2[i] = 0
-					end
-					for i= 1, 203 do
-					   range_far[i] = 0
-					end
-					for i= 1, 4 do
-					   ang_far[i] = 0
-					end
-					for i= 1, 4 do
-					   ang_far2[i] = 0
-					end
-					for i= 1, 203 do
-					   range_near[i] = 0
-					end
-					for i= 1, 4 do
-					   ang_near[i] = 0
-					end
-					for i= 1, 4 do
-					   ang_near2[i] = 0
-					end
-					drift_fade_tmr=2	
-				end
-				if mask_avg_L < 101 then
-					mask_avg_L = mask_avg_L + passed / 2
-				end                                  
-				if mask_avg_R < 101 then             
-					mask_avg_R = mask_avg_R + passed / 2
-				end
+				drift_fade_tmr=2
 				wx_az=beam_az
 				wx_sect=1
 				wx_speed=30
 			end
-			set(spill_arr, brightness * flicker * 0.3, 4)
 		end
-		--set(db1,blanking_timer)
-		------ This array shows which angles are blanked in 375km range mode----------
-		local ind_arc=math.floor(101+sweep)+1
-		arc[ind_arc]=bool2int(range==6)
-		if sweep_dir==-1 and ind_arc<202 then
-			arc[ind_arc+1]=bool2int(range==6)
-			arc[ind_arc+2]=bool2int(range==6)
-		elseif sweep_dir==1 and ind_arc>2 then
-			arc[ind_arc-1]=bool2int(range==6)
-			arc[ind_arc-2]=bool2int(range==6)
-		end
-		------- This calculates the angles for the blanking arcs-----------
-		if blanking_timer==0 and mode<4 then
-			local arc_count=1
-			local arc_count2=1
-			for i= 1, 4 do
-				arc_ang[i] = 0
-			end
-			for i= 1, 4 do
-			   arc_ang2[i] = 0
-			end
-
-			if arc[1]==1 then
-				arc_ang[1]=1
-				arc_count=2
-			end
-			for i= 2, 203 do
-				if arc[i] >  arc[i-1] then
-					arc_ang[arc_count]=i
-					arc_count=arc_count+1
-				elseif arc[i] <  arc[i-1] then
-					arc_ang2[arc_count2]=i
-					arc_count2=arc_count2+1
-			   end
-			end
-			if arc[203]==1 then
-				arc_ang2[arc_count2]=203
-			end
-			------- Medium Range Mark angles---------
-			local range_md=range>2 and range<6 and mode_timer>0.05 and mode>0
-			range_med[ind_arc]=bool2int(range_md)
-			if sweep_dir==-1 and ind_arc<202 then
-				range_med[ind_arc+1]=bool2int(range_md)
-				range_med[ind_arc+2]=bool2int(range_md)
-			elseif sweep_dir==1 and ind_arc>2 then
-				range_med[ind_arc-1]=bool2int(range_md)
-				range_med[ind_arc-2]=bool2int(range_md)
-			end
-			arc_count=1
-			arc_count2=1
-			for i= 1, 4 do
-				ang_med[i] = 0
-			end
-			for i= 1, 4 do
-			   ang_med2[i] = 0
-			end
-
-			if range_med[1]==1 then
-				ang_med[1]=1
-				arc_count=2
-			end
-			for i= 2, 203 do
-				if range_med[i] >  range_med[i-1] then
-					ang_med[arc_count]=i
-					arc_count=arc_count+1
-				elseif range_med[i] <  range_med[i-1] then
-					ang_med2[arc_count2]=i
-					arc_count2=arc_count2+1
-			   end
-			end
-			if range_med[203]==1 then
-				ang_med2[arc_count2]=203
-			end
-			
-			------- Low Range Mark angles---------
-			local range_lw=range==2 and mode_timer>0.05 and mode>0
-			range_near[ind_arc]=bool2int(range_lw)
-			if sweep_dir==-1 and ind_arc<202 then
-				range_near[ind_arc+1]=bool2int(range_lw)
-				range_near[ind_arc+2]=bool2int(range_lw)
-			elseif sweep_dir==1 and ind_arc>2 then
-				range_near[ind_arc-1]=bool2int(range_lw)
-				range_near[ind_arc-2]=bool2int(range_lw)
-			end
-			arc_count=1
-			arc_count2=1
-			for i= 1, 4 do
-				ang_near[i] = 0
-			end
-			for i= 1, 4 do
-			   ang_near2[i] = 0
-			end
-
-			if range_near[1]==1 then
-				ang_near[1]=1
-				arc_count=2
-			end
-			for i= 2, 203 do
-				if range_near[i] >  range_near[i-1] then
-					ang_near[arc_count]=i
-					arc_count=arc_count+1
-				elseif range_near[i] <  range_near[i-1] then
-					ang_near2[arc_count2]=i
-					arc_count2=arc_count2+1
-			   end
-			end
-			if range_near[203]==1 then
-				ang_near2[arc_count2]=203
-			end
-			
-			------- Far Range Mark angles--------
-			local range_fr=range==6 and mode_timer>0.05 and mode>0
-			range_far[ind_arc]=bool2int(range_fr)
-			if sweep_dir==-1 and ind_arc<202 then
-				range_far[ind_arc+1]=bool2int(range_fr)
-				range_far[ind_arc+2]=bool2int(range_fr)
-			elseif sweep_dir==1 and ind_arc>2 then
-				range_far[ind_arc-1]=bool2int(range_fr)
-				range_far[ind_arc-2]=bool2int(range_fr)
-			end
-			arc_count=1
-			arc_count2=1
-			for i= 1, 4 do
-				ang_far[i] = 0
-			end
-			for i= 1, 4 do
-			   ang_far2[i] = 0
-			end
-
-			if range_far[1]==1 then
-				ang_far[1]=1
-				arc_count=2
-			end
-			for i= 2, 203 do
-				if range_far[i] >  range_far[i-1] then
-					ang_far[arc_count]=i
-					arc_count=arc_count+1
-				elseif range_far[i] <  range_far[i-1] then
-					ang_far2[arc_count2]=i
-					arc_count2=arc_count2+1
-			   end
-			end
-			if range_far[203]==1 then
-				ang_far2[arc_count2]=203
-			end		
-		end
-		--- Picture fade------
-		if blanking_timer>10 or not power then
-			for i= 1, 203 do
-				mask_arr[i] = 1
-			end
-			for i= 1, 203 do
-			   range_med[i] = 0
-			end
-			for i= 1, 4 do
-			   ang_med[i] = 0
-			end
-			for i= 1, 4 do
-			   ang_med2[i] = 0
-			end
-			for i= 1, 203 do
-			   range_far[i] = 0
-			end
-			for i= 1, 4 do
-			   ang_far[i] = 0
-			end
-			for i= 1, 4 do
-			   ang_far2[i] = 0
-			end
-			for i= 1, 203 do
-			   range_near[i] = 0
-			end
-			for i= 1, 4 do
-			   ang_near[i] = 0
-			end
-			for i= 1, 4 do
-			   ang_near2[i] = 0
-			end
-			mask_avg_L = 1
-			mask_avg_R = 1
-		else
-			for i= 1, 203 do
-				local temp=mask_arr[i]
-				mask_arr[i] = math.min(1,temp +passed*0.125)
-				if drift_fade_tmr < 2 then
-					if i == 1 then
-						mask_avg_R = mask_arr[i]
-					elseif i < 101 then	
-						mask_avg_R = mask_avg_R + mask_arr[i]
-					elseif i == 101 then
-						mask_avg_L = mask_arr[i]
-					else	
-						mask_avg_L = mask_avg_L + mask_arr[i]
-					end
-				end
-				--set(arc_array, mask_arr[i], i)
-			end
-			if drift_fade_tmr < 2 then
-				mask_avg_L = mask_avg_L / 101
-				mask_avg_R = mask_avg_R / 101
-			end
-			if mode==4 then
-				ind_arc=102-math.floor(brg)
-			else
-				ind_arc=102-math.floor(sweep)
-			end
-			if mode>0 then
-			mask_arr[ind_arc]= 1 - brightness
-				if sweep_dir==-1 and ind_arc<202 then
-					mask_arr[ind_arc+1]= 1 - brightness
-					mask_arr[ind_arc+2]= 1 - brightness
-					--mask_arr[ind_arc+3]=0
-				elseif sweep_dir==1 and ind_arc>2 then
-					mask_arr[ind_arc-1]= 1 - brightness
-					mask_arr[ind_arc-2]= 1 - brightness
-					--mask_arr[ind_arc-3]=0
-				end
-			end
-		end
-		--set(arc_array,mask_arr)
-		--- Drift Mode Radar Blanking
-		if mode~=4 then
-			drift_fade_tmr=0
-			set(spill_arr,  brightness * bool2int(mode > 0) , 4)
-		end
-        --high range mask angle
-		if sweep<sweep_prev then
-			sweep_dir=-1
-		elseif sweep>sweep_prev then
-			sweep_dir=1
-		end
-		sweep_prev=sweep
+		if mode ~= 4 then drift_fade_tmr = 0 end
 		mode_sw_last = mode
-        if power then brightness = get(rls_brt) else brightness = 0 end
-
-        -- contrast
-        contrast = get(rls_contr)
-
-        -- sign brightness
-        sign_brt = get(rls_signs)
-
 
         -- lamp
         if power then 
@@ -856,2012 +509,33 @@ function update()
 			set(stab,0)
 		end
 
+        if active and mode == 4 then
+            sweep, sweep_velocity = brg, 0
+            -- Keep the uncapped rate for the visibility of the beat. The
+            -- phase still follows the original 12 Hz limit.
+            local raw_hz = driftRate(brg)
+            set(drift_rate, raw_hz)
+            local hz = math.min(12, raw_hz)
+            set(drift_phase, (get(drift_phase) + hz * passed) % 1)
+        else
+            set(drift_phase, 0)
+            set(drift_rate, 0)
+        end
+        set(antenna_azimuth, sweep)
+        set(antenna_velocity, sweep_velocity)
         set(EFIS_weather_alpha, 1)
 
 
         set(radar_cc, bool2int(power_el)*power_switch )
-		set(spill_angle, -90 - brg)
-		-- local glow_L = sys_data_tbl.groza_reflect_intensity_L * math.max (0, math.cos(math.rad((sweep / 2 + 45)))) * brightness * bool2int(mode > 0)
-		-- local glow_R = sys_data_tbl.groza_reflect_intensity_R * math.max (0, math.cos(math.rad((sweep / 2 - 45)))) * brightness * bool2int(mode > 0)
-		intensity_L = intensity_L - (intensity_L  - sys_data_tbl.groza_reflect_intensity_L) * passed / 2
-		intensity_R = intensity_R - (intensity_R  - sys_data_tbl.groza_reflect_intensity_R) * passed / 2
-		local glow_L = intensity_L * (1 - mask_avg_L)
-		local glow_R = intensity_R * (1 - mask_avg_R)
-		-- set(int_L,sys_data_tbl.groza_reflect_intensity_L)
-		-- set(int_R,sys_data_tbl.groza_reflect_intensity_R)
-		set(glow_arr, glow_L, 4)
-		set(glow_arr2, glow_R, 4)
+        updateSpill(active, mode == 4, sweep, passed)
 	else
-		blanking_timer = 10
+        updateSpill(false, false, 0, 0)
+		sweep, sweep_velocity, sweep_phase = 0, 0, 0
+		set(drift_phase, 0)
+		set(drift_rate, 0)
+		set(scan_active, 0)
+		set(antenna_azimuth, 0)
+		set(antenna_velocity, 0)
 	end
 
 end
-
-
-
-
-components = {
-	
-	----- drift masks----------------
-	needleLit {
-		position = {27, 1320, 560, 560},
-		image = get(mask_drift),
-		angle = function()
-			return brg
-		end,
-		alpha=function()
-			return math.min(1,drift_fade_tmr)
-		end,
-		visible = function()
-			return mode ==4
-		end
-	},
-	needleLit {
-		position = {27, 1320, 560, 560},
-		image = get(mask_drift2),
-		angle = function()
-			return brg
-		end,
-		alpha=function()
-			return 1-flicker
-		end,
-		visible = function()
-			return mode ==4
-		end
-	},
-	
-	----------- These arcs blend out return from 0-200km in max range mode-------------
-	arc_LIT {
-		R=0,
-	    G=0,
-	    B=0,
-	    A=1,
-		position_x=307,
-		position_y=1600,
-		rad_1=0,
-		rad_2=140,
-		 a_1=function()
-			return 192-arc_ang[1]
-		end,
-	    a_2=function()
-			return arc_ang[1]-arc_ang2[1]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-
-	arc_LIT {
-		R=0,
-	    G=0,
-	    B=0,
-	    A=1,
-		position_x=307,
-		position_y=1600,
-		rad_1=0,
-		rad_2=140,
-		 a_1=function()
-			return 192-arc_ang[2]
-		end,
-	    a_2=function()
-			return arc_ang[2]-arc_ang2[2]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	
-	arc_LIT {
-		R=0,
-	    G=0,
-	    B=0,
-	    A=1,
-		position_x=307,
-		position_y=1600,
-		rad_1=0,
-		rad_2=140,
-		 a_1=function()
-			return 192-arc_ang[3]
-		end,
-	    a_2=function()
-			return arc_ang[3]-arc_ang2[3]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-
-	arc_LIT {
-		R=0,
-	    G=0,
-	    B=0,
-	    A=1,
-	    -- position_x=function()
-			-- return get(db1)
-		-- end,
-	    -- position_y=function()
-			-- return get(db2)
-		-- end,
-	    -- rad_1=function()
-			-- return get(db3)
-		-- end,
-	    -- rad_2=function()
-			-- return get(db4)
-		-- end,
-	    -- a_1=function()
-			-- return get(db5)
-		-- end,
-	    -- a_2=function()
-			-- return get(db6)
-		-- end,
-		position_x=307,
-		position_y=1600,
-		rad_1=0,
-		rad_2=140,
-		a_1=function()
-			return 192-arc_ang[4]
-		end,
-	    a_2=function()
-			return arc_ang[4]-arc_ang2[4]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0,
-	    G=0,
-	    B=0,
-	    A=1,
-	    rad_1=function()
-			return 130/(1+0.5*bool2int(range==6))
-		end,
-	    rad_2=function()
-			return 280
-		end,
-	    -- a_1=function()
-			-- return get(db5)
-		-- end,
-	    -- a_2=function()
-			-- return get(db6)
-		-- end,
-		position_x=307,
-		position_y=1600,
-		-- rad_1=0,
-		-- rad_2=140,
-		a_1=-10,
-	    a_2=200,
-		visible = function()
-			return mode==5 and range>4
-		end
-	},
-	
------- Far Range Arcs---------
-	
-	----No.5
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=251,
-		rad_2=250,
-		a_1=function()
-			return 192-ang_far[1]
-		end,
-	    a_2=function()
-			return ang_far[1]-ang_far2[1]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=251,
-		rad_2=250,
-		a_1=function()
-			return 192-ang_far[2]
-		end,
-	    a_2=function()
-			return ang_far[2]-ang_far2[2]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=251,
-		rad_2=250,
-		a_1=function()
-			return 192-ang_far[3]
-		end,
-	    a_2=function()
-			return ang_far[3]-ang_far2[3]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=251,
-		rad_2=250,
-		a_1=function()
-			return 192-ang_far[4]
-		end,
-	    a_2=function()
-			return ang_far[4]-ang_far2[4]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	----No.4
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=215,
-		rad_2=214,
-		a_1=function()
-			return 192-ang_far[1]
-		end,
-	    a_2=function()
-			return ang_far[1]-ang_far2[1]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=215,
-		rad_2=214,
-		a_1=function()
-			return 192-ang_far[2]
-		end,
-	    a_2=function()
-			return ang_far[2]-ang_far2[2]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=215,
-		rad_2=214,
-		a_1=function()
-			return 192-ang_far[3]
-		end,
-	    a_2=function()
-			return ang_far[3]-ang_far2[3]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=215,
-		rad_2=214,
-		a_1=function()
-			return 192-ang_far[4]
-		end,
-	    a_2=function()
-			return ang_far[4]-ang_far2[4]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	-----No.3
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=179,
-		rad_2=178,
-		a_1=function()
-			return 192-ang_far[1]
-		end,
-	    a_2=function()
-			return ang_far[1]-ang_far2[1]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},	
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=179,
-		rad_2=178,
-		a_1=function()
-			return 192-ang_far[2]
-		end,
-	    a_2=function()
-			return ang_far[2]-ang_far2[2]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=179,
-		rad_2=178,
-		a_1=function()
-			return 192-ang_far[3]
-		end,
-	    a_2=function()
-			return ang_far[3]-ang_far2[3]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=179,
-		rad_2=178,
-		a_1=function()
-			return 192-ang_far[4]
-		end,
-	    a_2=function()
-			return ang_far[4]-ang_far2[4]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},	
-	
-	-----No.2
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=142,
-		rad_2=141,
-		a_1=function()
-			return 192-ang_far[1]
-		end,
-	    a_2=function()
-			return ang_far[1]-ang_far2[1]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},	
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=142,
-		rad_2=141,
-		a_1=function()
-			return 192-ang_far[2]
-		end,
-	    a_2=function()
-			return ang_far[2]-ang_far2[2]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=142,
-		rad_2=141,
-		a_1=function()
-			return 192-ang_far[3]
-		end,
-	    a_2=function()
-			return ang_far[3]-ang_far2[3]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=142,
-		rad_2=141,
-		a_1=function()
-			return 192-ang_far[4]
-		end,
-	    a_2=function()
-			return ang_far[4]-ang_far2[4]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},		
-	
-	
-
-	------ Medium Range Arcs---------
-	
-	----No.5
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=270,
-		rad_2=269,
-		a_1=function()
-			return 192-ang_med[1]
-		end,
-	    a_2=function()
-			return ang_med[1]-ang_med2[1]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=270,
-		rad_2=269,
-		a_1=function()
-			return 192-ang_med[2]
-		end,
-	    a_2=function()
-			return ang_med[2]-ang_med2[2]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=270,
-		rad_2=269,
-		a_1=function()
-			return 192-ang_med[3]
-		end,
-	    a_2=function()
-			return ang_med[3]-ang_med2[3]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=270,
-		rad_2=269,
-		a_1=function()
-			return 192-ang_med[4]
-		end,
-	    a_2=function()
-			return ang_med[4]-ang_med2[4]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	----No.4
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=215,
-		rad_2=214,
-		a_1=function()
-			return 192-ang_med[1]
-		end,
-	    a_2=function()
-			return ang_med[1]-ang_med2[1]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=215,
-		rad_2=214,
-		a_1=function()
-			return 192-ang_med[2]
-		end,
-	    a_2=function()
-			return ang_med[2]-ang_med2[2]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=215,
-		rad_2=214,
-		a_1=function()
-			return 192-ang_med[3]
-		end,
-	    a_2=function()
-			return ang_med[3]-ang_med2[3]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=215,
-		rad_2=214,
-		a_1=function()
-			return 192-ang_med[4]
-		end,
-	    a_2=function()
-			return ang_med[4]-ang_med2[4]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	-----No.3
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=161,
-		rad_2=160,
-		a_1=function()
-			return 192-ang_med[1]
-		end,
-	    a_2=function()
-			return ang_med[1]-ang_med2[1]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},	
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=161,
-		rad_2=160,
-		a_1=function()
-			return 192-ang_med[2]
-		end,
-	    a_2=function()
-			return ang_med[2]-ang_med2[2]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=161,
-		rad_2=160,
-		a_1=function()
-			return 192-ang_med[3]
-		end,
-	    a_2=function()
-			return ang_med[3]-ang_med2[3]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=161,
-		rad_2=160,
-		a_1=function()
-			return 192-ang_med[4]
-		end,
-	    a_2=function()
-			return ang_med[4]-ang_med2[4]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},	
-	
-	-----No.2
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=106,
-		rad_2=105,
-		a_1=function()
-			return 192-ang_med[1]
-		end,
-	    a_2=function()
-			return ang_med[1]-ang_med2[1]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},	
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=106,
-		rad_2=105,
-		a_1=function()
-			return 192-ang_med[2]
-		end,
-	    a_2=function()
-			return ang_med[2]-ang_med2[2]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=106,
-		rad_2=105,
-		a_1=function()
-			return 192-ang_med[3]
-		end,
-	    a_2=function()
-			return ang_med[3]-ang_med2[3]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=106,
-		rad_2=105,
-		a_1=function()
-			return 192-ang_med[4]
-		end,
-	    a_2=function()
-			return ang_med[4]-ang_med2[4]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},		
-	
-	-----No.1
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=52,
-		rad_2=51,
-		a_1=function()
-			return 192-ang_med[1]
-		end,
-	    a_2=function()
-			return ang_med[1]-ang_med2[1]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},	
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=52,
-		rad_2=51,
-		a_1=function()
-			return 192-ang_med[2]
-		end,
-	    a_2=function()
-			return ang_med[2]-ang_med2[2]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=52,
-		rad_2=51,
-		a_1=function()
-			return 192-ang_med[3]
-		end,
-	    a_2=function()
-			return ang_med[3]-ang_med2[3]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=52,
-		rad_2=51,
-		a_1=function()
-			return 192-ang_med[4]
-		end,
-	    a_2=function()
-			return ang_med[4]-ang_med2[4]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},		
-	
-	
-	
-	------ Low Range Arcs---------
-	
-	----No.3
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=270,
-		rad_2=269,
-		a_1=function()
-			return 192-ang_near[1]
-		end,
-	    a_2=function()
-			return ang_near[1]-ang_near2[1]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=270,
-		rad_2=269,
-		a_1=function()
-			return 192-ang_near[2]
-		end,
-	    a_2=function()
-			return ang_near[2]-ang_near2[2]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=270,
-		rad_2=269,
-		a_1=function()
-			return 192-ang_near[3]
-		end,
-	    a_2=function()
-			return ang_near[3]-ang_near2[3]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=270,
-		rad_2=269,
-		a_1=function()
-			return 192-ang_near[4]
-		end,
-	    a_2=function()
-			return ang_near[4]-ang_near2[4]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	----No.2
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=179,
-		rad_2=178,
-		a_1=function()
-			return 192-ang_near[1]
-		end,
-	    a_2=function()
-			return ang_near[1]-ang_near2[1]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=179,
-		rad_2=178,
-		a_1=function()
-			return 192-ang_near[2]
-		end,
-	    a_2=function()
-			return ang_near[2]-ang_near2[2]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=179,
-		rad_2=178,
-		a_1=function()
-			return 192-ang_near[3]
-		end,
-	    a_2=function()
-			return ang_near[3]-ang_near2[3]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=179,
-		rad_2=178,
-		a_1=function()
-			return 192-ang_near[4]
-		end,
-	    a_2=function()
-			return ang_near[4]-ang_near2[4]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	-----No.1
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=88,
-		rad_2=87,
-		a_1=function()
-			return 192-ang_near[1]
-		end,
-	    a_2=function()
-			return ang_near[1]-ang_near2[1]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},	
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=88,
-		rad_2=87,
-		a_1=function()
-			return 192-ang_near[2]
-		end,
-	    a_2=function()
-			return ang_near[2]-ang_near2[2]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=88,
-		rad_2=87,
-		a_1=function()
-			return 192-ang_near[3]
-		end,
-	    a_2=function()
-			return ang_near[3]-ang_near2[3]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0.39,
-	    G=1,
-	    B=0.41,
-	    A=function()
-			return math.max(0,sign_brt-drift_fade_tmr)
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=88,
-		rad_2=87,
-		a_1=function()
-			return 192-ang_near[4]
-		end,
-	    a_2=function()
-			return ang_near[4]-ang_near2[4]
-		end,
-		visible = function()
-			return blanking_timer<10
-		end
-	},	
-
-	-- first mask
-	-- needleLit {
-		-- position = {27, 1320, 560, 560},
-		-- image = get(mask1),
-		-- angle = function()
-			-- return mask_angle
-		-- end,
-		-- visible = function()
-			-- return first_mask and mode <4
-		-- end
-	-- },
-
-	-- -- second mask
-	-- needleLit {
-		-- position = {27, 1320, 560, 560},
-		-- image = get(mask2),
-		-- angle = function()
-			-- return mask_angle
-		-- end,
-		-- visible = function()
-			-- return not first_mask and mode <4
-		-- end
-	-- },
-	
-		
-	-- line
-	needleLit {
-		position = {27, 1320, 560, 560},
-		image = get(line),
-		angle = function()
-			return math.max(-101,math.min(101,sweep-bool2int(sweep_dir==-1)*2+bool2int(sweep_dir==1)*2))--math.min(100,math.max(-100,-mask_angle + 90))
-		end,
-		visible = function()
-			return power and mode > 0 and mode <4 and mode_timer>0.05
-		end
-	},
-	
-	
-	-- black mask to divide modes
-	-- rectangle {
-		-- position = {64, 1534, 484, 345},
-		-- color = {0,0,0,1},
-		-- visible = function()
-			-- return mode == 0 or not power_el
-		-- end
-	-- },
-	
-
-
-	-- brightness of monitor
-	-- rectangle_ctr {
-		-- position = {65, 1541, 476, 340},
-		-- R = 0,
-		-- G = 0,
-		-- B = 0,
-		-- A = function()
-			-- return 1 - brightness
-		-- end
-	-- }, 
-
-    --round edge at the top
-	arc_LIT {
-		R=0,
-	    G=0,
-	    B=0,
-	    A=1,
-	    -- position_x=function()
-			-- return 309+get(db1)
-		-- end,
-	    -- position_y=function()
-			-- return 1600+get(db2)
-		-- end,
-	    -- rad_1=function()
-			-- return get(db3)--130/(1+0.5*bool2int(range==6))
-		-- end,
-	    -- rad_2=function()
-			-- return get(db4) --280
-		-- end,
-	    -- a_1=function()
-			-- return get(db5)
-		-- end,
-	    -- a_2=function()
-			-- return get(db6)
-		-- end,
-		position_x=307,
-		position_y=1600,
-		rad_1=274,
-		rad_2=400,
-		a_1=-10,
-	    a_2=200,
-		-- visible = function()
-			-- return mode>0
-		-- end
-	},
-	-- arc_alpha_decay{
-		-- R=0,
-	    -- G=0,
-	    -- B=0,
-	    -- A=1,
-		-- position_x=307,
-		-- position_y=1600,
-		-- rad_1=0,
-		-- rad_2=400,
-		-- visible = function()
-			-- return mode>0
-		-- end
-	-- },
-	arc_alpha_decay{
-		R=0,
-	    G=0,
-	    B=0,
-		A1= function()
-		return mask_arr[1]
-		end,
-		A2= function()
-		return mask_arr[2]
-		end,
-		A3= function()
-		return mask_arr[3]
-		end,
-		A4= function()
-		return mask_arr[4]
-		end,
-		A5= function()
-		return mask_arr[5]
-		end,
-		A6= function()
-		return mask_arr[6]
-		end,
-		A7= function()
-		return mask_arr[7]
-		end,
-		A8= function()
-		return mask_arr[8]
-		end,
-		A9= function()
-		return mask_arr[9]
-		end,
-		A10= function()
-		return mask_arr[10]
-		end,
-		A11= function()
-		return mask_arr[11]
-		end,
-		A12= function()
-		return mask_arr[12]
-		end,
-		A13= function()
-		return mask_arr[13]
-		end,
-		A14= function()
-		return mask_arr[14]
-		end,
-		A15= function()
-		return mask_arr[15]
-		end,
-		A16= function()
-		return mask_arr[16]
-		end,
-		A17= function()
-		return mask_arr[17]
-		end,
-		A18= function()
-		return mask_arr[18]
-		end,
-		A19= function()
-		return mask_arr[19]
-		end,
-		A20= function()
-		return mask_arr[20]
-		end,
-		A21= function()
-		return mask_arr[21]
-		end,
-		A22= function()
-		return mask_arr[22]
-		end,
-		A23= function()
-		return mask_arr[23]
-		end,
-		A24= function()
-		return mask_arr[24]
-		end,
-		A25= function()
-		return mask_arr[25]
-		end,
-		A26= function()
-		return mask_arr[26]
-		end,
-		A27= function()
-		return mask_arr[27]
-		end,
-		A28= function()
-		return mask_arr[28]
-		end,
-		A29= function()
-		return mask_arr[29]
-		end,
-		A30= function()
-		return mask_arr[30]
-		end,
-		A31= function()
-		return mask_arr[31]
-		end,
-		A32= function()
-		return mask_arr[32]
-		end,
-		A33= function()
-		return mask_arr[33]
-		end,
-		A34= function()
-		return mask_arr[34]
-		end,
-		A35= function()
-		return mask_arr[35]
-		end,
-		A36= function()
-		return mask_arr[36]
-		end,
-		A37= function()
-		return mask_arr[37]
-		end,
-		A38= function()
-		return mask_arr[38]
-		end,
-		A39= function()
-		return mask_arr[39]
-		end,
-		A40= function()
-		return mask_arr[40]
-		end,
-		A41= function()
-		return mask_arr[41]
-		end,
-		A42= function()
-		return mask_arr[42]
-		end,
-		A43= function()
-		return mask_arr[43]
-		end,
-		A44= function()
-		return mask_arr[44]
-		end,
-		A45= function()
-		return mask_arr[45]
-		end,
-		A46= function()
-		return mask_arr[46]
-		end,
-		A47= function()
-		return mask_arr[47]
-		end,
-		A48= function()
-		return mask_arr[48]
-		end,
-		A49= function()
-		return mask_arr[49]
-		end,
-		A50= function()
-		return mask_arr[50]
-		end,
-		A51= function()
-		return mask_arr[51]
-		end,
-		A52= function()
-		return mask_arr[52]
-		end,
-		A53= function()
-		return mask_arr[53]
-		end,
-		A54= function()
-		return mask_arr[54]
-		end,
-		A55= function()
-		return mask_arr[55]
-		end,
-		A56= function()
-		return mask_arr[56]
-		end,
-		A57= function()
-		return mask_arr[57]
-		end,
-		A58= function()
-		return mask_arr[58]
-		end,
-		A59= function()
-		return mask_arr[59]
-		end,
-		A60= function()
-		return mask_arr[60]
-		end,
-		A61= function()
-		return mask_arr[61]
-		end,
-		A62= function()
-		return mask_arr[62]
-		end,
-		A63= function()
-		return mask_arr[63]
-		end,
-		A64= function()
-		return mask_arr[64]
-		end,
-		A65= function()
-		return mask_arr[65]
-		end,
-		A66= function()
-		return mask_arr[66]
-		end,
-		A67= function()
-		return mask_arr[67]
-		end,
-		A68= function()
-		return mask_arr[68]
-		end,
-		A69= function()
-		return mask_arr[69]
-		end,
-		A70= function()
-		return mask_arr[70]
-		end,
-		A71= function()
-		return mask_arr[71]
-		end,
-		A72= function()
-		return mask_arr[72]
-		end,
-		A73= function()
-		return mask_arr[73]
-		end,
-		A74= function()
-		return mask_arr[74]
-		end,
-		A75= function()
-		return mask_arr[75]
-		end,
-		A76= function()
-		return mask_arr[76]
-		end,
-		A77= function()
-		return mask_arr[77]
-		end,
-		A78= function()
-		return mask_arr[78]
-		end,
-		A79= function()
-		return mask_arr[79]
-		end,
-		A80= function()
-		return mask_arr[80]
-		end,
-		A81= function()
-		return mask_arr[81]
-		end,
-		A82= function()
-		return mask_arr[82]
-		end,
-		A83= function()
-		return mask_arr[83]
-		end,
-		A84= function()
-		return mask_arr[84]
-		end,
-		A85= function()
-		return mask_arr[85]
-		end,
-		A86= function()
-		return mask_arr[86]
-		end,
-		A87= function()
-		return mask_arr[87]
-		end,
-		A88= function()
-		return mask_arr[88]
-		end,
-		A89= function()
-		return mask_arr[89]
-		end,
-		A90= function()
-		return mask_arr[90]
-		end,
-		A91= function()
-		return mask_arr[91]
-		end,
-		A92= function()
-		return mask_arr[92]
-		end,
-		A93= function()
-		return mask_arr[93]
-		end,
-		A94= function()
-		return mask_arr[94]
-		end,
-		A95= function()
-		return mask_arr[95]
-		end,
-		A96= function()
-		return mask_arr[96]
-		end,
-		A97= function()
-		return mask_arr[97]
-		end,
-		A98= function()
-		return mask_arr[98]
-		end,
-		A99= function()
-		return mask_arr[99]
-		end,
-		A100= function()
-		return mask_arr[100]
-		end,
-		A101= function()
-		return mask_arr[101]
-		end,
-		A102= function()
-		return mask_arr[102]
-		end,
-		A103= function()
-		return mask_arr[103]
-		end,
-		A104= function()
-		return mask_arr[104]
-		end,
-		A105= function()
-		return mask_arr[105]
-		end,
-		A106= function()
-		return mask_arr[106]
-		end,
-		A107= function()
-		return mask_arr[107]
-		end,
-		A108= function()
-		return mask_arr[108]
-		end,
-		A109= function()
-		return mask_arr[109]
-		end,
-		A110= function()
-		return mask_arr[110]
-		end,
-		A111= function()
-		return mask_arr[111]
-		end,
-		A112= function()
-		return mask_arr[112]
-		end,
-		A113= function()
-		return mask_arr[113]
-		end,
-		A114= function()
-		return mask_arr[114]
-		end,
-		A115= function()
-		return mask_arr[115]
-		end,
-		A116= function()
-		return mask_arr[116]
-		end,
-		A117= function()
-		return mask_arr[117]
-		end,
-		A118= function()
-		return mask_arr[118]
-		end,
-		A119= function()
-		return mask_arr[119]
-		end,
-		A120= function()
-		return mask_arr[120]
-		end,
-		A121= function()
-		return mask_arr[121]
-		end,
-		A122= function()
-		return mask_arr[122]
-		end,
-		A123= function()
-		return mask_arr[123]
-		end,
-		A124= function()
-		return mask_arr[124]
-		end,
-		A125= function()
-		return mask_arr[125]
-		end,
-		A126= function()
-		return mask_arr[126]
-		end,
-		A127= function()
-		return mask_arr[127]
-		end,
-		A128= function()
-		return mask_arr[128]
-		end,
-		A129= function()
-		return mask_arr[129]
-		end,
-		A130= function()
-		return mask_arr[130]
-		end,
-		A131= function()
-		return mask_arr[131]
-		end,
-		A132= function()
-		return mask_arr[132]
-		end,
-		A133= function()
-		return mask_arr[133]
-		end,
-		A134= function()
-		return mask_arr[134]
-		end,
-		A135= function()
-		return mask_arr[135]
-		end,
-		A136= function()
-		return mask_arr[136]
-		end,
-		A137= function()
-		return mask_arr[137]
-		end,
-		A138= function()
-		return mask_arr[138]
-		end,
-		A139= function()
-		return mask_arr[139]
-		end,
-		A140= function()
-		return mask_arr[140]
-		end,
-		A141= function()
-		return mask_arr[141]
-		end,
-		A142= function()
-		return mask_arr[142]
-		end,
-		A143= function()
-		return mask_arr[143]
-		end,
-		A144= function()
-		return mask_arr[144]
-		end,
-		A145= function()
-		return mask_arr[145]
-		end,
-		A146= function()
-		return mask_arr[146]
-		end,
-		A147= function()
-		return mask_arr[147]
-		end,
-		A148= function()
-		return mask_arr[148]
-		end,
-		A149= function()
-		return mask_arr[149]
-		end,
-		A150= function()
-		return mask_arr[150]
-		end,
-		A151= function()
-		return mask_arr[151]
-		end,
-		A152= function()
-		return mask_arr[152]
-		end,
-		A153= function()
-		return mask_arr[153]
-		end,
-		A154= function()
-		return mask_arr[154]
-		end,
-		A155= function()
-		return mask_arr[155]
-		end,
-		A156= function()
-		return mask_arr[156]
-		end,
-		A157= function()
-		return mask_arr[157]
-		end,
-		A158= function()
-		return mask_arr[158]
-		end,
-		A159= function()
-		return mask_arr[159]
-		end,
-		A160= function()
-		return mask_arr[160]
-		end,
-		A161= function()
-		return mask_arr[161]
-		end,
-		A162= function()
-		return mask_arr[162]
-		end,
-		A163= function()
-		return mask_arr[163]
-		end,
-		A164= function()
-		return mask_arr[164]
-		end,
-		A165= function()
-		return mask_arr[165]
-		end,
-		A166= function()
-		return mask_arr[166]
-		end,
-		A167= function()
-		return mask_arr[167]
-		end,
-		A168= function()
-		return mask_arr[168]
-		end,
-		A169= function()
-		return mask_arr[169]
-		end,
-		A170= function()
-		return mask_arr[170]
-		end,
-		A171= function()
-		return mask_arr[171]
-		end,
-		A172= function()
-		return mask_arr[172]
-		end,
-		A173= function()
-		return mask_arr[173]
-		end,
-		A174= function()
-		return mask_arr[174]
-		end,
-		A175= function()
-		return mask_arr[175]
-		end,
-		A176= function()
-		return mask_arr[176]
-		end,
-		A177= function()
-		return mask_arr[177]
-		end,
-		A178= function()
-		return mask_arr[178]
-		end,
-		A179= function()
-		return mask_arr[179]
-		end,
-		A180= function()
-		return mask_arr[180]
-		end,
-		A181= function()
-		return mask_arr[181]
-		end,
-		A182= function()
-		return mask_arr[182]
-		end,
-		A183= function()
-		return mask_arr[183]
-		end,
-		A184= function()
-		return mask_arr[184]
-		end,
-		A185= function()
-		return mask_arr[185]
-		end,
-		A186= function()
-		return mask_arr[186]
-		end,
-		A187= function()
-		return mask_arr[187]
-		end,
-		A188= function()
-		return mask_arr[188]
-		end,
-		A189= function()
-		return mask_arr[189]
-		end,
-		A190= function()
-		return mask_arr[190]
-		end,
-		A191= function()
-		return mask_arr[191]
-		end,
-		A192= function()
-		return mask_arr[192]
-		end,
-		A193= function()
-		return mask_arr[193]
-		end,
-		A194= function()
-		return mask_arr[194]
-		end,
-		A195= function()
-		return mask_arr[195]
-		end,
-		A196= function()
-		return mask_arr[196]
-		end,
-		A197= function()
-		return mask_arr[197]
-		end,
-		A198= function()
-		return mask_arr[198]
-		end,
-		A199= function()
-		return mask_arr[199]
-		end,
-		A200= function()
-		return mask_arr[200]
-		end,
-		A201= function()
-		return mask_arr[201]
-		end,
-		A202= function()
-		return mask_arr[202]
-		end,
-		A203= function()
-		return mask_arr[203]
-		end,
-		position_x=307,
-		position_y=1600,
-		rad_1=0,
-		rad_2=400,
-		visible = function()
-			return blanking_timer<10
-		end
-	},
-	arc_LIT {
-		R=0,
-	    G=0,
-	    B=0,
-	    A=1,
-	    -- position_x=function()
-			-- return 309+get(db1)
-		-- end,
-	    -- position_y=function()
-			-- return 1600+get(db2)
-		-- end,
-	    -- rad_1=function()
-			-- return get(db3)--130/(1+0.5*bool2int(range==6))
-		-- end,
-	    -- rad_2=function()
-			-- return get(db4) --280
-		-- end,
-	    -- a_1=function()
-			-- return get(db5)
-		-- end,
-	    -- a_2=function()
-			-- return get(db6)
-		-- end,
-		position_x=307,
-		position_y=1600,
-		rad_1=0,
-		rad_2=400,
-		a_1=-15,
-	    a_2=205,
-		visible = function()
-			return blanking_timer>=10
-		end
-	},
-	-- textureLit_alpha {
-		-- position = {66, 1540, 476, 325},
-		-- image = get(angle_scale),
-		-- alpha =1,
-	-- },
-
-}
-

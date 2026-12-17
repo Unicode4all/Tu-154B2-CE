@@ -1,6 +1,6 @@
 --[[
     RSBN Beacon Name Translations (English to Russian)
-    Used by navaid_cache.lua for PA-3 moving map display
+    Used by moving_map.lua for PA-3 moving map display
 ]]
 
 local rsbn_names_ru = {
