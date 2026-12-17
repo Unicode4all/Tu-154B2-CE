@@ -1252,7 +1252,8 @@ while tonumber(os.date("%Y", exp_date)) < airac_year do
 exp_date = exp_date + days28
 end
 exp_date = exp_date + days28 * cycle_num
-exp_date = os.date("%d%b/%y", exp_date):upper() -- e.g. 21MAR/24
+local expiry = os.date("*t", exp_date)
+exp_date = string.format("%02d%s/%02d", expiry.day, numbertomonth(expiry.month), expiry.year % 100)
 --icao 1, name 2, amsl 3, lat 4, lon 5, rwy{} 6, atis{} 7, type 8
 file:write("X|" .. fields[6]:sub(1,4) .. "|" .. "XXXXX" .. exp_date .. "|XXXXXXXXXXXXXXXXXX\n\n")
 for k, v in pairsByKeys(data["airport"]) do
