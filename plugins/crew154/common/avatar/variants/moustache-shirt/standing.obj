@@ -2,7 +2,7 @@ I
 800
 OBJ
 TEXTURE standing.png
-TEXTURE_NORMAL ../shared/standing-sweater-normal.png
+TEXTURE_NORMAL ../shared/standing-shirt-normal.png
 NORMAL_METALNESS
 GLOBAL_specular 1
 POINT_COUNTS 3213 0 0 7506
@@ -3978,8 +3978,8 @@ IDX 3162
 
 ANIM_begin
 ANIM_hide 0 1.5 crew154/avatar/acf/0/visible
-ANIM_hide -1 -0.5 crew154/avatar/acf/0/appearance
-ANIM_hide 0.5 4 crew154/avatar/acf/0/appearance
+ANIM_hide -1 1.5 crew154/avatar/acf/0/appearance
+ANIM_hide 2.5 100000 crew154/avatar/acf/0/appearance
 ANIM_trans -100 0 0 100 0 0 -100 100 crew154/avatar/acf/0/x
 ANIM_trans 0 -20 0 0 20 0 -20 20 crew154/avatar/acf/0/y
 ANIM_trans 0 0 -100 0 0 100 -100 100 crew154/avatar/acf/0/z
@@ -4070,8 +4070,8 @@ ANIM_end
 ANIM_end
 ANIM_begin
 ANIM_hide 0 1.5 crew154/avatar/acf/1/visible
-ANIM_hide -1 -0.5 crew154/avatar/acf/1/appearance
-ANIM_hide 0.5 4 crew154/avatar/acf/1/appearance
+ANIM_hide -1 1.5 crew154/avatar/acf/1/appearance
+ANIM_hide 2.5 100000 crew154/avatar/acf/1/appearance
 ANIM_trans -100 0 0 100 0 0 -100 100 crew154/avatar/acf/1/x
 ANIM_trans 0 -20 0 0 20 0 -20 20 crew154/avatar/acf/1/y
 ANIM_trans 0 0 -100 0 0 100 -100 100 crew154/avatar/acf/1/z
@@ -4162,8 +4162,8 @@ ANIM_end
 ANIM_end
 ANIM_begin
 ANIM_hide 0 1.5 crew154/avatar/acf/2/visible
-ANIM_hide -1 -0.5 crew154/avatar/acf/2/appearance
-ANIM_hide 0.5 4 crew154/avatar/acf/2/appearance
+ANIM_hide -1 1.5 crew154/avatar/acf/2/appearance
+ANIM_hide 2.5 100000 crew154/avatar/acf/2/appearance
 ANIM_trans -100 0 0 100 0 0 -100 100 crew154/avatar/acf/2/x
 ANIM_trans 0 -20 0 0 20 0 -20 20 crew154/avatar/acf/2/y
 ANIM_trans 0 0 -100 0 0 100 -100 100 crew154/avatar/acf/2/z
@@ -4254,8 +4254,8 @@ ANIM_end
 ANIM_end
 ANIM_begin
 ANIM_hide 0 1.5 crew154/avatar/acf/3/visible
-ANIM_hide -1 -0.5 crew154/avatar/acf/3/appearance
-ANIM_hide 0.5 4 crew154/avatar/acf/3/appearance
+ANIM_hide -1 1.5 crew154/avatar/acf/3/appearance
+ANIM_hide 2.5 100000 crew154/avatar/acf/3/appearance
 ANIM_trans -100 0 0 100 0 0 -100 100 crew154/avatar/acf/3/x
 ANIM_trans 0 -20 0 0 20 0 -20 20 crew154/avatar/acf/3/y
 ANIM_trans 0 0 -100 0 0 100 -100 100 crew154/avatar/acf/3/z
@@ -4346,8 +4346,8 @@ ANIM_end
 ANIM_end
 ANIM_begin
 ANIM_hide 0 1.5 crew154/avatar/acf/4/visible
-ANIM_hide -1 -0.5 crew154/avatar/acf/4/appearance
-ANIM_hide 0.5 4 crew154/avatar/acf/4/appearance
+ANIM_hide -1 1.5 crew154/avatar/acf/4/appearance
+ANIM_hide 2.5 100000 crew154/avatar/acf/4/appearance
 ANIM_trans -100 0 0 100 0 0 -100 100 crew154/avatar/acf/4/x
 ANIM_trans 0 -20 0 0 20 0 -20 20 crew154/avatar/acf/4/y
 ANIM_trans 0 0 -100 0 0 100 -100 100 crew154/avatar/acf/4/z
@@ -4438,8 +4438,8 @@ ANIM_end
 ANIM_end
 ANIM_begin
 ANIM_hide 0 1.5 crew154/avatar/acf/5/visible
-ANIM_hide -1 -0.5 crew154/avatar/acf/5/appearance
-ANIM_hide 0.5 4 crew154/avatar/acf/5/appearance
+ANIM_hide -1 1.5 crew154/avatar/acf/5/appearance
+ANIM_hide 2.5 100000 crew154/avatar/acf/5/appearance
 ANIM_trans -100 0 0 100 0 0 -100 100 crew154/avatar/acf/5/x
 ANIM_trans 0 -20 0 0 20 0 -20 20 crew154/avatar/acf/5/y
 ANIM_trans 0 0 -100 0 0 100 -100 100 crew154/avatar/acf/5/z
@@ -4530,8 +4530,8 @@ ANIM_end
 ANIM_end
 ANIM_begin
 ANIM_hide 0 1.5 crew154/avatar/acf/6/visible
-ANIM_hide -1 -0.5 crew154/avatar/acf/6/appearance
-ANIM_hide 0.5 4 crew154/avatar/acf/6/appearance
+ANIM_hide -1 1.5 crew154/avatar/acf/6/appearance
+ANIM_hide 2.5 100000 crew154/avatar/acf/6/appearance
 ANIM_trans -100 0 0 100 0 0 -100 100 crew154/avatar/acf/6/x
 ANIM_trans 0 -20 0 0 20 0 -20 20 crew154/avatar/acf/6/y
 ANIM_trans 0 0 -100 0 0 100 -100 100 crew154/avatar/acf/6/z
@@ -4622,8 +4622,8 @@ ANIM_end
 ANIM_end
 ANIM_begin
 ANIM_hide 0 1.5 crew154/avatar/acf/7/visible
-ANIM_hide -1 -0.5 crew154/avatar/acf/7/appearance
-ANIM_hide 0.5 4 crew154/avatar/acf/7/appearance
+ANIM_hide -1 1.5 crew154/avatar/acf/7/appearance
+ANIM_hide 2.5 100000 crew154/avatar/acf/7/appearance
 ANIM_trans -100 0 0 100 0 0 -100 100 crew154/avatar/acf/7/x
 ANIM_trans 0 -20 0 0 20 0 -20 20 crew154/avatar/acf/7/y
 ANIM_trans 0 0 -100 0 0 100 -100 100 crew154/avatar/acf/7/z
@@ -4714,8 +4714,8 @@ ANIM_end
 ANIM_end
 ANIM_begin
 ANIM_hide 0 1.5 crew154/avatar/acf/8/visible
-ANIM_hide -1 -0.5 crew154/avatar/acf/8/appearance
-ANIM_hide 0.5 4 crew154/avatar/acf/8/appearance
+ANIM_hide -1 1.5 crew154/avatar/acf/8/appearance
+ANIM_hide 2.5 100000 crew154/avatar/acf/8/appearance
 ANIM_trans -100 0 0 100 0 0 -100 100 crew154/avatar/acf/8/x
 ANIM_trans 0 -20 0 0 20 0 -20 20 crew154/avatar/acf/8/y
 ANIM_trans 0 0 -100 0 0 100 -100 100 crew154/avatar/acf/8/z
@@ -4806,8 +4806,8 @@ ANIM_end
 ANIM_end
 ANIM_begin
 ANIM_hide 0 1.5 crew154/avatar/acf/9/visible
-ANIM_hide -1 -0.5 crew154/avatar/acf/9/appearance
-ANIM_hide 0.5 4 crew154/avatar/acf/9/appearance
+ANIM_hide -1 1.5 crew154/avatar/acf/9/appearance
+ANIM_hide 2.5 100000 crew154/avatar/acf/9/appearance
 ANIM_trans -100 0 0 100 0 0 -100 100 crew154/avatar/acf/9/x
 ANIM_trans 0 -20 0 0 20 0 -20 20 crew154/avatar/acf/9/y
 ANIM_trans 0 0 -100 0 0 100 -100 100 crew154/avatar/acf/9/z
