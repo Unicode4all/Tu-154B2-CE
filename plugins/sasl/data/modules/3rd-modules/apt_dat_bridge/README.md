@@ -16,3 +16,7 @@ geometry semantics and only stops doing full-file text scans on the main thread.
 - Windows: `win64.dll`
 - Linux: `lin64.so`
 - macOS: `mac.dylib`
+
+The GitHub Actions workflow `Build native modules` builds the Linux library and
+universal macOS library and publishes them with the existing Windows library in
+the `native-modules-all-platforms` artifact.
