@@ -60,8 +60,8 @@ jobs:
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_PREFIX_PATH="$prefix_path"
           cmake --build "$RUNNER_TEMP/build-gis-macos" --config Release
-          lipo -verify_arch arm64 "$modules/apt_dat_bridge/mac.dylib"
-          lipo -verify_arch arm64 "$modules/t154_gis_native/mac.dylib"
+          lipo "$modules/apt_dat_bridge/mac.dylib" -verify_arch arm64
+          lipo "$modules/t154_gis_native/mac.dylib" -verify_arch arm64
 
       - uses: actions/upload-artifact@v4
         with:
@@ -91,7 +91,7 @@ jobs:
           cp artifacts/native-linux/t154_gis_native/lin64.so "$modules/t154_gis_native/"
           for module in apt_dat_bridge t154_gis_native; do
             cp "artifacts/native-macos/$module/mac.dylib" "$modules/$module/"
-            lipo -verify_arch arm64 "$modules/$module/mac.dylib"
+            lipo "$modules/$module/mac.dylib" -verify_arch arm64
           done
 
       - uses: actions/upload-artifact@v4
