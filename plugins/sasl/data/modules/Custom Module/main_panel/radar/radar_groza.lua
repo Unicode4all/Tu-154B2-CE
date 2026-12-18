@@ -416,7 +416,7 @@ function update()
         end
 		wx_tilt = 0
 		if mode == 1 then
-			wx_tilt = groundTilt()
+			wx_tilt = -40 --groundTilt()
 		elseif mode == 2 or mode == 3 then
 			wx_tilt = get(rls_nakl)
 		elseif mode == 4 then
