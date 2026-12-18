@@ -18,5 +18,5 @@ geometry semantics and only stops doing full-file text scans on the main thread.
 - macOS: `mac.dylib`
 
 The GitHub Actions workflow `Build native modules` builds the Linux library and
-universal macOS library and publishes them with the existing Windows library in
-the `native-modules-all-platforms` artifact.
+Apple Silicon macOS library and publishes them with the existing Windows
+library in the `native-modules-all-platforms` artifact.

@@ -37,14 +37,7 @@ jobs:
             plugins/sasl/data/modules/3rd-modules/t154_gis_native/lin64.so
 
   build-macos:
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      matrix:
-        include:
-          - runner: macos-15
-            architecture: arm64
-          - runner: macos-15-intel
-            architecture: x86_64
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 
@@ -59,20 +52,20 @@ jobs:
           prefix_path="$(brew --prefix gdal);$(brew --prefix geos)"
           cmake -S "$modules/apt_dat_bridge" -B "$RUNNER_TEMP/build-apt-macos" \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_OSX_ARCHITECTURES="${{ matrix.architecture }}" \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_PREFIX_PATH="$prefix_path"
           cmake --build "$RUNNER_TEMP/build-apt-macos" --config Release
           cmake -S "$modules/t154_gis_native" -B "$RUNNER_TEMP/build-gis-macos" \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_OSX_ARCHITECTURES="${{ matrix.architecture }}" \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_PREFIX_PATH="$prefix_path"
           cmake --build "$RUNNER_TEMP/build-gis-macos" --config Release
-          lipo -verify_arch "${{ matrix.architecture }}" "$modules/apt_dat_bridge/mac.dylib"
-          lipo -verify_arch "${{ matrix.architecture }}" "$modules/t154_gis_native/mac.dylib"
+          lipo -verify_arch arm64 "$modules/apt_dat_bridge/mac.dylib"
+          lipo -verify_arch arm64 "$modules/t154_gis_native/mac.dylib"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: native-macos-${{ matrix.architecture }}
+          name: native-macos
           path: |
             plugins/sasl/data/modules/3rd-modules/apt_dat_bridge/mac.dylib
             plugins/sasl/data/modules/3rd-modules/t154_gis_native/mac.dylib
@@ -97,11 +90,8 @@ jobs:
           cp artifacts/native-linux/apt_dat_bridge/lin64.so "$modules/apt_dat_bridge/"
           cp artifacts/native-linux/t154_gis_native/lin64.so "$modules/t154_gis_native/"
           for module in apt_dat_bridge t154_gis_native; do
-            lipo -create \
-              "artifacts/native-macos-arm64/$module/mac.dylib" \
-              "artifacts/native-macos-x86_64/$module/mac.dylib" \
-              -output "$modules/$module/mac.dylib"
-            lipo -verify_arch arm64 x86_64 "$modules/$module/mac.dylib"
+            cp "artifacts/native-macos/$module/mac.dylib" "$modules/$module/"
+            lipo -verify_arch arm64 "$modules/$module/mac.dylib"
           done
 
       - uses: actions/upload-artifact@v4

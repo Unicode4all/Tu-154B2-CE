@@ -45,5 +45,5 @@ Linux and macOS builds link to these libraries dynamically, so their runtime
 libraries must be available to the system loader.
 
 The GitHub Actions workflow `Build native modules` builds the Linux library and
-universal macOS library and publishes them with the existing Windows library in
-the `native-modules-all-platforms` artifact.
+Apple Silicon macOS library and publishes them with the existing Windows
+library in the `native-modules-all-platforms` artifact.
