@@ -2,6 +2,7 @@
 .zed/**
 .claude/**
 .vscode/**
+.idea/
 plugins/sasl/data/output/SASLLog.txt
 plugins/KLN90B/data/output/SASLLog.txt
 pa3/gen_plans/**
@@ -11,7 +12,7 @@ liveries/85554/
 liveries/Aeroflot СССР-85565/
 liveries/Air_Ukraine_85535/
 plugins/sasl/data/modules/3rd-modules/stb_stitch/build/**
-plugins/crew154/win_x64/crew154-user.cfg
+plugins/crew154/**/crew154-user.cfg
 plugins/sasl/data/modules/configuration/configuration.ini
 black_box/
 KLNconfig.txt
