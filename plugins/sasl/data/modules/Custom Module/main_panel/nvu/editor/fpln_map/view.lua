@@ -1,0 +1,256 @@
+--------------------------------------------------------------------------------
+-- Flight Planner Map - view-state setters
+-- Part of editor_tab_fpln_map; included into the FPLN map component scope.
+--------------------------------------------------------------------------------
+-- Single write path for map_view (declared in state.lua). Every setter normalises
+-- its values, keeps derived fields in sync and does the matching invalidation, so
+-- callers never touch caches or the dirty flag for a view change themselves.
+--
+-- Invalidation levels:
+--   pan        : markStaticMapDirty(reason). Screen caches are pan-independent; the
+--                pan offset is applied at blit time.
+--   projection : markStaticMapDirty(reason). computeStaticMapRefreshRequest diffs the
+--                view against cached_view_state and rebuilds only what changed.
+--   hard       : invalidateAllCaches(). Flushes every projection cache (recenter /
+--                fallback paths that change several fields at once).
+-- `reason` is passed straight to markStaticMapDirty: nil (keep pending reason),
+-- "pan" / "zoom" (debounced), "projection".
+--
+-- Direct writes to map_view are reserved for the projection pipeline: the derived
+-- grid_rot (computeStaticMapRefreshRequest) and the bake-time pan freeze (pumpLayerBake).
+--
+-- setMapPan / resetPan : pan. setMapRange : range. setPolarRotation /
+-- setEquatorialRotation / setPerspectiveCenter : viewpoint. setMapProjection :
+-- projection + center mode. setMapViewHard : several fields at once + full flush.
+--------------------------------------------------------------------------------
+
+local function wrapDeg360(deg)
+    while deg >= 360 do deg = deg - 360 end
+    while deg < 0 do deg = deg + 360 end
+    return deg
+end
+
+local function clampViewLat(lat)
+    return math.max(-89, math.min(89, lat))
+end
+
+local function clampRange(km)
+    return math.max(MAP_RANGE_KM_MIN, math.min(MAP_RANGE_KM_MAX, km))
+end
+
+local function identity(v)
+    return v
+end
+
+-- Writable fields and their normalisers. persp_alt_km and grid_rot are derived and
+-- deliberately absent. normalizeLongitude180 lives in projection.lua (resolved at call
+-- time in the shared scope, so wrapped rather than captured at include time).
+local function wrapLon180(lon)
+    return normalizeLongitude180(lon)
+end
+
+local view_field_normalizers = {
+    range_km = clampRange,
+    center_mode = identity,
+    projection = identity,
+    pan_x = identity,
+    pan_y = identity,
+    polar_rot = wrapDeg360,
+    eq_rot = wrapLon180,
+    persp_lat = clampViewLat,
+    persp_lon = wrapLon180,
+}
+
+-- Apply normalised fields to map_view and keep the perspective altitude in step with
+-- range/projection. Returns true when anything changed.
+local function applyViewFields(fields)
+    local changed = false
+    local altitude_inputs_changed = false
+    for key, value in pairs(fields) do
+        local normalize = view_field_normalizers[key]
+        if not normalize then
+            sasl.logWarning("FPLN Map: ignoring write to unknown/derived view field '" .. tostring(key) .. "'")
+        else
+            value = normalize(value)
+            if map_view[key] ~= value then
+                map_view[key] = value
+                changed = true
+                if key == "range_km" or key == "projection" then
+                    altitude_inputs_changed = true
+                end
+            end
+        end
+    end
+    if altitude_inputs_changed and map_view.projection == "perspective" then
+        map_view.persp_alt_km = computePerspectiveAltitude(map_view.range_km)
+    end
+    return changed
+end
+
+function setMapPan(x, y, reason)
+    if not applyViewFields({ pan_x = x, pan_y = y }) then
+        return false
+    end
+    markStaticMapDirty(reason)
+    return true
+end
+
+-- Reset pan to center on origin
+function resetPan()
+    return setMapPan(0, 0)
+end
+
+-- reason "zoom" also starts the zoom preview (the last bake is scaled while the new one
+-- builds); other callers rebuild without the preview.
+function setMapRange(km, reason)
+    local previous_range_km = map_view.range_km
+    if not applyViewFields({ range_km = km }) then
+        return false
+    end
+    if reason == "zoom" then
+        startZoomPreview(previous_range_km)
+    end
+    markStaticMapDirty(reason)
+    return true
+end
+
+function setPolarRotation(deg, reason)
+    if not applyViewFields({ polar_rot = deg }) then
+        return false
+    end
+    markStaticMapDirty(reason)
+    return true
+end
+
+function setEquatorialRotation(deg, reason)
+    if not applyViewFields({ eq_rot = deg }) then
+        return false
+    end
+    markStaticMapDirty(reason)
+    return true
+end
+
+-- Move the perspective sub-satellite point.
+function setPerspectiveCenter(lat, lon, reason)
+    if not applyViewFields({ persp_lat = lat, persp_lon = lon }) then
+        return false
+    end
+    markStaticMapDirty(reason)
+    return true
+end
+
+-- Where a freshly selected perspective view looks: the route start, else the aircraft.
+local function getPerspectiveSeed()
+    local waypoints = normal_fpln and normal_fpln.waypoints
+    local first = waypoints and waypoints[1]
+    if first and first.lat and first.lon then
+        return first.lat, first.lon
+    end
+    return get(latitude), get(longitude)
+end
+
+-- Projection reference point (lat, lon) for a projection + center mode; the same choice
+-- buildMapRenderContext makes. Perspective projects about persp_lat/lon itself.
+local function getProjectionReference(projection, center_mode, view)
+    if projection == "mercator" or center_mode == "equatorial" then
+        return 0, view.eq_rot
+    elseif projection == "perspective" then
+        return view.persp_lat, view.persp_lon
+    elseif center_mode == "polar" then
+        return 90, view.polar_rot
+    end
+    return get(latitude), get(longitude)
+end
+
+local function isFiniteNumber(v)
+    return type(v) == "number" and v == v and v ~= math.huge and v ~= -math.huge
+end
+
+-- Geographic point under the viewport centre in the current view, or nil. Works in km
+-- (scale 1, origin 0): the projection centre sits at +pan, so the viewport centre is
+-- at -pan relative to it.
+function getViewCenterGeo()
+    local ref_lat, ref_lon = getProjectionReference(map_view.projection, map_view.center_mode, map_view)
+    local reverse = getReverseProjectionFunc(map_view.projection)
+    local lat, lon = reverse(ref_lat, ref_lon, -map_view.pan_x, -map_view.pan_y, 0, 0, 1)
+    if not (isFiniteNumber(lat) and isFiniteNumber(lon)) then
+        return nil
+    end
+    return lat, normalizeLongitude180(lon)
+end
+
+-- Pan (km) that puts (lat, lon) at the viewport centre of the view described by
+-- `fields` (projection, center_mode, rotations already chosen), or nil when the point
+-- is not projectable there (e.g. beyond the gnomonic limit).
+local function getPanCenteringPoint(fields, lat, lon)
+    local view = setmetatable({}, { __index = function(_, k)
+        if fields[k] ~= nil then return fields[k] end
+        return map_view[k]
+    end })
+    local ref_lat, ref_lon = getProjectionReference(fields.projection, fields.center_mode, view)
+    local px, py = getProjectionFunc(fields.projection)(ref_lat, ref_lon, lat, lon, 0, 0, 1)
+    if not (isFiniteNumber(px) and isFiniteNumber(py)) then
+        return nil
+    end
+    -- Gnomonic-family views are masked to a disk (getProjectionDiskPx); a point outside
+    -- it would leave the viewport centred on blank space.
+    if fields.projection ~= "mercator" then
+        local max_ang = fields.center_mode == "polar" and (90 - MIN_LAT)
+            or (projections.GNOMONIC_MAX_ANGULAR_DIST or 70)
+        if px * px + py * py > (EARTH_RADIUS_KM * math.tan(math.rad(max_ang))) ^ 2 then
+            return nil
+        end
+    end
+    -- Snap round-off to 0 so an on-axis point reads as unpanned (not "-0 km").
+    local function snap(v) return math.abs(v) < 1e-6 and 0 or v end
+    return snap(-px), snap(-py)
+end
+
+-- Switch projection + center mode (the projection widget). The geographic point at the
+-- viewport centre stays centred: equatorial/mercator rotate to its longitude, a
+-- perspective view looks straight at it, the other modes pan to it. When the point
+-- can't be shown in the new projection (beyond the gnomonic limit, southern hemisphere
+-- in polar) the view falls back to the projection's own centre. Polar resets its
+-- rotation (north-up about 0°) and enforces the polar minimum range.
+function setMapProjection(projection, center_mode)
+    local view_lat, view_lon = getViewCenterGeo()
+    local fields = {
+        projection = projection,
+        center_mode = center_mode,
+        pan_x = 0,
+        pan_y = 0,
+    }
+    if projection == "mercator" or center_mode == "equatorial" then
+        fields.eq_rot = view_lon or 0
+    elseif center_mode == "polar" then
+        fields.polar_rot = 0
+        if map_view.range_km < MAP_RANGE_KM_POLAR_MIN then
+            fields.range_km = MAP_RANGE_KM_POLAR_MIN
+        end
+    end
+    if projection == "perspective" then
+        if view_lat then
+            fields.persp_lat, fields.persp_lon = view_lat, view_lon
+        else
+            fields.persp_lat, fields.persp_lon = getPerspectiveSeed()
+        end
+    elseif view_lat then
+        local pan_x, pan_y = getPanCenteringPoint(fields, view_lat, view_lon)
+        if pan_x then
+            fields.pan_x, fields.pan_y = pan_x, pan_y
+        end
+    end
+    applyViewFields(fields)
+    -- Re-selecting the current projection still refreshes, matching the widget's
+    -- previous behaviour (the altitude also re-syncs for perspective).
+    if projection == "perspective" then
+        map_view.persp_alt_km = computePerspectiveAltitude(map_view.range_km)
+    end
+    markStaticMapDirty()
+end
+
+-- Apply several fields at once and flush every projection cache.
+function setMapViewHard(fields)
+    applyViewFields(fields)
+    invalidateAllCaches()
+end

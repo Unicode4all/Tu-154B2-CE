@@ -16,3 +16,4 @@ plugins/sasl/data/modules/configuration/configuration.ini
 black_box/
 KLNconfig.txt
 tu154_prefs.txt
+/plugins/sasl/data/output/fpln_*_cache.dat

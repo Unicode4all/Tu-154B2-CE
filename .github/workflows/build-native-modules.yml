@@ -1,0 +1,107 @@
+name: Build native modules
+
+on:
+  push:
+    paths:
+      - ".github/workflows/build-native-modules.yml"
+      - "plugins/sasl/data/modules/3rd-modules/apt_dat_bridge/**"
+      - "plugins/sasl/data/modules/3rd-modules/t154_gis_native/**"
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes cmake g++ libgdal-dev libgeos-dev
+
+      - name: Build Linux x64 modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          modules=plugins/sasl/data/modules/3rd-modules
+          cmake -S "$modules/apt_dat_bridge" -B "$RUNNER_TEMP/build-apt-linux" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/build-apt-linux" --config Release
+          cmake -S "$modules/t154_gis_native" -B "$RUNNER_TEMP/build-gis-linux" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/build-gis-linux" --config Release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-linux
+          path: |
+            plugins/sasl/data/modules/3rd-modules/apt_dat_bridge/lin64.so
+            plugins/sasl/data/modules/3rd-modules/t154_gis_native/lin64.so
+
+  build-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: brew install cmake gdal geos
+
+      - name: Build macOS modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          modules=plugins/sasl/data/modules/3rd-modules
+          prefix_path="$(brew --prefix gdal);$(brew --prefix geos)"
+          cmake -S "$modules/apt_dat_bridge" -B "$RUNNER_TEMP/build-apt-macos" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_PREFIX_PATH="$prefix_path"
+          cmake --build "$RUNNER_TEMP/build-apt-macos" --config Release
+          cmake -S "$modules/t154_gis_native" -B "$RUNNER_TEMP/build-gis-macos" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_PREFIX_PATH="$prefix_path"
+          cmake --build "$RUNNER_TEMP/build-gis-macos" --config Release
+          lipo "$modules/apt_dat_bridge/mac.dylib" -verify_arch arm64
+          lipo "$modules/t154_gis_native/mac.dylib" -verify_arch arm64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-macos
+          path: |
+            plugins/sasl/data/modules/3rd-modules/apt_dat_bridge/mac.dylib
+            plugins/sasl/data/modules/3rd-modules/t154_gis_native/mac.dylib
+
+  package:
+    needs: [build-linux, build-macos]
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          path: artifacts
+          merge-multiple: false
+
+      - name: Collect and combine binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          modules=plugins/sasl/data/modules/3rd-modules
+          cp artifacts/native-linux/apt_dat_bridge/lin64.so "$modules/apt_dat_bridge/"
+          cp artifacts/native-linux/t154_gis_native/lin64.so "$modules/t154_gis_native/"
+          for module in apt_dat_bridge t154_gis_native; do
+            cp "artifacts/native-macos/$module/mac.dylib" "$modules/$module/"
+            lipo "$modules/$module/mac.dylib" -verify_arch arm64
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-modules-all-platforms
+          path: |
+            plugins/sasl/data/modules/3rd-modules/apt_dat_bridge/win64.dll
+            plugins/sasl/data/modules/3rd-modules/apt_dat_bridge/lin64.so
+            plugins/sasl/data/modules/3rd-modules/apt_dat_bridge/mac.dylib
+            plugins/sasl/data/modules/3rd-modules/t154_gis_native/win64.dll
+            plugins/sasl/data/modules/3rd-modules/t154_gis_native/lin64.so
+            plugins/sasl/data/modules/3rd-modules/t154_gis_native/mac.dylib
+            plugins/sasl/data/modules/3rd-modules/t154_gis_native/vendor/win64/*.dll

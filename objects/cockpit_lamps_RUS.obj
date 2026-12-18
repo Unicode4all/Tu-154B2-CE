@@ -78037,9 +78037,9 @@ TRIS 234 18
 ATTR_light_level 0.000000 1.000000  sim/custom/lights/engines/eng1_temp_podsh  700
 TRIS 252 18
 ATTR_light_level 0.000000 1.000000  sim/custom/lights/small/transponder1_kd_new  700
-TRIS 270 96
+# Latun 8AK drawn by kremniy.obj
 ATTR_light_level 0.000000 1.000000  sim/custom/lights/small/transponder1_kp_new  700
-TRIS 366 96
+# Latun 8AK drawn by kremniy.obj
 ANIM_begin
 ANIM_hide 1.000000 1.000000 sim/custom/optimize
 ANIM_begin
@@ -78690,8 +78690,7 @@ ATTR_light_level 0.000000 1.000000  sim/custom/lights/auasp_lamp_new  700
 TRIS 54111 180
 ATTR_light_level 0.000000 1.000000  sim/custom/lights/exit_lamp_new
 TRIS 54291 114
-ATTR_light_level 0.000000 1.000000  tu154b2/custom/light/no_LIT  700
-TRIS 54405 144
+# Block 433 is drawn by Parol.obj
 ATTR_light_level 0.000000 1.000000  sim/custom/lights/small/pnp_rsbn_left_new  700
 TRIS 54549 6
 ATTR_light_level 0.000000 1.000000  sim/custom/lights/small/pnp_sp_left_new  700
@@ -79367,7 +79366,9 @@ TRIS 74460 7518
 ATTR_no_cull
 TRIS 81978 312
 ATTR_cull
-TRIS 82290 70053
+# Latun 8AK drawn by kremniy.obj
+TRIS 82290 68421
+TRIS 151773 570
 ANIM_begin
 ANIM_begin
 ANIM_hide 1.000000 1.000000 sim/custom/b2/kontur_70th

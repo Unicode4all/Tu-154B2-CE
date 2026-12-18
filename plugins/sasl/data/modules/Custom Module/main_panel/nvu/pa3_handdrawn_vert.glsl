@@ -2,8 +2,8 @@
 
 layout(location = 0) in vec2 a_pos; // screen space
 
-uniform vec2 viewport = vec2(1142, 1236);
-uniform vec4 quad_bounds = vec4(0, 0, 1142, 1236);
+uniform vec2 viewport = vec2(2048, 2048);
+uniform vec4 quad_bounds = vec4(0, 0, 2048, 2048);
 
 out vec2 v_uv; // texture coordinates for fragment shader
 

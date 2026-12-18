@@ -453,9 +453,14 @@ BEGIN_MANIP drag_axis tu154b2/custom/switchers/console/rls_signs
 	DEG_PER_ACTION 15
 END_MANIP
 
+BEGIN_MANIP drag_axis tu154b2/custom/switchers/console/rls_freq
+	ACTION axis_knob 0 1 0.02 tu154b2/custom/switchers/console/rls_freq
+	DEG_PER_ACTION 4
+END_MANIP
+
 BEGIN_MANIP drag_axis tu154b2/custom/switchers/console/rls_brt
-	ACTION axis_knob 0 1 0.1 tu154b2/custom/switchers/console/rls_brt
-	DEG_PER_ACTION 15
+	ACTION axis_knob 0 1 0.02 tu154b2/custom/switchers/console/rls_brt
+	DEG_PER_ACTION 3
 END_MANIP
 
 BEGIN_MANIP drag_axis tu154b2/custom/switchers/console/rls_tilt

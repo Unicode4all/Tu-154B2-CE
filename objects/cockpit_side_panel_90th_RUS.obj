@@ -20029,20 +20029,13 @@ IDX 15885
 IDX 15888
 IDX 15886
 #TRIS 0 36390
-TRIS 0 30330
-ANIM_begin
-	ANIM_trans_begin	none
-	ANIM_trans_key	0	-0.059999999	0.055	-0
-	ANIM_trans_key	1	-0.059999999	0.055	-0
-	ANIM_trans_end
-	ANIM_rotate_begin	0	0	-1	none
-	ANIM_rotate_key	0	-3.5001992
-	ANIM_rotate_key	1	-3.5001992
-	ANIM_rotate_end
-TRIS 30330 6
-ANIM_end
+# Latun 8AK drawn by kremniy.obj
+TRIS 0 798
+TRIS 1350 28980
+# Block 433 is drawn by Parol.obj
 TRIS 30336 6054
 ANIM_begin
+ANIM_hide 1 1 tu154b2/custom/b2/kontur_on
 ANIM_trans 0.000000 0.000000 0.000000 0.000000 0.045944 0.248645 0.000000 1.000000 sim/custom/b2/groza_ext
 ANIM_begin
 ANIM_trans -0.023148 -1.739530 -21.768900 -0.023148 -1.739530 -21.768900 0.000000 0.000000 none
@@ -20055,22 +20048,7 @@ ANIM_trans 0.023148 1.739530 21.768900 0.023148 1.739530 21.768900 0.000000 0.00
 
 
 
-TRIS 36390 1317
-TRIS 37719 837
-ANIM_begin
-ANIM_trans 0.000000 0.000000 0.000000 0.000000 -0.00024 -0.003 0.000000 1.000000 tu154b2/custom/switchers/console/rls_left
-TRIS 37707 6
-ANIM_end
-ANIM_begin
-ANIM_trans 0.000000 0.000000 0.000000 0.000000 -0.00024 -0.003 0.000000 1.000000 tu154b2/custom/switchers/console/rls_right
-TRIS 37713 6
-ANIM_end
-
-
-
-
-
-
+# Retain the original tray and rollers. Groza_Front draws the case and handle.
 ATTR_no_cull
 TRIS 38556 168
 ATTR_cull
@@ -20078,9 +20056,6 @@ TRIS 38724 162
 ATTR_no_cull
 TRIS 38886 6
 ATTR_cull
-TRIS 38892 810
-ATTR_no_cull
-TRIS 39702 738
 ANIM_end
 ATTR_cull
 TRIS 40440 222

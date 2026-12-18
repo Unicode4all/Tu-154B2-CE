@@ -17,7 +17,8 @@ components = {
 	sc_controls {}, -- управление через SmartCopilot
 	
 	achs1 {}, -- часы
-	clock24 {}, -- часы на задней боковой панели
+	parol {}, -- Parol
+	latun {}, -- SRO-2
 	mech_aneroid {}, -- мембранные приборы
 	svs {}, -- система СВС
 	termo {}, -- термометры

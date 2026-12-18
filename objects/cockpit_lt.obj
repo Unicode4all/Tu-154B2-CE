@@ -284,8 +284,8 @@ ANIM_hide 1 1 tu154b2/custom/lights/day_night_set_eng
 ANIM_end
 
 ANIM_begin
+ANIM_hide 1 1 tu154b2/custom/b2/kontur_on
 ANIM_trans 0.000000 0.000000 0.000000 0.000000 0.045944 0.248645 0.000000 1.000000 sim/custom/b2/groza_ext
-ANIM_begin
 ANIM_trans -0.023148 -1.739530 -21.768900 -0.023148 -1.739530 -21.768900 0.000000 0.000000 none
 ANIM_rotate_begin 0.000000 -0.999609 -0.027948 sim/custom/b2/groza_rot
 ANIM_rotate_key 0.000000 0.000000
@@ -293,29 +293,45 @@ ANIM_rotate_key 1.000000 14.000000
 ANIM_rotate_key 2.000000 -14.000000
 ANIM_rotate_end
 ANIM_trans 0.023148 1.739530 21.768900 0.023148 1.739530 21.768900 0.000000 0.000000 none
-	LIGHT_SPILL_CUSTOM    -0.042607 -1.57021 -21.5983 0 0 0 0 0 0 0 0 0 tu154b2/custom/lights/rls_glow_spill
-	LIGHT_SPILL_CUSTOM    0.002607 -1.57021 -21.5983 0 0 0 0 0 0 0 0 0 tu154b2/custom/lights/rls_glow_spill2
-	ANIM_trans -0.02276 -1.5899 -21.5928 -0.02276 -1.5899 -21.5928 0.000000 0.000000 none
-	ANIM_rotate 0 0.2031 0.9792 0 1 0 1 tu154b2/custom/lights/rls_beam_angle
-	ANIM_trans 0.02276 1.5899 21.5928 0.02276 1.5899 21.5928 0.000000 0.000000 none
+	# Reflected light in Groza_Front coordinates, only with the hood removed.
+	ANIM_begin
+	ANIM_show 1 1 sim/custom/b2/groza_visor_removed
+	ANIM_trans -0.0228485 -1.74257673 -21.85705321 -0.0228485 -1.74257673 -21.85705321 0 0 none
+	ANIM_rotate 1 0 0 -11.390082 -11.390082 0 0 none
+	LIGHT_SPILL_CUSTOM -0.016 0.115 0.366 0 0 0 0 0.36 -0.682702 -0.712821 0.160636 0.23 tu154b2/custom/lights/rls_panel_spill_L
+	LIGHT_SPILL_CUSTOM  0.016 0.115 0.366 0 0 0 0 0.36  0.682702 -0.712821 0.160636 0.23 tu154b2/custom/lights/rls_panel_spill_R
+
+	# The exposed bezel spot follows the rounded opening in the front assembly frame.
+	ANIM_begin
+	ANIM_trans 0.00025 0.0945 0.3055 0.00025 0.0945 0.3055 0 0 none
+	ANIM_rotate 0 0 1 0 1 0 1 tu154b2/custom/lights/rls_beam_angle
 	ANIM_trans_begin tu154b2/custom/lights/rls_beam_angle
-	ANIM_trans_key -190 0.01 0 0
-	ANIM_trans_key -180 0.01 0 0
-	ANIM_trans_key -160 0.006 0 0
-	ANIM_trans_key -145 -0.000 0 0
-	ANIM_trans_key -135 -0.009 0 0
-	ANIM_trans_key -120 -0.003 0 0
-	ANIM_trans_key -105 -0.0007 0 0
-	ANIM_trans_key -90 0.002 0 0
-	ANIM_trans_key -75 -0.0007 0 0
-	ANIM_trans_key -60 -0.003 0 0
-	ANIM_trans_key -45 -0.009 0 0
-	ANIM_trans_key -35 -0.000 0 0
-	ANIM_trans_key -20 0.006 0 0
-	ANIM_trans_key 0 0.01 0 0
-	ANIM_trans_key 10 0.01 0 0
+	ANIM_trans_key -200 -0.009 0 0
+	ANIM_trans_key -195 -0.015 0 0
+	ANIM_trans_key -190 -0.023 0 0
+	ANIM_trans_key -180 -0.026 0 0
+	ANIM_trans_key -165 -0.029 0 0
+	ANIM_trans_key -150 -0.034 0 0
+	ANIM_trans_key -140 -0.041 0 0
+	ANIM_trans_key -130 -0.048 0 0
+	ANIM_trans_key -120 -0.043 0 0
+	ANIM_trans_key -110 -0.040 0 0
+	ANIM_trans_key -90 -0.037 0 0
+	ANIM_trans_key -70 -0.040 0 0
+	ANIM_trans_key -60 -0.043 0 0
+	ANIM_trans_key -50 -0.048 0 0
+	ANIM_trans_key -40 -0.041 0 0
+	ANIM_trans_key -30 -0.034 0 0
+	ANIM_trans_key -15 -0.029 0 0
+	ANIM_trans_key 0 -0.026 0 0
+	ANIM_trans_key 10 -0.023 0 0
+	ANIM_trans_key 15 -0.015 0 0
+	ANIM_trans_key 20 -0.009 0 0
 	ANIM_trans_end
-	LIGHT_SPILL_CUSTOM    -0.07276 -1.5899 -21.5928 0 0 0 0 0 0 0 0 0 tu154b2/custom/lights/rls_beam_spill    #groza R G B A Size cone X Y Z 0   -0.9792    0.2031
+	# The keyed frame is 20 mm inside the opening. Move 12 mm toward the lip.
+	LIGHT_SPILL_CUSTOM -0.012 0 0 0 0 0 0 0.045 -1 0 0 0.32 tu154b2/custom/lights/rls_bezel_spill
+	ANIM_end
+	ANIM_end
 ANIM_end
 
 

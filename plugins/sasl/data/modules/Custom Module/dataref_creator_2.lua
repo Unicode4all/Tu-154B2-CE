@@ -406,6 +406,7 @@ createGlobalPropertyf("tu154b2/custom/tks/bgmk_1_cc", 0) -- потреблени
 createGlobalPropertyf("tu154b2/custom/tks/bgmk_2_cc", 0) -- потребление тока БГМК
 createGlobalPropertyf("tu154b2/custom/tks/ush_cc", 0) -- потребление тока УШ
 createGlobalPropertyf("tu154b2/custom/ahz/agr_cc", 0) -- потребление тока АГР
+createGlobalPropertyf("tu154b2/custom/nvu/pa3/pa3_cc", 0)
 createGlobalPropertyf("tu154b2/custom/nvu/nvu_cc", 0) -- потребление тока НВУ
 createGlobalPropertyf("tu154b2/custom/radio/ark15_L_cc", 0) -- потребление тока АРК
 createGlobalPropertyf("tu154b2/custom/radio/ark15_R_cc", 0) -- потребление тока АРК
@@ -818,8 +819,11 @@ createGlobalPropertyf("tu154b2/custom/SC/engine_contr_1",0)
 createGlobalPropertyf("tu154b2/custom/SC/engine_contr_2",0)
 createGlobalPropertyf("tu154b2/custom/SC/engine_contr_3",0)
 createGlobalPropertyfa("tu154b2/custom/lights/rls_beam_spill",9)
+createGlobalPropertyfa("tu154b2/custom/lights/rls_bezel_spill",9)
 createGlobalPropertyfa("tu154b2/custom/lights/rls_glow_spill",9)
 createGlobalPropertyfa("tu154b2/custom/lights/rls_glow_spill2",9)
+createGlobalPropertyfa("tu154b2/custom/lights/rls_panel_spill_L",9)
+createGlobalPropertyfa("tu154b2/custom/lights/rls_panel_spill_R",9)
 createGlobalPropertyf("tu154b2/custom/lights/rls_beam_angle",0)
 createGlobalPropertyfa("tu154b2/custom/lights/km5_spill",9)
 -- createGlobalPropertyfa("tu154b2/custom/lights/azs_spill",9)

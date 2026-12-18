@@ -99,6 +99,7 @@ pkp_right_power_cc = globalPropertyf("tu154b2/custom/bkk/pkp_right_power_cc") --
 mgv_ctr_power_cc = globalPropertyf("tu154b2/custom/bkk/mgv_ctr_power_cc") -- отребление тока ПКП
 
 absu_at_power_cc = globalPropertyf("tu154b2/custom/absu_at_power_cc") -- потребление тока АБСУ
+local pa3_cc = globalPropertyf("tu154b2/custom/nvu/pa3/pa3_cc")
 nvu_cc = globalPropertyf("tu154b2/custom/nvu/nvu_cc") -- потребление тока НВУ
 
 nav1_pow_cc = globalPropertyf("tu154b2/custom/radio/nav1_pow_cc") -- потребление тока от КурсМП
@@ -258,7 +259,7 @@ if MASTER then
 	-- bus 27v
 	local bus27_L = get(bat_amp_cc_1) + get(bat_amp_cc_3) + get(cockpit_light_cc_left) + get(ext_light_cc_left) + get(fuel_pumps_27_cc) * 15 * bool2int(get(bus27_volt_left)>18) + get(ai_27_L_cc)  + get(ctr_27_L_cc)*1 + get(msrp_27_L_cc)*50/27
 	bus27_L = bus27_L + get(svs27_cc)*1 + get(rv_сс_1) * 10/27 + get(taws_cc) * 25/27/1.5 + get(vhf1_cc) * 1 + get(km5_1_cc) * 15/27  + get(bgmk_1_cc) *5/27 + get(agr_cc) * 10/27
-	bus27_L = bus27_L + get(nvu_cc) * 400/27 + get(ark15_L_cc)*54/27 + get(diss_cc)*30/27 + get(rsbn_cc) * 75/27 + get(absu_at_power_cc) *1.5*get(absu_speed_prepare)+get(absu_power_27)*680/27
+	bus27_L = bus27_L + get(nvu_cc) * 400/27 + get(pa3_cc) + get(ark15_L_cc)*54/27 + get(diss_cc)*30/27 + get(rsbn_cc) * 75/27 + get(absu_at_power_cc) *1.5*get(absu_speed_prepare)+get(absu_power_27)*680/27
 	bus27_L = bus27_L + get(sd75_1_on)*100/27*bool2int(get(bus27_volt_left)>22) + get(tcas)*60/27*bool2int(get(bus27_volt_left)>22)+ get(tcas_xpdr)*65/27*bool2int(get(bus27_volt_left)>22)+ get(spu_on)*50/27*bool2int(get(bus27_volt_left)>22)+get(micron_1_on)*100/27*bool2int(get(bus27_volt_left)>22)+bool2int(get(ovhd_mode)>1 or get(co_70_pwr)>1)*100/27*bool2int(get(bus27_volt_left)>22)+150/27*bool2int(get(bus27_volt_left)>22)
 	bus27_L = bus27_L + get(mfi_1)*30/27*bool2int(get(bus27_volt_left)>22)+get(ubs_1)*30/27*bool2int(get(bus27_volt_left)>22)+po_load+po_start+get(com_64_pwr)*50/27*bool2int(get(bus27_volt_left)>22) + rad_cc * 120/27
 	--bus27_L = bus27_L + get(uns_1)60/27*bool2int(get(bus27_volt_left)>22)+ get(mfi_1)30/27*bool2int(get(bus27_volt_left)>22)+get(ubs_1)30/27*bool2int(get(bus27_volt_left)>22)

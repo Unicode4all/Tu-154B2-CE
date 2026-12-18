@@ -204,7 +204,7 @@ createGlobalPropertyf("tu154b2/custom/gauges/speed/mach_right", 0) -- скоро
 createGlobalPropertyf("tu154b2/custom/gauges/speed/speed_mid_needle", 0) -- стрелка индикатора скорости в центре
 createGlobalPropertyi("tu154b2/custom/gauges/speed/speed_mid_flag", 0) -- флажок индикатора скорости в центре 0 - возд, 1 - пут
 createGlobalPropertyf("tu154b2/custom/gauges/alt/var75", 0) -- выриометр 75 КВС
-createGlobalPropertyf("tu154b2/custom/gauges/alt/var30_L", 0) -- выриометр 30 
+createGlobalPropertyf("tu154b2/custom/gauges/alt/var30_L", 0) -- выриометр 30
 createGlobalPropertyf("tu154b2/custom/gauges/alt/var30_R", 0) -- выриометр 30
 createGlobalPropertyf("tu154b2/custom/gauges/alt/radioalt_needle_left", 0) -- стрелка радиовысотомера КВС
 createGlobalPropertyf("tu154b2/custom/gauges/alt/radioalt_dh_left", 0) -- стрелка ВПР радиовысотомера КВС
@@ -389,7 +389,7 @@ createGlobalPropertyi("tu154b2/custom/switchers/ovhd/pkp_left_on", 1) -- ПКП 
 createGlobalPropertyi("tu154b2/custom/switchers/ovhd/pkp_right_cap", 0) -- крышка ПКП прав
 createGlobalPropertyi("tu154b2/custom/switchers/ovhd/pkp_right_on", 1) -- ПКП прав
 createGlobalPropertyi("tu154b2/custom/switchers/ovhd/mgv_contr_cap", 0) -- контроль МГВ крышка
-createGlobalPropertyi("tu154b2/custom/switchers/ovhd/mgv_contr", 1) -- контроль МГВ  
+createGlobalPropertyi("tu154b2/custom/switchers/ovhd/mgv_contr", 1) -- контроль МГВ
 createGlobalPropertyi("tu154b2/custom/switchers/ovhd/tks_on_1", 1) -- выключатель ТКС 1
 createGlobalPropertyi("tu154b2/custom/switchers/ovhd/tks_on_2", 1) -- выключатель ТКС 2
 createGlobalPropertyi("tu154b2/custom/switchers/ovhd/tks_heat", 0) -- обогрев ГА
@@ -444,9 +444,9 @@ createGlobalPropertyi("tu154b2/custom/switchers/ovhd/arm406", 1) -- АРМ 406
 createGlobalPropertyi("tu154b2/custom/switchers/ovhd/ushdb_mode_1", 0) -- УШДБ и СПУ 1. 0 - АРК, 1 - VOR
 createGlobalPropertyi("tu154b2/custom/switchers/ovhd/ushdb_mode_2", 0) -- обогрев ППД
 createGlobalPropertyi("tu154b2/custom/switchers/ovhd/egpws_alarm_1", 1) -- сигнализация СРПБЗ общ
-createGlobalPropertyi("tu154b2/custom/switchers/ovhd/egpws_alarm_2", 1) -- сигнализация СРПБЗ 
+createGlobalPropertyi("tu154b2/custom/switchers/ovhd/egpws_alarm_2", 1) -- сигнализация СРПБЗ
 createGlobalPropertyi("tu154b2/custom/switchers/ovhd/egpws_alarm_1_cap", 0) -- сигнализация СРПБЗ общ
-createGlobalPropertyi("tu154b2/custom/switchers/ovhd/egpws_alarm_2_cap", 0) -- сигнализация СРПБЗ 
+createGlobalPropertyi("tu154b2/custom/switchers/ovhd/egpws_alarm_2_cap", 0) -- сигнализация СРПБЗ
 createGlobalPropertyi("tu154b2/custom/switchers/ovhd/egpws_relief", 1) -- рельеф
 createGlobalPropertyi("tu154b2/custom/switchers/ovhd/egpws_mode", 0) -- QNH - QFE
 createGlobalPropertyi("tu154b2/custom/buttons/ovhd/egpws_control", 0) -- кнопка контроля СРПБЗ
@@ -456,7 +456,7 @@ createGlobalPropertyi("tu154b2/custom/buttons/ovhd/rsbn_control_azimuth", 0) -- 
 createGlobalPropertyi("tu154b2/custom/buttons/ovhd/rsbn_control_distance", 0) -- контроль нуля дальность РСБН
 createGlobalPropertyi("tu154b2/custom/buttons/ovhd/rsbn_ch_ten", 0) -- ручка установки десятков канала
 createGlobalPropertyi("tu154b2/custom/buttons/ovhd/rsbn_ch_one", 0) -- ручка установки единиц канала
-createGlobalPropertyi("tu154b2/custom/switchers/ovhd/transponder_mode", 0) -- режим ответчика. 0 откл, 1 готов, 2 рсп, 3 увд, 4 увд-м, 5 ас, 6 а. 
+createGlobalPropertyi("tu154b2/custom/switchers/ovhd/transponder_mode", 0) -- режим ответчика. 0 откл, 1 готов, 2 рсп, 3 увд, 4 увд-м, 5 ас, 6 а.
 createGlobalPropertyi("tu154b2/custom/buttons/ovhd/transponder_control", 0) -- кнопка контроль
 createGlobalPropertyi("tu154b2/custom/buttons/ovhd/transponder_sign", 0) -- кнопка знак
 createGlobalPropertyi("tu154b2/custom/ovhd/so72_code", 0) -- кнопка знак
@@ -823,6 +823,7 @@ createGlobalPropertyi("tu154b2/custom/switchers/console/rls_on", 1) -- выкл�
 createGlobalPropertyi("tu154b2/custom/switchers/console/rls_mode", 0) -- режимы РЛС. 0 -готов, 1 - метео
 createGlobalPropertyi("tu154b2/custom/switchers/console/rls_distance", 4) -- дистанции РЛС
 createGlobalPropertyf("tu154b2/custom/switchers/console/rls_brt", 1) -- яркость РЛС
+createGlobalPropertyf("tu154b2/custom/switchers/console/rls_freq", 0.5) -- Groza receiver tuning
 createGlobalPropertyf("tu154b2/custom/switchers/console/rls_contr", 1) -- контраст РЛС
 createGlobalPropertyf("tu154b2/custom/switchers/console/rls_signs", 1) -- яркость меток РЛС
 createGlobalPropertyi("tu154b2/custom/switchers/console/absu_zpu_sel", 0) -- переключатель ЗПУ. лев - прав
@@ -830,7 +831,7 @@ createGlobalPropertyi("tu154b2/custom/switchers/console/absu_nav_on", 1) -- ст
 createGlobalPropertyi("tu154b2/custom/switchers/console/absu_landing_on", 0) -- стрелки посадка
 createGlobalPropertyi("tu154b2/custom/switchers/console/absu_needles_on", 1) -- стрелки
 createGlobalPropertyi("tu154b2/custom/switchers/console/absu_speed_mode", 0) -- режим СТУ. 0 - откл, 1 - нву, 2 - аз1, 3 - аз2, 4 - пос
-createGlobalPropertyi("tu154b2/custom/switchers/console/absu_speed_change", 0) -- ручка изменения скорости. 
+createGlobalPropertyi("tu154b2/custom/switchers/console/absu_speed_change", 0) -- ручка изменения скорости.
 createGlobalPropertyi("tu154b2/custom/switchers/console/absu_speed_off", 0) -- отключение 1 и 2
 createGlobalPropertyi("tu154b2/custom/switchers/console/absu_speed_prepare", 1) -- подготовка
 createGlobalPropertyi("tu154b2/custom/switchers/console/absu_speed_off_cap", 0) -- отключение 1 и 2
@@ -958,10 +959,10 @@ createGlobalPropertyf("tu154b2/custom/rotary/console/nav_2_course_1", 0) -- ку
 createGlobalPropertyf("tu154b2/custom/rotary/console/nav_2_course_10", 0) -- курс нав 2
 createGlobalPropertyf("tu154b2/custom/rotary/console/nav_2_course_100", 0) -- курс нав 2
 createGlobalPropertyf("tu154b2/custom/rotary/console/wind_set", 0) -- установка ветра
-createGlobalPropertyi("tu154b2/custom/button/console/wind_course_left", 0) -- кнопка установки курса ветра 
-createGlobalPropertyi("tu154b2/custom/button/console/wind_course_ctr", 0) -- кнопка установки курса ветра 
-createGlobalPropertyi("tu154b2/custom/button/console/wind_course_right", 0) -- кнопка установки курса ветра 
-createGlobalPropertyi("tu154b2/custom/button/console/wind_spd_left", 0) -- кнопка установки скорости ветра 
+createGlobalPropertyi("tu154b2/custom/button/console/wind_course_left", 0) -- кнопка установки курса ветра
+createGlobalPropertyi("tu154b2/custom/button/console/wind_course_ctr", 0) -- кнопка установки курса ветра
+createGlobalPropertyi("tu154b2/custom/button/console/wind_course_right", 0) -- кнопка установки курса ветра
+createGlobalPropertyi("tu154b2/custom/button/console/wind_spd_left", 0) -- кнопка установки скорости ветра
 createGlobalPropertyi("tu154b2/custom/button/console/wind_spd_ctr", 0) -- кнопка установки скорости ветра
 createGlobalPropertyi("tu154b2/custom/button/console/wind_spd_right", 0) -- кнопка установки скорости ветра
 createGlobalPropertyi("tu154b2/custom/switchers/console/emerg_elev_trimm", 0) -- аварийное управление триммером
@@ -997,7 +998,7 @@ createGlobalPropertyf("tu154b2/custom/lights/nosmoking_lamp", 0) -- лампа �
 createGlobalPropertyf("tu154b2/custom/lights/toilet_busy_lamp", 0) -- лампа туалет занят
 createGlobalPropertyf("tu154b2/custom/lights/seats_leters_lamp", 0) -- лампы с буквами кресел
 createGlobalPropertyf("tu154b2/custom/lights/mid_left_panel_int", 0) -- яркость свечения пъедестала
-createGlobalPropertyf("tu154b2/custom/lights/nvu_panel_int", 0) -- яркость 
+createGlobalPropertyf("tu154b2/custom/lights/nvu_panel_int", 0) -- яркость
 createGlobalPropertyf("tu154b2/custom/lights/left_panel_int", 0) -- яркость свечения встроенного освещения панели КВС
 createGlobalPropertyf("tu154b2/custom/lights/right_panel_int", 0) -- яркость свечения встроенного освещения панели 2П
 createGlobalPropertyf("tu154b2/custom/lights/mid_right_panel_int", 0) -- яркость свечения встроенного освещения средней передней панели
@@ -1130,7 +1131,7 @@ createGlobalPropertyf("tu154b2/custom/lights/left_mid_pax_door", 0) -- лева�
 createGlobalPropertyf("tu154b2/custom/lights/right_mid_pax_door", 0) -- средняя средняя дверь открыта
 createGlobalPropertyf("tu154b2/custom/lights/cargo_front_door", 0) -- передний багажный люк
 createGlobalPropertyf("tu154b2/custom/lights/cargo_back_door", 0) -- передний багажный люк
-createGlobalPropertyf("tu154b2/custom/lights/turn63_lamp", 0) -- разворот 63 
+createGlobalPropertyf("tu154b2/custom/lights/turn63_lamp", 0) -- разворот 63
 createGlobalPropertyf("tu154b2/custom/lights/nosewheel_turn_off", 0) -- поворот не включен
 createGlobalPropertyf("tu154b2/custom/lights/busters_off", 0) -- лампа бустера
 createGlobalPropertyf("tu154b2/custom/lights/water_level_1", 0) -- уровень воды 1
@@ -1271,7 +1272,7 @@ createGlobalPropertyf("tu154b2/custom/lights/small/vu_on_2", 0) -- ВУ1
 createGlobalPropertyf("tu154b2/custom/lights/small/left_bus_on_tr2", 0) -- левая сеть на тр 2
 createGlobalPropertyf("tu154b2/custom/lights/small/right_bus_on_tr1", 0) -- правая сеть на тр 1
 createGlobalPropertyf("tu154b2/custom/lights/small/pts250_n1", 0) -- ПТС 250 не работает
-createGlobalPropertyf("tu154b2/custom/lights/small/pts250_n2", 0) -- ПТС 250 на сеть 
+createGlobalPropertyf("tu154b2/custom/lights/small/pts250_n2", 0) -- ПТС 250 на сеть
 createGlobalPropertyf("tu154b2/custom/lights/small/throttle_1_fire", 0) -- лампа пожара на РУД
 createGlobalPropertyf("tu154b2/custom/lights/small/throttle_2_fire", 0) -- лампа пожара на РУД
 createGlobalPropertyf("tu154b2/custom/lights/small/throttle_3_fire", 0) -- лампа пожара на РУД
@@ -1310,8 +1311,8 @@ createGlobalPropertyf("tu154b2/custom/lights/small/fuel_flow_from_2", 0) -- по
 createGlobalPropertyf("tu154b2/custom/lights/small/fuel_flow_from_3", 0) -- порядок расхода
 createGlobalPropertyf("tu154b2/custom/lights/small/fuel_flow_from_4", 0) -- порядок расхода
 createGlobalPropertyf("tu154b2/custom/lights/small/fuel_flow_auto_fail", 0) -- автомат расхода не работает
-createGlobalPropertyf("tu154b2/custom/lights/small/fuel_reserv_trans_left", 0) -- резервная перекачка в бак 1 
-createGlobalPropertyf("tu154b2/custom/lights/small/fuel_reserv_trans_right", 0) -- резервная перекачка в бак 1 
+createGlobalPropertyf("tu154b2/custom/lights/small/fuel_reserv_trans_left", 0) -- резервная перекачка в бак 1
+createGlobalPropertyf("tu154b2/custom/lights/small/fuel_reserv_trans_right", 0) -- резервная перекачка в бак 1
 createGlobalPropertyf("tu154b2/custom/lights/small/fuel_porc_reserv", 0) -- порцевание
 createGlobalPropertyf("tu154b2/custom/lights/small/fuel_level_automat", 0) -- автомат выравнивания
 createGlobalPropertyf("tu154b2/custom/lights/small/skv_overheat", 0) -- перегрев СКВ
@@ -1418,12 +1419,12 @@ createGlobalPropertyf("tu154b2/custom/egpws/dis_gs", 0)
 createGlobalPropertyf("tu154b2/custom/egpws/dis_rppz", 0)
 createGlobalPropertyf("tu154b2/custom/egpws/dis_flaps", 0)
 createGlobalPropertyf("tu154b2/custom/egpws/dis_gear", 0)
-createGlobalPropertyf("tu154b2/custom/b2/kontur_on", 0) 
-createGlobalPropertyf("tu154b2/custom/b2/spb_inn_anim", 0) 
-createGlobalPropertyf("tu154b2/custom/kontur/srpbz", 0) 
-createGlobalPropertyf("tu154b2/custom/gauges/airbleed/cabin_alt_new", 0) 
-createGlobalPropertyf("tu154b2/custom/gauges/airbleed/cabin_diff_new", 0) 
-createGlobalPropertyf("tu154b2/custom/vyzov_bp_ready", 0) 
+createGlobalPropertyf("tu154b2/custom/b2/kontur_on", 0)
+createGlobalPropertyf("tu154b2/custom/b2/spb_inn_anim", 0)
+createGlobalPropertyf("tu154b2/custom/kontur/srpbz", 0)
+createGlobalPropertyf("tu154b2/custom/gauges/airbleed/cabin_alt_new", 0)
+createGlobalPropertyf("tu154b2/custom/gauges/airbleed/cabin_diff_new", 0)
+createGlobalPropertyf("tu154b2/custom/vyzov_bp_ready", 0)
 createGlobalPropertyi("tu154b2/custom/buttons/console/absu_nvu_arm", 0)
 createGlobalPropertyi("tu154b2/custom/buttons/console/absu_az1_arm", 0)
 createGlobalPropertyi("tu154b2/custom/buttons/console/absu_az2_arm", 0)
@@ -1487,10 +1488,81 @@ createGlobalPropertyi("tu154b2/custom/buttons/absu_ko_left", 0)
 createGlobalPropertyi("tu154b2/custom/buttons/absu_ko_right", 0)
 createGlobalPropertyi("tu154b2/custom/buttons/absu_uchod_left", 0)
 createGlobalPropertyi("tu154b2/custom/buttons/absu_uchod_right", 0)
--- createGlobalPropertyf("tu154b2/custom/controlls/debug1", 1)
--- createGlobalPropertyf("tu154b2/custom/controlls/debug2", 1)
--- createGlobalPropertyf("tu154b2/custom/controlls/debug3", 1)
--- createGlobalPropertyf("tu154b2/custom/controlls/debug4", 1)
--- createGlobalPropertyf("tu154b2/custom/controlls/debug5", 1)
--- createGlobalPropertyf("tu154b2/custom/controlls/debug6", 1)
--- createGlobalPropertys("tu154b2/custom/controlls/debugstr")
+createGlobalPropertyf("tu154b2/custom/controlls/debug1", 1)
+createGlobalPropertyf("tu154b2/custom/controlls/debug2", 1)
+createGlobalPropertyf("tu154b2/custom/controlls/debug3", 1)
+createGlobalPropertyf("tu154b2/custom/controlls/debug4", 1)
+createGlobalPropertyf("tu154b2/custom/controlls/debug5", 1)
+createGlobalPropertyf("tu154b2/custom/controlls/debug6", 1)
+createGlobalPropertys("tu154b2/custom/controlls/debugstr")
+
+-- Virtual navigator and flight planner
+createGlobalPropertyi("tu154b2/custom/nvu/vn/armed", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/state", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/active_leg_index", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/prefilled_leg_index", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/selected_leg_index", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/target_set", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/initialized_active_set", 0)
+createGlobalPropertys("tu154b2/custom/nvu/vn/status_code", "")
+createGlobalPropertys("tu154b2/custom/nvu/vn/reason_code", "")
+createGlobalPropertys("tu154b2/custom/nvu/vn/status_text", "")
+createGlobalPropertys("tu154b2/custom/nvu/vn/pause_reason", "")
+createGlobalPropertys("tu154b2/custom/nvu/vn/last_error", "")
+createGlobalPropertys("tu154b2/custom/nvu/vn/action_log", "")
+createGlobalPropertyi("tu154b2/custom/nvu/vn/write_in_progress", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/manual_override_detected", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/dead_reckoning_on", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/possible_drift_warning", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/correction_state", 0)
+createGlobalPropertys("tu154b2/custom/nvu/vn/correction_beacon", "")
+createGlobalPropertyf("tu154b2/custom/nvu/vn/drift_estimate_km", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/wind_fallback_active", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/diss_ready", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/turn_selector", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/directto_state", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/directto_target_leg", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/directto_dtk", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/directto_distance_km", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/drift_memory_time", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/corr_residual", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/corr_backoff", 0)
+createGlobalPropertys("tu154b2/custom/nvu/vn/corr_bad_channels", "")
+createGlobalPropertyf("tu154b2/custom/nvu/vn/corr_stable_time", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/corr_loss_time", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/corr_growth_time", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/lur_km_raw", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/lur_forced", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/lur_crossing_time", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/lur_override_time", 0)
+createGlobalPropertys("tu154b2/custom/nvu/vn/wind_phase", "idle")
+createGlobalPropertyf("tu154b2/custom/nvu/vn/wind_bad_time", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/wind_probing", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/wind_probe_timer", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/wind_target_course", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/wind_target_speed", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/hum_switch_wait", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/writer_pre_timer", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/writer_settle_timer", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/switch_interaction_timer", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/power_recovery_timer", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/plan_refresh_timer", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/landing_timer", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/leg_cross_km", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/leg_along_km", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/leg_distance_km", 0)
+createGlobalPropertyi("tu154b2/custom/nvu/vn/pacing_active", 0)
+createGlobalPropertys("tu154b2/custom/nvu/vn/fix_state", "idle")
+createGlobalPropertys("tu154b2/custom/nvu/vn/fix_source", "")
+createGlobalPropertys("tu154b2/custom/nvu/vn/fix_beacon", "")
+createGlobalPropertyi("tu154b2/custom/nvu/vn/reference_mode", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/fork_target", 0)
+createGlobalPropertyf("tu154b2/custom/nvu/vn/fork_descent_timer", 0)
+createGlobalPropertys("tu154b2/custom/nvu/vn/fork_phase", "idle")
+createGlobalPropertyi("tu154b2/custom/config/vn_enabled", 1)
+createGlobalPropertyi("tu154b2/custom/config/vn_auto_correction", 1)
+createGlobalPropertyi("tu154b2/custom/config/vn_selected_leg_policy", 0)
+createGlobalPropertyi("tu154b2/custom/config/vn_arm_mode", 0)
+createGlobalPropertyi("tu154b2/custom/config/vn_debug_level", 0)
+createGlobalPropertyi("tu154b2/custom/config/vn_wind_fallback", 0)
+createGlobalPropertyi("tu154b2/custom/payload/active_fpln_dist", 0)
