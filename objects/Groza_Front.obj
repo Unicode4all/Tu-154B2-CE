@@ -80827,7 +80827,7 @@ IDX 64979
 
 ANIM_begin
 ANIM_hide 1.000000 1.000000 tu154b2/custom/b2/kontur_on
-ATTR_light_level 0 1 tu154b2/custom/lights/mid_right_panel_int 3000
+ATTR_light_level 0 1 tu154b2/custom/lights/mid_right_panel_int
 ANIM_begin
 ANIM_trans 0.000000 0.000000 0.000000 0.000000 0.045944 0.248645 0.000000 1.000000 sim/custom/b2/groza_ext
 ANIM_begin
