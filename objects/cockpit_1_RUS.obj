@@ -484955,12 +484955,12 @@ ATTR_light_level	0	1		1000 3000
 	TRIS	396 36
 	ANIM_begin
 	ANIM_hide	0	0	sim/custom/b2/kontur_90th
-ATTR_light_level	0	1		sim/custom/gauges/vsi/vsi_lit_left 3000
+ATTR_light_level	0	1		sim/custom/gauges/vsi/vsi_lit_left 300
 	TRIS	432 858
 	ANIM_end
 	ANIM_begin
 	ANIM_hide	0	0	sim/custom/b2/kontur_90th
-ATTR_light_level	0	1		sim/custom/gauges/vsi/vsi_lit_right 3000
+ATTR_light_level	0	1		sim/custom/gauges/vsi/vsi_lit_right 300
 	TRIS	1290 858
 	ANIM_end
 	ANIM_begin
