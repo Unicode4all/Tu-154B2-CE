@@ -118,3 +118,35 @@ step(28, 11)
 step(30, 2)
 assert measure().max() == 0
 print("custom and long frame passed")
+
+# Pilot WXR palette in XP 12.4.4: clear, cyan, green, yellow, red, magenta.
+radar = prog("radar")
+bands = np.array([[0, 0, 0, 0], [0, 255, 255, 255], [0, 255, 0, 255],
+                  [244, 255, 0, 255], [255, 0, 0, 255], [255, 0, 255, 255]], "u1")
+wx = (c.texture((6, 1), 4, bands),)
+wx[0].filter = (gl.NEAREST, gl.NEAREST)
+swept = (c.texture((1, 1), 4, bytes([0, 0, 255, 0])),)
+
+
+def palette_response(mode, contrast=1.0):
+    echo[1].clear()
+    run(radar, echo, u_returns=wx, u_beam=swept, u_weather=mode in (2, 3),
+        u_contourMode=mode == 3, u_ground=mode == 1, u_drift=mode == 4,
+        u_groundContrast=contrast)
+    line = echo[1].read(viewport=(0, 350, w, 1), components=4)
+    return np.frombuffer(line, "u1").reshape(w, 4)[np.arange(1, 12, 2) * w // 12, 1]
+
+
+weather = palette_response(2)
+contour = palette_response(3)
+assert weather[0] == weather[1] == 0 < weather[2] < weather[3] < weather[4] <= weather[5]
+assert np.array_equal(contour[:4], weather[:4]) and not contour[4:].any()
+low, high = palette_response(1, 0.0), palette_response(1)
+# At maximum contrast weak terrain rounds to zero on the live beam
+# but still deposits a faint trace in the stored channel.
+assert high[0] == high[1] == high[2] == 0 < low[2] < high[3] < low[3] < high[4] == low[4]
+stored = echo[1].read(viewport=(5 * w // 12, 350, 1, 1), components=4)
+assert stored[0] > 0
+drift = palette_response(4)
+assert not drift[:3].any() and 0 < drift[3] < drift[4]
+print("WXR palette passed", weather, contour, low, high, drift)

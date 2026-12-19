@@ -3627,6 +3627,7 @@ end
 end
 
 function onModuleDone()
+set(klnCrtDrive, 0)
 set(klnTextureId, 0)
 set(overrideGPS, 0)
 set(overrideNAV1, 0)
@@ -18784,6 +18785,7 @@ sasl.gl.restoreRenderTarget()
 
 -- Expand one axis per pass. The popup and OBJ share the finished CRT.
 local drive = math.min(1, math.max(0, brt * power_timer))
+set(klnCrtDrive, drive)
 for pass = 1, 2 do
     sasl.gl.setRenderTarget(pass == 1 and horizontal or display, true)
     sasl.gl.useShaderProgram(expand)

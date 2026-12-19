@@ -30,7 +30,9 @@ vec3 phosphor() {
         if (any(lessThan(q, ivec2(0))) || any(greaterThanEqual(q, extent))) continue;
         vec3 sampleRGB = texelFetch(raster, q, 0).rgb;
         // The DDS glyphs have a near-black outline and green peaks at 217/255.
-        float ink = clamp((sampleRGB.g - 0.02 * drive) / 0.83, 0.0, drive);
+        // Undo the source tint before either RGBA8 filter pass. The device
+        // and popup apply the actual dimmer after sampling the finished CRT.
+        float ink = clamp((sampleRGB.g / drive - 0.02) / 0.83, 0.0, 1.0);
         // Decode the square-root packed horizontal pass before filtering.
         sum += weight * (vertical ? sampleRGB * sampleRGB : vec3(ink));
     }
@@ -48,19 +50,19 @@ void main() {
         return;
     }
 
-    // The raster already includes brightness. Limit the spot separately so
+    // Limit the spot separately so
     // solid cursor blocks stay green and their inverse characters stay dark.
-    float spot = min(drive, 1.27 * light.r);
+    float spot = min(1.0, 1.27 * light.r);
     // Reduce scatter inside dense inverse video (the selected fields).
-    float density = smoothstep(0.35, 0.65, light.g / drive);
+    float density = smoothstep(0.35, 0.65, light.g);
     float bloom = (0.49 * light.g + 0.52 * light.b) * (0.5 + 0.5 * drive)
                 * (1.0 - 0.72 * density);
     vec2 edge = abs(2.0 * uv - 1.0);
-    float face = 0.8 * drive * (1.0 - 0.32 * dot(edge, edge))
+    float face = 0.8 * (1.0 - 0.32 * dot(edge, edge))
                * (1.0 - smoothstep(0.82, 1.02, max(edge.x, edge.y)));
     vec3 rgb = vec3(0.115, 1.0, 0.07) * spot
              + vec3(0.009, 0.116, 0.012) * face
-             + vec3(0.015, 1.0, 0.055) * bloom * (1.0 - spot / drive);
+             + vec3(0.015, 1.0, 0.055) * bloom * (1.0 - spot);
     // Break up dark contours before the device samples this RGBA8 texture.
     // Anchor the noise to the tube so it cannot crawl as the camera moves.
     uvec2 p = uvec2(gl_FragCoord.xy);
@@ -69,7 +71,7 @@ void main() {
     float noise = grain(p) - 0.25 * (grain(p + dx) + grain(p - dx)
                                    + grain(p + dy) + grain(p - dy));
     float dark = 1.0 - smoothstep(0.08, 0.32, rgb.g);
-    float span = min(2.4 * dark, 0.24 * rgb.g * 255.0) * (1.0 - spot / drive);
+    float span = min(2.4 * dark, 0.24 * rgb.g * 255.0) * (1.0 - spot);
     // Modulate all channels together to preserve the phosphor hue.
     rgb *= 1.0 + noise * span / max(255.0 * rgb.g, 1.0);
     color = vec4(rgb, 1.0);

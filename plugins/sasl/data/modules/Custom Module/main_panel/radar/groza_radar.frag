@@ -3,7 +3,7 @@
 in vec2 v_uv;
 out vec4 fragColor;
 
-uniform sampler2D u_returns; // WX radar return strengths (R)
+uniform sampler2D u_returns; // X-Plane pilot WXR (RGBA palette)
 uniform float u_gain = 0.09; // Increased for better signal visibility
 uniform float u_bias = 0.06; // Lower threshold for weak returns
 uniform float u_gamma = 0.25; // Higher gamma for better mid-tone contrast
@@ -32,6 +32,26 @@ const float kRadiusUV = 0.5;
 uniform float u_innerRadius = 0.0;
 float kAspectRatio = kViewportSize.x / kViewportSize.y; // ~1.36
 
+// XP 12.4.4 world/maps/RADAR.png encodes classes, not scalar red.
+// Decode filtered colors continuously. Green and yellow both have G=1,
+// red and magenta have G=0. Alpha distinguishes them from empty pixels.
+float returnSignal(vec2 uv) {
+    vec4 c = textureLod(u_returns, uv, 0.0);
+    float strong = clamp(c.a - c.g, 0.0, c.r);
+    float yellow = clamp((c.r - strong) * (255.0 / 244.0), 0.0, c.g);
+    float cyan = min(c.g, c.b);
+    float green = max(c.g - yellow - cyan, 0.0);
+    if (u_weather) {
+        // Green and yellow stay below the cutoff, red and magenta above.
+        return 0.20 * cyan + 0.45 * green + 0.67 * yellow
+             + 0.90 * strong + 0.10 * (c.b - cyan);
+    }
+    // MAP green fills most of the scan. Preserve contrast for sparse hits.
+    if (u_ground) return (4.0 * green + 150.0 * yellow + 180.0 * strong) / 255.0;
+    // Drift uses the original video curve. Only bright spots should register.
+    return (180.0 / 255.0) * yellow + strong;
+}
+
 // Convert raw return value at UV to post-processed intensity 0..1
 float sampleIntensity(float r) {
     // Contour mode. Zero out cloud 'core' when enabled and above threshold.
@@ -54,7 +74,7 @@ float sampleIntensity(float r) {
 }
 
 // Groza's MAP video amplifier has a limited background channel and a
-// separate highlight threshold. Use the installed EFIS palette's red levels.
+// separate highlight threshold. Use the decoded MAP levels.
 float groundIntensity(float signal) {
     // Attenuate even strong residual MAP hits at the tuning stops.
     signal *= smoothstep(0.0, 0.45, u_tuning);
@@ -81,7 +101,7 @@ float echoProfile(vec2 uv, float signal) {
         vec2 a = uv + offset;
         vec2 b = uv - offset;
         if (min(a.y, b.y) >= 0.0 && min(a.x, b.x) >= 0.0 && max(a.x, b.x) <= 1.0) {
-            float weaker = min(textureLod(u_returns, a, 0.0).r, textureLod(u_returns, b, 0.0).r);
+            float weaker = min(returnSignal(a), returnSignal(b));
             support += smoothstep(u_bias, signal, weaker);
         }
         // Golden-angle spacing, with more samples near the boundary.
@@ -99,7 +119,7 @@ void main() {
     vec4 beam = texture(u_beam, v_uv);
     if (p.y < 0.0 || radius < u_innerRadius || beam.b <= 0.0) discard;
 
-    float signal = textureLod(u_returns, uv, 0.0).r;
+    float signal = returnSignal(uv);
     float strength = u_ground ? groundIntensity(signal) : sampleIntensity(signal);
     if (strength <= 0.0) discard;
     if (u_weather) strength *= echoProfile(uv, signal);

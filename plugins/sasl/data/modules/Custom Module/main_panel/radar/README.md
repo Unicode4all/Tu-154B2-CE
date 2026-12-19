@@ -128,11 +128,16 @@ The beam origin is at (1024, 246) in device coordinates.
    the path swept since the previous draw, with a soft edge measured in
    pixels. Points crossed earlier in the frame have already begun to fade.
 2. `groza_radar.frag` samples the pilot texture only inside that path.
-   The installed `cockpit/EFIS/RADAR.png` palette gives most ground
-   returns a red value of 50/255 and strong returns 180/255. The MAP
-   response keeps both bands visible without lifting empty pixels.
-   Recheck these levels if the palette or radar texture format changes.
-   Contour mode suppresses the strongest returns. Red stores a grainy
+   X-Plane 12.4.4 supplies RGBA bands from `world/maps/RADAR.png`.
+   Decode these before applying the video curve and when probing nearby
+   echoes. Weather and contour share WX gain. Green and yellow stay
+   visible in both, while contour blanks red and magenta. Cyan falls
+   below the receiver floor. The weights approximate strength within
+   each band. The palette has already discarded finer intensity detail.
+   MAP maps green, yellow and red to 4, 150 and 180 out of 255 to keep
+   diffuse terrain dim. Drift uses yellow and stronger hits only.
+   Recheck these weights if the simulator palette changes.
+   Red in the output stores a grainy
    deposit for the afterglow. In automatic scan, the compressed echo
    and range mark add together so bright returns cannot erase the arcs.
    Green carries the attenuated live echo. Drift retains its own levels.

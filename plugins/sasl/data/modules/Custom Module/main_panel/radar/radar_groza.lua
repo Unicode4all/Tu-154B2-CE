@@ -436,21 +436,14 @@ function update()
 			-- Keep manual gain outside X-Plane's 0.95-1.05 auto detent.
 			local manual = 0.30 + 1.15 * grozaTuning()
 			wx_gain = manual < 0.90 and manual or manual + 0.16
-		elseif mode==2 then -- meteo
+		elseif mode == 2 or mode == 3 then
+			-- Compare the same WX echoes. The shader blanks cores in contour mode.
 			wx_az=0
 			wx_mode=2*xmt_work
 			wx_gain=0.9
 			wx_speed=2/3
 			brg=sweep
 			wx_sect=104
-		elseif mode==3 then --kontur
-			wx_az=0
-			wx_mode=3*xmt_work
-			wx_gain=1.2
-			wx_speed=2/3
-			--set(elev,0)
-			wx_sect=104
-			brg=sweep
 		elseif mode==4 then  --drift
 			if MASTER then
 				if get(grz_left)>0 and brg>-110 and brg_set==0 then

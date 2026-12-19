@@ -14,13 +14,16 @@ addSearchPath(sasl.getXPlanePath ().."/Resources/bitmaps/interface11")
 
 -- Keep the popup window dimensions independent of the cockpit texture.
 display = sasl.gl.createRenderTarget(420, 202)
+klnCrtDrive = createGlobalPropertyf("custom/KLN90/crt_drive", 0)
 
 -- Add a second copy only on the popup framebuffer. Preserve the first
 -- pass's alpha and restore normal blending before drawing the bezel.
 function drawKlnPopupCRT(x, y, w, h)
-    sasl.gl.drawTexture(display, x, y, w, h)
+    local level = get(klnCrtDrive)
+    local tint = {level, level, level, 1}
+    sasl.gl.drawTexture(display, x, y, w, h, tint)
     sasl.gl.setBlendFunctionSeparate(1, 1, 0, 1)
-    sasl.gl.drawTexture(display, x, y, w, h)
+    sasl.gl.drawTexture(display, x, y, w, h, tint)
     sasl.gl.resetBlending()
 end
 

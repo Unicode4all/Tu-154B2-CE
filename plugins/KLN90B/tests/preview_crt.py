@@ -63,7 +63,11 @@ def render(drive):
 
 peak = -1
 for brightness in (0, 0.1, 0.5, 1):
-    image = render(brightness)
+    texture = render(brightness)
+    if not brightness:
+        assert not texture.getbbox()
+    # Preview the normalized texture with the dimmer applied after filtering.
+    image = texture.point(lambda code: round(code * brightness))
     green = image.getextrema()[1][1]
     assert green > peak
     assert brightness or not image.getbbox()
@@ -75,6 +79,8 @@ assert peak >= 245
 screen.paste((0, 0, 0), (0, 0, *screen.size))
 face = render(1).getchannel("G")
 assert face.tobytes() == render(1).getchannel("G").tobytes()
+# Minimum rheostat must retain every background level until device sampling.
+assert render(0.1).getchannel("G").tobytes() == face.tobytes()
 row = list(face.crop((80, 101, 340, 102)).getdata())
 assert sum(a == b for a, b in zip(row, row[1:])) < len(row) // 2
 assert 22 < sum(row) / len(row) < 24
