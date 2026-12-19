@@ -1141,7 +1141,8 @@ local prev_scroll_pos = 0      -- Previous scroll position for detecting movemen
 
 
 
-local PA3_MAP_HEIGHT = 30000 * GLOBAL_SCALE      -- or as needed for your scrollable area
+local MIN_MAP_HEIGHT = 30000 * GLOBAL_SCALE
+local PA3_MAP_HEIGHT = MIN_MAP_HEIGHT
 
 -- Constants
 local CURSOR_MAX = 160            -- Maximum cursor deflection, km at route scale
@@ -1150,9 +1151,6 @@ local MANUAL_CURSOR_SPEED = 300   -- Manual cursor speed, route-scale km/sec whe
 local JUMP_SCROLL_SPEED = 1600    -- Leg change ("скачок") speed, map px/sec; 300-950 km legs jump in 3.6-6 s
 local SERVO_RATE = 6.3            -- 1/sec, first-order lag of the map and cursor servos
 local AIRDROME_ZOOM = 4           -- 1:500 000 airdrome scale vs 1:2 000 000 route scale
-
-local map_exceeds_height = false
-local map_needs_extending = false
 
 local TILE_HEIGHT = 4096
 local NUM_TILES = math.ceil(PA3_MAP_HEIGHT / TILE_HEIGHT)
@@ -1547,18 +1545,6 @@ function update()
 
     if MASTER then
         updateSwitches()
-    end
-
-    if map_needs_extending then
-        sasl.logDebug("--- Extending map ---")
-        for i = 1, NUM_TILES do
-            sasl.gl.destroyRenderTarget(pa3_map_tiles[i])
-        end
-        for i = 1, NUM_TILES do
-            pa3_map_tiles[i] = sasl.gl.createRenderTarget(PA3_MAP_WIDTH, TILE_HEIGHT)
-        end
-        map_needs_extending = false
-        invalidateMap()
     end
 
     -- Power logic
@@ -3402,9 +3388,11 @@ function drawMap()
     if PA3.isCustomScrollActive then
         return
     else
+        MAP_END = 0
         local legPlacements = {}
         -- Procedural: render each tile with offset
-        for i = 1, NUM_TILES do
+        local i = 1
+        while i <= NUM_TILES do
             sasl.gl.setRenderTarget(pa3_map_tiles[i])
             local tile_y_offset = (i - 1) * TILE_HEIGHT
             local tileTop = tile_y_offset + TILE_HEIGHT
@@ -3520,19 +3508,27 @@ function drawMap()
                     end
 
                     drawMapEnding(y_offset)
-
-                    if y_offset > PA3_MAP_HEIGHT and i == NUM_TILES then
-                        PA3_MAP_HEIGHT = y_offset
-                        sasl.logDebug("y_offset > PA3_MAP_HEIGHT, y_offset = " ..
-                            y_offset .. ", PA3_MAP_HEIGHT = " .. PA3_MAP_HEIGHT)
-                        NUM_TILES = math.ceil(PA3_MAP_HEIGHT / TILE_HEIGHT)
-                        map_needs_extending = true
-                    end
                 end
             end
             sasl.gl.restoreGraphicsContext()
+            sasl.gl.restoreRenderTarget()
+
+            -- The first tile walks the entire route, including the end marker.
+            -- Resize once, then continue this pass with the same label placements.
+            if i == 1 then
+                PA3_MAP_HEIGHT = math.max(MIN_MAP_HEIGHT, MAP_END)
+                local required = math.ceil(PA3_MAP_HEIGHT / TILE_HEIGHT)
+                for j = NUM_TILES, required + 1, -1 do
+                    sasl.gl.destroyRenderTarget(pa3_map_tiles[j])
+                    pa3_map_tiles[j] = nil
+                end
+                for j = NUM_TILES + 1, required do
+                    pa3_map_tiles[j] = sasl.gl.createRenderTarget(PA3_MAP_WIDTH, TILE_HEIGHT)
+                end
+                NUM_TILES = required
+            end
+            i = i + 1
         end
-        sasl.gl.restoreRenderTarget()
 
         -- Map has been rendered, clear dirty flag
         mapNeedsRedraw = false

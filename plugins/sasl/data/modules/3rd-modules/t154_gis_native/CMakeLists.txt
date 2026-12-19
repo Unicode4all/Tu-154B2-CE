@@ -11,11 +11,13 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+find_package(Threads REQUIRED)
 find_package(GDAL REQUIRED)
 find_package(GEOS CONFIG REQUIRED)
 
 add_library(t154_gis_native SHARED
     src/api.cpp
+    src/pavement_worker.cpp
     src/async_jobs.cpp
     src/feature_query.cpp
     src/gdal_loader.cpp
@@ -28,6 +30,7 @@ add_library(t154_gis_native SHARED
 )
 
 target_include_directories(t154_gis_native PRIVATE include)
+target_link_libraries(t154_gis_native PRIVATE Threads::Threads)
 
 target_compile_definitions(t154_gis_native PRIVATE NOMINMAX)
 

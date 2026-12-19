@@ -126,6 +126,16 @@ T154_GIS_EXPORT t154_gis_triangle_mesh* t154_gis_triangulate_rings(const double*
                                                                    const int* ring_counts,
                                                                    int ring_count);
 T154_GIS_EXPORT void t154_gis_free_triangle_mesh(t154_gis_triangle_mesh* mesh);
+
+struct t154_gis_pavement_queue;
+struct t154_gis_pavement_job;
+T154_GIS_EXPORT t154_gis_pavement_queue* t154_gis_create_pavement_queue();
+T154_GIS_EXPORT void t154_gis_free_pavement_queue(t154_gis_pavement_queue*);
+T154_GIS_EXPORT t154_gis_pavement_job* t154_gis_submit_pavement(t154_gis_pavement_queue*,
+    const double*, const int*, const int*, int, int);
+T154_GIS_EXPORT int t154_gis_poll_pavement(t154_gis_pavement_job*, t154_gis_triangle_mesh**);
+T154_GIS_EXPORT void t154_gis_free_pavement_job(t154_gis_pavement_job*);
+
 T154_GIS_EXPORT std::uint64_t t154_gis_load_layer(const char* path_utf8,
                                                   const char* object_name,
                                                   int shared_lines,

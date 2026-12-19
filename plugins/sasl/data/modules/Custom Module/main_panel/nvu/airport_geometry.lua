@@ -229,7 +229,8 @@ local function triangulatePavementRingsNative(outer_ring, hole_rings)
         end
     end
 
-    local mesh, err = native_gis.triangulateRings(rings)
+    local mesh, err = native_gis.triangulateRings(rings, true)
+    if type(mesh) == "function" then return nil, nil, mesh end
     if not mesh then
         logNativeGISOnce("triangulate_failed:" .. tostring(err),
             "native GEOS pavement triangulation failed: " .. tostring(err))
@@ -296,6 +297,13 @@ local function sampleBoundary(nodes, closed)
     return coords
 end
 
+-- Pumps run serially on the SASL thread. Read the current deadline after
+-- each resume, since a suspended worker may span several frames.
+local slice_deadline
+local function checkpoint()
+    if os.clock() >= slice_deadline then coroutine.yield() end
+end
+
 local function simplifyRingForPavement(coords, max_points)
     coords = sanitizeRing(coords)
     if #coords <= max_points then
@@ -312,6 +320,7 @@ local function simplifyRingForPavement(coords, max_points)
     local best_fits = false
     while lo <= hi do
         local mid = math.floor((lo + hi) / 2)
+        checkpoint()
         local simplified = sanitizeRing(simplify.simplifyLine(coords, epsilons[mid]))
         if #simplified < 3 then
             hi = mid - 1                 -- collapsed: epsilon too coarse, go gentler
@@ -326,6 +335,7 @@ local function simplifyRingForPavement(coords, max_points)
 
     if not best_fits then
         -- Nothing fit cleanly; fall back to the coarsest epsilon, then stride.
+        checkpoint()
         local coarse = sanitizeRing(simplify.simplifyLine(coords, epsilons[#epsilons]))
         if #coarse >= 3 then
             best = coarse
@@ -592,8 +602,7 @@ end
 --------------------------------------------------------------------------------
 
 local geo_store = nil
-local geo_store_fingerprint = nil
-
+local store_worker
 local function geoCacheFilePath()
     return sasl.getAircraftPath() .. "/plugins/sasl/data/output/fpln_apt_geo_cache.dat"
 end
@@ -613,28 +622,25 @@ end
 local function computeAptGeoFingerprint()
     local parts = { "schema=geo" }
     for _, path in ipairs(APT_DAT_PATHS or {}) do
+        checkpoint()
         parts[#parts + 1] = "apt:" .. path .. "=" .. fileSize(path)
     end
     return table.concat(parts, "|")
 end
 
-local function ensureGeoStore()
-    local fingerprint = computeAptGeoFingerprint()
-    if geo_store and geo_store_fingerprint == fingerprint then
-        return geo_store
-    end
-    geo_store = airport_geo_cache.open(geoCacheFilePath(), fingerprint)
-    geo_store_fingerprint = fingerprint
-    return geo_store
+-- Scenery paths are fixed until invalidation. Share one incremental scan
+-- across all requests, including when a pan changes the nearest airport.
+local function openGeoStore()
+    geo_store = airport_geo_cache.open(geoCacheFilePath(), computeAptGeoFingerprint(), checkpoint)
 end
 
 local function loadAirportFromDiskCache(icao)
-    local store = ensureGeoStore()
+    local store = geo_store
     if not airport_geo_cache.has(store, icao) then
         return nil
     end
 
-    local airport = airport_geo_cache.read(store, icao)
+    local airport = airport_geo_cache.read(store, icao, checkpoint)
     if not airport then
         return nil
     end
@@ -653,8 +659,7 @@ local function persistAirportRecord(record)
     if not airport or record.status ~= STATUS_READY then
         return
     end
-    local store = ensureGeoStore()
-    if airport_geo_cache.write(store, airport) then
+    if airport_geo_cache.write(geo_store, airport, checkpoint) then
         record.persisted = true
     end
 end
@@ -682,6 +687,7 @@ local function finalizePavement(airport, pavement)
 
     local sampled_boundaries = {}
     for _, boundary in ipairs(pavement.boundaries or {}) do
+        checkpoint()
         if boundary.closed then
             local sampled = sampleBoundary(boundary.nodes, true)
             if sampled and #sampled >= 3 then
@@ -708,7 +714,8 @@ local function finalizePavement(airport, pavement)
         end
     end
 
-    local mesh_coords, triangles = triangulatePavementRingsNative(outer_ring, hole_rings)
+    checkpoint()
+    local mesh_coords, triangles, collect_mesh = triangulatePavementRingsNative(outer_ring, hole_rings)
     if not mesh_coords or #mesh_coords < 3 then
         mesh_coords = outer_ring
         triangles = {}
@@ -719,6 +726,7 @@ local function finalizePavement(airport, pavement)
         smoothness = pavement.smoothness,
         textureHeading = pavement.textureHeading,
         description = pavement.description,
+        collect_mesh = collect_mesh,
         coords = mesh_coords,
         outline_rings = { outer_ring, unpack(hole_rings) },
         holes = hole_rings,
@@ -779,18 +787,6 @@ local function getOrCreateRecord(icao)
         changed = false,
         persisted = false,
     }
-
-    -- Warm path: a prior session already parsed this airport. Install it as a
-    -- finished record and skip the bridge/parse pipeline entirely.
-    local cached_airport = loadAirportFromDiskCache(icao)
-    if cached_airport then
-        record.airport = cached_airport
-        record.status = STATUS_READY
-        record.header_parsed = true
-        record.metadata_applied = true
-        record.persisted = true
-        touchAirport(cached_airport)
-    end
 
     airport_records[icao] = record
     return record
@@ -1095,8 +1091,9 @@ local function selectNextAirportRecord()
         local has_pending_pavements = record.pending_pavements and record.pavement_index <= #record.pending_pavements
         local selectable = status == STATUS_LOADING_BLOCK or status == STATUS_QUEUED or status == STATUS_PARSING or
             (status == STATUS_PARTIAL and has_pending_pavements)
-        if selectable then
-            if not best or record.priority > best.priority then
+        if selectable or record.worker then
+            if not best or record.priority > best.priority or
+                (record.priority == best.priority and (record.surface_rank or math.huge) < (best.surface_rank or math.huge)) then
                 best = record
             end
         end
@@ -1236,6 +1233,21 @@ local function processPendingPavements(record, deadline)
     end
 
     if record.pavement_index > #record.pending_pavements then
+        -- Collect in source order so drawing and disk encoding stay deterministic.
+        -- Keep the outline fallback if GEOS could not triangulate a ring.
+        for _, pavement in ipairs(airport.pavements) do
+            if pavement.collect_mesh then
+                checkpoint()
+                local mesh = pavement.collect_mesh()
+                pavement.collect_mesh = nil
+                if mesh then
+                    pavement.coords = mesh.coords
+                    pavement.triangles = mesh.triangles
+                    pavement.mergedFill = true
+                end
+            end
+        end
+        record.pending_pavements = {}
         airport.ready.pavements = true
         updateAirportStatus(airport)
         touchAirport(airport)
@@ -1253,7 +1265,21 @@ end
 
 local function processAirportRecord(record, deadline)
     if record.status == STATUS_QUEUED then
+        -- Warm path: a prior session already parsed this airport. Install it as a
+        -- finished record and skip the bridge/parse pipeline entirely.
+        local cached_airport = loadAirportFromDiskCache(record.icao)
+        if cached_airport then
+            record.airport = cached_airport
+            record.status = STATUS_READY
+            record.header_parsed = true
+            record.metadata_applied = true
+            record.persisted = true
+            touchAirport(cached_airport)
+            return
+        end
+
         record.status = STATUS_LOADING_BLOCK
+        checkpoint()
     end
 
     if record.status == STATUS_LOADING_BLOCK then
@@ -1307,6 +1333,7 @@ function M.requestAirportGeometry(icao, priority)
     end
 
     local record = getOrCreateRecord(icao)
+    record.shared = true
     local normalized_priority = normalizePriority(priority)
     if normalized_priority >= PRIORITY_HIGH then
         for other_icao, other_record in pairs(airport_records) do
@@ -1326,10 +1353,26 @@ function M.requestAirportGeometry(icao, priority)
     if record.status == STATUS_READY then
         return true, "ok"
     end
-    if record.status ~= STATUS_PARSING and record.status ~= STATUS_PARTIAL and record.status ~= STATUS_LOADING_BLOCK then
-        record.status = STATUS_LOADING_BLOCK
-    end
     return true, "pending"
+end
+
+-- Replace only the planner's demand. Keep completed entries and work
+-- requested independently by PA-3 or the procedure preview.
+function M.setSurfaceAirports(order)
+    local wanted = {}
+    for index, icao in ipairs(order) do
+        local record = getOrCreateRecord(icao)
+        wanted[icao] = true
+        record.surface_rank = index
+    end
+    for icao, record in pairs(airport_records) do
+        if record.surface_rank and not wanted[icao] then
+            record.surface_rank = nil
+            if not record.shared and record.status ~= STATUS_READY then
+                airport_records[icao] = nil
+            end
+        end
+    end
 end
 
 function M.getAirportGeometry(icao)
@@ -1510,14 +1553,27 @@ function M.pumpAirportGeometryJobs(budget_sec)
 
         local before_status = record.status
         local before_version = record.airport and record.airport.version or -1
-        processAirportRecord(record, deadline)
+        slice_deadline = deadline
+        if not geo_store then
+            store_worker = store_worker or coroutine.create(openGeoStore)
+            local success, err = coroutine.resume(store_worker)
+            if not success then error(err) end
+            if not geo_store then break end
+            store_worker = nil
+            if os.clock() >= deadline then break end
+        end
+
+        record.worker = record.worker or coroutine.create(processAirportRecord)
+        local success, err = coroutine.resume(record.worker, record, deadline)
+        if not success then error(err) end
+        if coroutine.status(record.worker) == "dead" then record.worker = nil end
         local after_version = record.airport and record.airport.version or -1
 
         if record.status ~= before_status or after_version ~= before_version then
             progressed = true
         end
 
-        if record.status == STATUS_LOADING_BLOCK then
+        if record.worker or record.status == STATUS_LOADING_BLOCK or record.status == STATUS_READY then
             break
         end
     end
@@ -1542,7 +1598,7 @@ function M.invalidateAirportGeometryCache()
     -- Drop the in-memory store handle; it reopens lazily and the on-disk file
     -- self-invalidates when the apt.dat fingerprint no longer matches.
     geo_store = nil
-    geo_store_fingerprint = nil
+    store_worker = nil
     apt_dat.invalidate()
 end
 

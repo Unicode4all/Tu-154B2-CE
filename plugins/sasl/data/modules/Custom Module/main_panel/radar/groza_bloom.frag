@@ -227,6 +227,9 @@ void main() {
         if (u_daylight > 0.0 || u_cockpit_light > 0.0)
             light = faceLight();
         if (u_opacity <= 0.0 || u_drive <= 0.0) {
+            // At twilight a single rounded RGB step can light the idle scope
+            // at full device gain. Fade reflections but keep the hood shadow.
+            light.xy *= smoothstep(0.0, 0.18, u_daylight);
             fragColor = composite(vec3(0.0), 0.0, light);
             return;
         }

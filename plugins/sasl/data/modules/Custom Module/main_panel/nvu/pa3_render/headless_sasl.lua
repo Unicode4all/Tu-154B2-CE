@@ -482,7 +482,10 @@ function M.install(opts)
         targets[rtId] = { w = w, h = h }
         return rtId
     end
-    gl.destroyRenderTarget = noop
+    gl.destroyRenderTarget = function(id)
+        assert(targets[id], "destroying unknown render target")
+        targets[id] = nil
+    end
     gl.unloadTexture = noop
     gl.loadShader = function() return 1 end
     gl.createShaderProgram = function() return 1 end

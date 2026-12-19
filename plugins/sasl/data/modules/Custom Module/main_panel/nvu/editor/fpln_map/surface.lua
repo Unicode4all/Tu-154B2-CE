@@ -2,14 +2,14 @@
 -- Flight Planner Map - airport surface projection, cache and rendering
 -- Part of editor_tab_fpln_map; included into the FPLN map component scope.
 --------------------------------------------------------------------------------
--- Renders ONE close-range airport at a time from apt.dat geometry supplied by the
+-- Renders nearby airports from apt.dat geometry supplied by the
 -- airport_geometry module: pavements (110/111-116), runways (100), the ATC taxi-route
 -- graph (1201/1202/1204) and parking stands (1300/1301). Only active at close zoom.
 -- See ../FPLN_MAP_README.md for the airport-renderer design in full.
 --
--- Two async workers keep it off the render thread (both drive coroutines a slice/frame):
+-- Two async workers spread work across frames (both drive coroutines a slice/frame):
 --   query  (scheduleAirportSurfaceQuery / airportSurfaceQueryWorker / resume...) picks the
---          airport nearest the map center and gathers its geometry.
+--          visible airports in distance order.
 --   rebuild(ensureAirportSurfaceRebuildScheduled / airportSurfaceRebuildWorker / resume...)
 --          projects that geometry to the screen cache (airportSurfaceBuildCacheEntry*).
 -- renderAirportSurfaceScreenCache : draw from the cache with a pan offset.
@@ -105,6 +105,7 @@ function resetAirportSurfaceRebuildWorker()
 end
 
 function clearAirportSurfaceSelection()
+    airport_geometry.setSurfaceAirports({})
     airport_surface_async.clear_query_state(airport_surface_state)
     resetAirportSurfaceQueryWorker()
     resetAirportSurfaceRebuildWorker()
@@ -141,12 +142,6 @@ function dropAirportSurfaceScreenCache(reason)
     end
 end
 
--- The info tool keeps a selected surface element across rebuilds: its highlight is
--- projected from apt.dat lat/lon, not from this cache.
-function invalidateAirportSurfaceCache()
-    resetAirportSurfaceRebuildWorker()
-end
-
 function logAirportSurfaceOnce(key, message)
     if airport_surface_log_state.key == key then
         return
@@ -162,7 +157,7 @@ function buildAirportSurfaceQueryKey(view_center_lat, view_center_lon, range_km,
         range_km,
         proj_type,
         layer_enabled,
-        getMapCenterRefreshThresholdDeg(range_km),
+        math.min(getMapCenterRefreshThresholdDeg(range_km), (range_km or 1) / 1110),
         getMapRangeRefreshThresholdKm(range_km),
         AIRPORT_SURFACE_MAX_VISIBLE)
 end
@@ -189,18 +184,20 @@ function buildAirportSurfaceQueryContext(view_center_lat, view_center_lon, range
         }
     end
 
+    -- ctx includes the off-screen render-target margins. Query only the
+    -- visible portion, with a small buffer for panning near an edge.
+    local _, _, w, h = getMapViewportRect()
+    query_key = query_key .. ":" .. w .. ":" .. h .. ":" .. buildStaticMapProjectionKey()
+    local x, y = ctx.map_center_x - w / 2, ctx.map_center_y - h / 2
     local expanded_bounds = {
-        left = ctx.x - AIRPORT_SURFACE_VIEW_MARGIN_PX,
-        right = ctx.x + ctx.w + AIRPORT_SURFACE_VIEW_MARGIN_PX,
-        bottom = ctx.y - AIRPORT_SURFACE_VIEW_MARGIN_PX,
-        top = ctx.y + ctx.h + AIRPORT_SURFACE_VIEW_MARGIN_PX,
+        left = x - AIRPORT_SURFACE_VIEW_MARGIN_PX,
+        right = x + w + AIRPORT_SURFACE_VIEW_MARGIN_PX,
+        bottom = y - AIRPORT_SURFACE_VIEW_MARGIN_PX,
+        top = y + h + AIRPORT_SURFACE_VIEW_MARGIN_PX,
     }
-
     local corners = {
-        { x = ctx.x,         y = ctx.y },
-        { x = ctx.x + ctx.w, y = ctx.y },
-        { x = ctx.x + ctx.w, y = ctx.y + ctx.h },
-        { x = ctx.x,         y = ctx.y + ctx.h },
+        { x = x, y = y }, { x = x + w, y = y },
+        { x = x + w, y = y + h }, { x = x, y = y + h },
     }
 
     local projected_corners = {}
@@ -220,9 +217,9 @@ function buildAirportSurfaceQueryContext(view_center_lat, view_center_lon, range
 
     local search_radius_km
     if all_corners_valid and #projected_corners == 4 then
-        search_radius_km = math.min(AIRPORT_SURFACE_MAX_RANGE_KM, farthest_corner_km + 10)
+        search_radius_km = math.min(AIRPORT_SURFACE_SEARCH_RADIUS_KM, farthest_corner_km + 10)
     else
-        search_radius_km = math.min(AIRPORT_SURFACE_MAX_RANGE_KM, math.max(10, (range_km or 0) * 1.6))
+        search_radius_km = math.min(AIRPORT_SURFACE_SEARCH_RADIUS_KM, math.max(10, (range_km or 0) * 1.6))
     end
 
     local geo_bounds = airportSurfaceBuildGeoBounds(projected_corners)
@@ -427,7 +424,7 @@ end
 
 function airportSurfaceQueryWorker(context, generation)
     local candidates, reason = airport_geometry.getAirportCandidates(context.view_center_lat, context.view_center_lon,
-        context.search_radius_km, AIRPORT_SURFACE_MAX_VISIBLE)
+        context.search_radius_km)
 
     if not airport_surface_async.is_generation_current(airport_surface_state, generation) then
         return false, "superseded"
@@ -458,19 +455,15 @@ function airportSurfaceQueryWorker(context, generation)
     local visible_airports = {}
     local visible_order = {}
     for index, candidate in ipairs(candidates) do
-        airport_geometry.requestAirportGeometry(candidate.icao, index <= AIRPORT_SURFACE_HIGH_PRIORITY and "high" or
-            "normal")
         local airport, status = airport_geometry.getAirportGeometry(candidate.icao)
-        local selected = airportSurfaceMergeAirportIdentity(airport, candidate)
-        if not selected then
-            selected = airportSurfaceMergeAirportIdentity(candidate, candidate)
-        end
-
-        if status ~= "error" and airportSurfaceAirportInViewport(selected, context.ctx.center_lat, context.ctx.center_lon,
-                context.ctx.map_center_x, context.ctx.map_center_y, context.ctx.scale, context.proj_func,
+        local selected = airportSurfaceMergeAirportIdentity(status == "ok" and airport or nil, candidate)
+        if status ~= "error" and status ~= "not_found" and not visible_airports[selected.icao] and
+            airportSurfaceAirportInViewport(selected, context.ctx.center_lat, context.ctx.center_lon,
+                context.ctx.eff_center_x, context.ctx.eff_center_y, context.ctx.scale, context.proj_func,
                 context.expanded_bounds, context.geo_bounds) then
             visible_airports[selected.icao] = selected
             visible_order[#visible_order + 1] = selected.icao
+            if #visible_order >= AIRPORT_SURFACE_MAX_VISIBLE then break end
         end
 
         if (index % AIRPORT_SURFACE_QUERY_BATCH_SIZE) == 0 then
@@ -507,7 +500,8 @@ function scheduleAirportSurfaceQuery(context)
     end
 
     if context.gated then
-        if #(airport_surface_state.visible_order or {}) > 0 or #(airport_surface_screen_cache.visible_order or {}) > 0 then
+        if airport_surface_state.pending or #(airport_surface_state.visible_order or {}) > 0 or
+            #(airport_surface_screen_cache.visible_order or {}) > 0 then
             clearAirportSurfaceSelection()
             dropAirportSurfaceScreenCache("airport_surface_gated")
         else
@@ -561,6 +555,7 @@ function resumeAirportSurfaceQueryWorker()
                         payload.visible_order,
                         payload.view_signature,
                         payload.geo_bounds) then
+                    airport_geometry.setSurfaceAirports(payload.visible_order)
                     resetAirportSurfaceRebuildWorker()
                     if #(payload.visible_order or {}) == 0 then
                         dropAirportSurfaceScreenCache("airport_surface_empty")
@@ -928,9 +923,10 @@ function airportSurfacePolygonIsTiny(outline)
 end
 
 function airportSurfaceBuildCacheEntryPavements(cache, airport, center_lat, center_lon, map_center_x, map_center_y, scale,
-                                                proj_type)
+                                                proj_type, yield_batch)
     local proj_func = proj_type == "mercator" and geoToMapMercator or geoToMap
-    for _, pavement in ipairs(airport.pavements or {}) do
+    for index, pavement in ipairs(airport.pavements or {}) do
+        if yield_batch and index % 8 == 0 then yield_batch() end
         local polygon = projectAirportSurfacePolygon(pavement.coords, pavement.triangles, pavement.outline_rings,
             center_lat, center_lon, map_center_x, map_center_y, scale, proj_func)
         if polygon then
@@ -1030,13 +1026,14 @@ function airportSurfaceBuildCacheEntryRunways(cache, airport, center_lat, center
 end
 
 function airportSurfaceBuildCacheEntryTaxi(cache, airport, center_lat, center_lon, map_center_x, map_center_y, scale,
-                                           proj_type)
+                                           proj_type, yield_batch)
     -- Zoomed out, the taxi network is a scribble inside the pavement outline.
     if map_view.range_km > AIRPORT_SURFACE_TAXI_MAX_RANGE_KM then
         return
     end
     local proj_func = proj_type == "mercator" and geoToMapMercator or geoToMap
-    for _, edge in ipairs((airport.taxi_routes and airport.taxi_routes.edges) or {}) do
+    for index, edge in ipairs((airport.taxi_routes and airport.taxi_routes.edges) or {}) do
+        if yield_batch and index % 64 == 0 then yield_batch() end
         local start_node = airport.taxi_routes.node_by_id[edge.start_id]
         local end_node = airport.taxi_routes.node_by_id[edge.end_id]
         if start_node and end_node then
@@ -1090,9 +1087,10 @@ function airportSurfaceBuildCacheEntryTaxi(cache, airport, center_lat, center_lo
 end
 
 function airportSurfaceBuildCacheEntryParking(cache, airport, center_lat, center_lon, map_center_x, map_center_y, scale,
-                                              proj_type)
+                                              proj_type, yield_batch)
     local proj_func = proj_type == "mercator" and geoToMapMercator or geoToMap
-    for _, stand in ipairs(airport.parking_stands or {}) do
+    for index, stand in ipairs(airport.parking_stands or {}) do
+        if yield_batch and index % 64 == 0 then yield_batch() end
         if map_view.range_km <= AIRPORT_SURFACE_PARKING_MARKER_MAX_RANGE_KM then
             local px, py = proj_func(center_lat, center_lon, stand.lat, stand.lon, map_center_x, map_center_y, scale)
             if px and py then
@@ -1132,12 +1130,13 @@ function airportSurfaceBuildCacheEntryParking(cache, airport, center_lat, center
 end
 
 function airportSurfaceBuildCacheEntryHoldLines(cache, airport, center_lat, center_lon, map_center_x, map_center_y,
-                                                scale, proj_type)
+                                                scale, proj_type, yield_batch)
     if map_view.range_km > AIRPORT_SURFACE_HOLD_LINE_MAX_RANGE_KM then
         return
     end
     local proj_func = proj_type == "mercator" and geoToMapMercator or geoToMap
-    for _, hold in ipairs(airport.hold_lines or {}) do
+    for index, hold in ipairs(airport.hold_lines or {}) do
+        if yield_batch and index % 32 == 0 then yield_batch() end
         local polyline = {}
         local valid = true
         for _, coord in ipairs(hold.coords or {}) do
@@ -1213,7 +1212,7 @@ function airportSurfaceApplyGlobalLabelDeclutter(airports, visible_order)
 end
 
 function airportSurfaceCacheMatches(cache, airport, fingerprint)
-    return cache and cache.valid and cache.source_version == (airport and airport.version or 0) and
+    return cache and cache.valid and cache.airport == airport and cache.source_version == (airport and airport.version or 0) and
         cache.fingerprint == fingerprint
 end
 
@@ -1283,7 +1282,15 @@ local airport_surface_hold_view = false
 -- for the current range. Capped at AIRPORT_SURFACE_BASE_HOLD_MAX_SEC so a rebuild that
 -- keeps restarting never freezes the backdrop; the rebuild bumps base when it lands.
 function isAirportSurfaceBehindView()
-    local shown = #(airport_surface_state.visible_order or {}) > 0
+    -- A pending airport has no pixels to preserve. Let the base map zoom
+    -- immediately and rebake when its first real geometry arrives.
+    local shown = false
+    for _, icao in ipairs(airport_surface_state.visible_order or {}) do
+        if (airport_surface_state.visible_airports[icao].version or 0) > 0 then
+            shown = true
+            break
+        end
+    end
     if not shown or airportSurfaceScreenCacheIsCurrent() then
         airport_surface_hold_started_at = false
         return false
@@ -1313,7 +1320,7 @@ function airportSurfaceRebuildWorker(request, generation)
                 request.map_center_y, request.scale, request.proj_type)
             if airport then
                 airportSurfaceBuildCacheEntryPavements(cache, airport, request.center_lat, request.center_lon,
-                    request.map_center_x, request.map_center_y, request.scale, request.proj_type)
+                    request.map_center_x, request.map_center_y, request.scale, request.proj_type, coroutine.yield)
                 coroutine.yield()
                 if airport_surface_rebuild_state.active_generation ~= generation then
                     return false
@@ -1327,7 +1334,7 @@ function airportSurfaceRebuildWorker(request, generation)
                 end
 
                 airportSurfaceBuildCacheEntryTaxi(cache, airport, request.center_lat, request.center_lon,
-                    request.map_center_x, request.map_center_y, request.scale, request.proj_type)
+                    request.map_center_x, request.map_center_y, request.scale, request.proj_type, coroutine.yield)
                 airportSurfaceFinalizeTaxiLabels(cache)
                 coroutine.yield()
                 if airport_surface_rebuild_state.active_generation ~= generation then
@@ -1335,14 +1342,14 @@ function airportSurfaceRebuildWorker(request, generation)
                 end
 
                 airportSurfaceBuildCacheEntryParking(cache, airport, request.center_lat, request.center_lon,
-                    request.map_center_x, request.map_center_y, request.scale, request.proj_type)
+                    request.map_center_x, request.map_center_y, request.scale, request.proj_type, coroutine.yield)
                 coroutine.yield()
                 if airport_surface_rebuild_state.active_generation ~= generation then
                     return false
                 end
 
                 airportSurfaceBuildCacheEntryHoldLines(cache, airport, request.center_lat, request.center_lon,
-                    request.map_center_x, request.map_center_y, request.scale, request.proj_type)
+                    request.map_center_x, request.map_center_y, request.scale, request.proj_type, coroutine.yield)
                 coroutine.yield()
                 if airport_surface_rebuild_state.active_generation ~= generation then
                     return false
@@ -1652,6 +1659,19 @@ function updateAirportSurfaceAsyncState(x, y, w, h, ac_lat, ac_lon)
         reverse_proj, map_view.projection)
     scheduleAirportSurfaceQuery(query_context)
     resumeAirportSurfaceQueryWorker()
+    -- Do not advance the old queue while a replacement query is running.
+    -- A cache miss initially publishes a lightweight candidate. Swap in the
+    -- finished object even if another consumer pumped the shared loader.
+    if not airport_surface_state.pending and #airport_surface_state.visible_order > 0 then
+        airport_geometry.pumpAirportGeometryJobs(AIRPORT_GEOMETRY_PUMP_BUDGET_SEC)
+        local visible = airport_surface_state.visible_airports
+        for _, icao in ipairs(airport_surface_state.visible_order) do
+            local airport, status = airport_geometry.getAirportGeometry(icao)
+            if status == "ok" and airport ~= visible[icao] then
+                visible[icao] = airportSurfaceMergeAirportIdentity(airport, visible[icao])
+            end
+        end
+    end
     ensureAirportSurfaceRebuildScheduled(ctx.center_lat, ctx.center_lon, ctx.map_center_x, ctx.map_center_y, ctx.scale,
         map_view.projection)
     resumeAirportSurfaceRebuildWorker()

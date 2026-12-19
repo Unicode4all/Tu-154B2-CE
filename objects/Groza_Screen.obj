@@ -572,6 +572,7 @@ ANIM_end
 
 # The lining shares the device but not the screen's glass-gap offset.
 ANIM_begin
+ANIM_hide 0 0 tu154b2/custom/systems/radar/scan_active
 ANIM_hide 1 1 sim/custom/b2/groza_visor_removed
 ATTR_blend
 ATTR_cockpit_device WEATHER_RADAR 1 0 0 125

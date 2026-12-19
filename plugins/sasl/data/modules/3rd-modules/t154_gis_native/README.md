@@ -4,6 +4,9 @@ Native GIS bridge for the NVU/FPLN editor static map layers.
 
 ## Scope
 
+- Queue pavement triangulation on one C++17 worker per Lua module on Windows, Linux and macOS.
+  The module owns the queue and releases it on unload. Dropping a pending job skips its
+  queued work. Older binaries use synchronous triangulation until rebuilt.
 - Load vector layers with GDAL/OGR.
 - Use GEOS through the bridge for validity repair before geometry extraction.
 - Build native LOD geometry and viewport-filtered projected draw caches.

@@ -222,3 +222,17 @@ components = {
 	},
 	
 }
+
+-- Register after Groza so the scope and reticle retain their device layers.
+local klnPower = globalPropertyi("custom/KLN90/kln_state")
+local klnDevice = avionicsDevice {
+    name = "KLN-90B CRT",
+    id = "KLN90B_CRT",
+    size = {440, 210},
+    screenClear = true,
+    drawOnDemand = false,
+    -- The shared texture already includes warm-up and rheostat dimming.
+    brightnessCallback = function() return get(klnPower) == 1 and 1 or 0 end,
+    components = { kln_crt { position = {0, 0, 440, 210} } },
+}
+if not klnDevice then sasl.logError("KLN-90B CRT device registration failed") end

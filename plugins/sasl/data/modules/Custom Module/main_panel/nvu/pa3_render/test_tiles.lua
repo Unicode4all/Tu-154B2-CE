@@ -93,6 +93,8 @@ end
 
 local function check()
     local tileHeight, tiles, width = upvalue("TILE_HEIGHT"), upvalue("NUM_TILES"), upvalue("PA3_MAP_WIDTH")
+    assert(tiles == #upvalue("pa3_map_tiles"), "tile count differs from allocated targets")
+    assert(tiles * tileHeight >= MAP_END, "scroll end is outside allocated tiles")
     local actual, actualSearches, seconds = capture()
     local ending = MAP_END
     local translate = sasl.gl.setTranslateTransform
@@ -145,6 +147,20 @@ drawMap()
 assert(#rec.items == 0, "custom scroll should bypass procedural drawing")
 headless.captureEnabled = false
 PA3.isCustomScrollActive = false
+-- Replay the UKBB-UACC scroll length independently of local navigation data.
+-- Its end marker crosses another tile boundary. A shorter plan must release the surplus.
+local ending = drawMapEnding
+local tiles = upvalue("pa3_map_tiles")
+local first = tiles[1]
+for _, height in ipairs({ 193871.71789712, 10000, 193871.71789712 }) do
+    drawMapEnding = function() ending(height) end
+    invalidateMap()
+    drawMap()
+    assert(#tiles == (height == 10000 and 15 or 49), "incorrect scroll resize")
+    assert(tiles[1] == first, "resize discarded existing tiles")
+end
+drawMapEnding = ending
+print("PASS: scroll resized to 49, 15 and 49 tiles in one draw each")
 prototype.fits = fits
 io.stdout:flush()
 io.stderr:flush()

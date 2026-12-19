@@ -1,6 +1,12 @@
-size = {210, 110}
+size = {220, 105} -- includes a black border for the recessed housing
 
-local currentPosition = get(position)
+-- Rasterize bitmap glyphs at their native resolution before expanding pixels.
+local raster = sasl.gl.createRenderTarget(210, 101)
+local horizontal = sasl.gl.createRenderTarget(420, 101)
+local expand = sasl.gl.createShaderProgram()
+sasl.gl.loadShader(expand, "kln_pixels.vert", SHADER_TYPE_VERTEX)
+sasl.gl.loadShader(expand, "kln_pixels.frag", SHADER_TYPE_FRAGMENT)
+sasl.gl.linkShaderProgram(expand)
 ------------------- Aircraft power bus
 --defineProperty("avionics_power", globalPropertyi("sim/cockpit/electrical/battery_on"));
 --replace with dataref fitting your aircraft electrical systems to simulate electrical system connection. example "sim/cockpit/electrical/battery_on" or "sim/cockpit2/switches/avionics_power_on". "sim/cockpit2/electrical/cross_tie" - for default cessna172
@@ -152,7 +158,6 @@ end
 --------------------------------------
 --------------------------------------
 
-local glass = sasl.gl.loadImage("KLN90.dds", 10, 17, 426, 199)
 local mapplane = sasl.gl.loadImage("KLNmap.dds", 15, 47, 8, 7)
 local mapstar = sasl.gl.loadImage("KLNmap.dds", 16, 57, 5, 5)
 local mapdiamond = sasl.gl.loadImage("KLNmap.dds", 9, 57, 5, 5)
@@ -3622,6 +3627,7 @@ end
 end
 
 function onModuleDone()
+set(klnTextureId, 0)
 set(overrideGPS, 0)
 set(overrideNAV1, 0)
 
@@ -18733,25 +18739,6 @@ sasl.registerCommandHandler(MD41testc_command, 0, MD41testc_handler)
 
 
 
-components2 = {
-rectangle2 {
-position = {0, 0, size[1], size[2]},
-color = {0,0.85,0.05},
-brt2 = function()
-if get(power) == 0 then
-return 0
-else
-return brt / 10
-end
-end,
-},
-
-texture {
-position = { 0, 0, size[1], size[2]},
-image = get(glass),
-},
-}
-
 Nav5Comp = {}
 --Nav5Comp_Serializer = {}
 APT3Comp = {}
@@ -18759,12 +18746,19 @@ APT3Comp = {}
 
 
 function draw()
+-- The original panel quad now supplies only the black backing and click area.
+if sasl.gl.isNonLitStage() then
+    if draw3d then
+        sasl.gl.drawRectangle(0, 0, size[1], size[2], {0, 0, 0, 1})
+    end
+    if not sasl.gl.isLitStage() then return end
+end
 local master_state = kln_sc_local_screen_state()
 local is_slave = get(ismaster) == 1
 local screen_state = is_slave and KLN90_SC.get_slave_screen_state(master_state) or master_state
 local preview_state = KLN90_SC.get_preview_state(master_state)
-if draw3d == true then
-	sasl.gl.drawRectangle(0, 0, size[1], size[2], {0 ,0 ,0 ,1})
+sasl.gl.setRenderTarget(raster, true)
+	sasl.gl.drawRectangle(0, 0, 210, 101, {0, 0, 0, 1})
 	KLN90_RENDER.draw_screen({
 		screen_state = screen_state,
 		font = font,
@@ -18778,7 +18772,7 @@ if draw3d == true then
 		label_renderer = renderCapturedString,
 	})
 	KLN90_SC.draw_debug_preview({
-		size = size,
+		size = {210, 101},
 		font = font,
 		fontb = fontb,
 		fontl = fontl,
@@ -18791,52 +18785,26 @@ if draw3d == true then
 		label_renderer = renderCapturedString,
 	})
 
-	drawAll(components2)
+sasl.gl.restoreRenderTarget()
 
-	---------------------------draws 2D panel display---------------------------
-
-	if KLN90B:isVisible () or KLN90B_DISPLAY:isVisible () then
-
-	------------------------------------------------------------------------------------
-	sasl.gl.getTargetTextureData(display , currentPosition[1], currentPosition[2], currentPosition[3], currentPosition[4])
-	end
-	else
-	sasl.gl.setRenderTarget(display , true)
-
-	if KLN90B:isVisible () or KLN90B_DISPLAY:isVisible () then
-		sasl.gl.drawRectangle(0, 0, size[1], size[2], {0 ,0 ,0 ,1})
-
-		KLN90_RENDER.draw_screen({
-			screen_state = screen_state,
-			font = font,
-			fontb = fontb,
-			fontl = fontl,
-			color = {brt*power_timer, brt*power_timer, brt*power_timer},
-			background_color = {0, 0, 0, 1},
-			cage = cage,
-			pixel_image = get(mappixel),
-			image_resolver = resolveMapImage,
-			label_renderer = renderCapturedString,
-		})
-
-		KLN90_SC.draw_debug_preview({
-			size = size,
-			font = font,
-			fontb = fontb,
-			fontl = fontl,
-			cage = cage,
-			screen_state = preview_state,
-			frame_color = {1, 0.75, 0.1, 1},
-			screen_color = {brt*power_timer, brt*power_timer, brt*power_timer, 1},
-			pixel_image = get(mappixel),
-			image_resolver = resolveMapImage,
-			label_renderer = renderCapturedString,
-		})
-
-		drawAll(components2)
-	end
-
-	sasl.gl.restoreRenderTarget()
-
-	end
+-- Expand one axis per pass. The popup and OBJ share the finished CRT.
+local drive = math.min(1, math.max(0, brt * power_timer))
+for pass = 1, 2 do
+    sasl.gl.setRenderTarget(pass == 1 and horizontal or display, true)
+    sasl.gl.useShaderProgram(expand)
+    sasl.gl.setShaderUniform(expand, "raster", TYPE_SAMPLER, pass == 1 and raster or horizontal, 0)
+    sasl.gl.setShaderUniform(expand, "vertical", TYPE_INT, pass - 1)
+    sasl.gl.setShaderUniform(expand, "drive", TYPE_FLOAT, drive)
+    sasl.gl.drawRectangle(0, 0, 1, 1, {1, 1, 1, 1})
+    sasl.gl.stopShaderProgram(expand)
+    sasl.gl.restoreRenderTarget()
+end
+if draw3d then
+    sasl.gl.drawRectangle(0, 0, size[1], size[2], {0, 0, 0, 1})
+end
+-- Share the completed popup texture with the aircraft SASL avionics device.
+if get(klnTextureId) == 0 then
+    local id = sasl.gl.exportTexture(display)
+    if id and id > 0 then set(klnTextureId, id) end
+end
 end

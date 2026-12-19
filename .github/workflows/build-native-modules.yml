@@ -26,8 +26,9 @@ jobs:
           modules=plugins/sasl/data/modules/3rd-modules
           cmake -S "$modules/apt_dat_bridge" -B "$RUNNER_TEMP/build-apt-linux" -DCMAKE_BUILD_TYPE=Release
           cmake --build "$RUNNER_TEMP/build-apt-linux" --config Release
-          cmake -S "$modules/t154_gis_native" -B "$RUNNER_TEMP/build-gis-linux" -DCMAKE_BUILD_TYPE=Release
+          cmake -S "$modules/t154_gis_native" -B "$RUNNER_TEMP/build-gis-linux" -DT154_GIS_NATIVE_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
           cmake --build "$RUNNER_TEMP/build-gis-linux" --config Release
+          "$RUNNER_TEMP/build-gis-linux/t154_gis_native_smoke"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -55,11 +56,12 @@ jobs:
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_PREFIX_PATH="$prefix_path"
           cmake --build "$RUNNER_TEMP/build-apt-macos" --config Release
-          cmake -S "$modules/t154_gis_native" -B "$RUNNER_TEMP/build-gis-macos" \
+          cmake -S "$modules/t154_gis_native" -B "$RUNNER_TEMP/build-gis-macos" -DT154_GIS_NATIVE_BUILD_TESTS=ON \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_PREFIX_PATH="$prefix_path"
           cmake --build "$RUNNER_TEMP/build-gis-macos" --config Release
+          "$RUNNER_TEMP/build-gis-macos/t154_gis_native_smoke"
           lipo "$modules/apt_dat_bridge/mac.dylib" -verify_arch arm64
           lipo "$modules/t154_gis_native/mac.dylib" -verify_arch arm64
 

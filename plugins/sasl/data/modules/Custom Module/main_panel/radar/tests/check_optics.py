@@ -33,6 +33,16 @@ def shadow(frame):
 left, right = render(-0.3), render(0.3)
 bare = render(-0.3, removed=1)
 assert not render(-0.3, day=0).any()
+# Idle at dusk with the scope knob at maximum and cockpit lights on.
+program["u_drive"].value = 1
+program["u_overdrive"].value = 1
+program["u_opacity"].value = 0
+program["u_cockpit_light"].value = 0.75
+dusk = render(-0.3, day=0.045)
+assert not dusk[:, :, :3].any() and dusk[:, :, 3].mean() > 0.5
+program["u_drive"].value = 0
+program["u_overdrive"].value = 0
+program["u_cockpit_light"].value = 0
 # The fixed bezel remains when the hood is removed. Its shadow hugs the
 # bowed top edge and builds up in the corners, leaving the centre clear.
 open_shade = shadow(bare)

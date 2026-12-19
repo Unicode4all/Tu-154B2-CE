@@ -161,6 +161,8 @@ components = {
 	brake_system {},
 	sounds {},
 	panels_2d {},
+	-- Last panel pass, after the instruments have supplied their colours.
+	lcd_subpixels { position = {0, 0, 4096, 4096} },
 	--camera_shake {},
 
 

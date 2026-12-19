@@ -151,7 +151,7 @@ update() -- applies runway refresh and invalidates the map if geometry arrived
 for _ = 1, 2000 do
     if not airport_geometry.pumpAirportGeometryJobs(1.0) then break end
 end
-update() -- allocate extra tiles if the first draw discovered a longer scroll
+update() -- apply runway refresh after the first draw
 
 headless.captureEnabled = true
 invalidateMap()

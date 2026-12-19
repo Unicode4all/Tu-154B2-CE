@@ -126,12 +126,6 @@ function update()
     -- Lazy load vector layers on first update
     loadVectorLayers()
     airport_geometry.beginPrewarm()
-    if not isMapInteractionPreviewActive() then
-        local airport_geometry_progressed = airport_geometry.pumpAirportGeometryJobs(AIRPORT_GEOMETRY_PUMP_BUDGET_SEC)
-        if airport_geometry_progressed then
-            invalidateAirportSurfaceCache()
-        end
-    end
     profileStop("update.pumps", tp)
 
     local map_x, map_y, map_w, map_h = getMapViewportRect()

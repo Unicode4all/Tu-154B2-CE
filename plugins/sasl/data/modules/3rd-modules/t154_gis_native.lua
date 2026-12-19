@@ -6,6 +6,7 @@ local module_dir = module_path and string.match(module_path, "^(.*)[/\\][^/\\]+$
 
 local ffi = nil
 local lib = nil
+local pavement_queue
 local ffi_loaded = false
 local load_attempted = false
 local load_error = nil
@@ -172,6 +173,14 @@ local function ensureFFI()
         const char* t154_gis_version(void);
         t154_gis_triangle_mesh* t154_gis_triangulate_rings(const double* coords, const int* ring_offsets, const int* ring_counts, int ring_count);
         void t154_gis_free_triangle_mesh(t154_gis_triangle_mesh* mesh);
+        typedef struct t154_gis_pavement_queue t154_gis_pavement_queue;
+        typedef struct t154_gis_pavement_job t154_gis_pavement_job;
+        t154_gis_pavement_queue* t154_gis_create_pavement_queue();
+        void t154_gis_free_pavement_queue(t154_gis_pavement_queue*);
+        t154_gis_pavement_job* t154_gis_submit_pavement(t154_gis_pavement_queue*,
+            const double*, const int*, const int*, int, int);
+        int t154_gis_poll_pavement(t154_gis_pavement_job*, t154_gis_triangle_mesh**);
+        void t154_gis_free_pavement_job(t154_gis_pavement_job*);
         unsigned long long t154_gis_load_layer(const char* path_utf8, const char* object_name, int shared_lines, int use_lod);
         unsigned long long t154_gis_start_load_layer(const char* path_utf8, const char* object_name, int shared_lines, int use_lod);
         int t154_gis_poll_load_job(unsigned long long job_handle);
@@ -306,7 +315,29 @@ function NativeGIS.getLastError()
     return current_error()
 end
 
-function NativeGIS.triangulateRings(rings)
+local function unpackMesh(loaded, result_ptr)
+    if result_ptr == nil then
+        return nil, current_error() or "native triangulation failed"
+    end
+    local result = { valid = result_ptr.coord_count > 0 and result_ptr.triangle_count > 0, coords = {}, triangles = {} }
+    for idx = 0, result_ptr.coord_count - 1 do
+        local coord = result_ptr.coords[idx]
+        result.coords[#result.coords + 1] = { tonumber(coord.lon), tonumber(coord.lat) }
+    end
+    for idx = 0, result_ptr.triangle_count - 1 do
+        local triangle = result_ptr.triangles[idx]
+        result.triangles[#result.triangles + 1] = {
+            tonumber(triangle.a), tonumber(triangle.b), tonumber(triangle.c)
+        }
+    end
+    loaded.t154_gis_free_triangle_mesh(result_ptr)
+    if not result.valid then
+        return nil, current_error() or "native triangulation failed"
+    end
+    return result
+end
+
+function NativeGIS.triangulateRings(rings, defer)
     local loaded, err = ensureLib()
     if not loaded then
         return nil, err
@@ -342,26 +373,29 @@ function NativeGIS.triangulateRings(rings)
         end
     end
 
+    -- Deferred callers collect the result later in their pump coroutine.
+    -- The worker owns copies of all inputs and never calls into Lua.
+    if defer and pavement_queue == nil then
+        -- Older installations can still use the synchronous entry point.
+        local ok, queue = pcall(function() return loaded.t154_gis_create_pavement_queue() end)
+        pavement_queue = ok and queue ~= nil and ffi.gc(queue, function(ptr)
+            loaded.t154_gis_free_pavement_queue(ptr)
+        end) or false
+    end
+    if defer and pavement_queue then
+        local job = loaded.t154_gis_submit_pavement(pavement_queue, coord_array, offsets, counts, #valid_rings, total)
+        if job ~= nil then
+            ffi.gc(job, function(ptr) loaded.t154_gis_free_pavement_job(ptr) end)
+            return function()
+                local result = ffi.new("t154_gis_triangle_mesh*[1]")
+                while loaded.t154_gis_poll_pavement(job, result) == 0 do coroutine.yield() end
+                loaded.t154_gis_free_pavement_job(ffi.gc(job, nil))
+                if result[0] ~= nil then return unpackMesh(loaded, result[0]) end
+            end
+        end
+    end
     local result_ptr = loaded.t154_gis_triangulate_rings(coord_array, offsets, counts, #valid_rings)
-    if result_ptr == nil then
-        return nil, current_error() or "native triangulation failed"
-    end
-    local result = { valid = result_ptr.coord_count > 0 and result_ptr.triangle_count > 0, coords = {}, triangles = {} }
-    for idx = 0, result_ptr.coord_count - 1 do
-        local coord = result_ptr.coords[idx]
-        result.coords[#result.coords + 1] = { tonumber(coord.lon), tonumber(coord.lat) }
-    end
-    for idx = 0, result_ptr.triangle_count - 1 do
-        local triangle = result_ptr.triangles[idx]
-        result.triangles[#result.triangles + 1] = {
-            tonumber(triangle.a), tonumber(triangle.b), tonumber(triangle.c)
-        }
-    end
-    loaded.t154_gis_free_triangle_mesh(result_ptr)
-    if not result.valid then
-        return nil, current_error() or "native triangulation failed"
-    end
-    return result
+    return unpackMesh(loaded, result_ptr)
 end
 
 local FEATURE_KINDS = { [1] = "point", [2] = "line", [3] = "polygon" }

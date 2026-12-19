@@ -139,6 +139,7 @@ vec3 cabinLight(vec2 screen, out vec2 halfXY, out vec3 front) {
         float transmission = mix(0.085, 1.0, u_optics[9]);
         front = mix(vec3(value), cabin, 0.4) * vec3(0.56, 0.46, 0.41)
               * (u_daylight * transmission * visible);
+        if (u_drive <= 0.0) front *= smoothstep(0.0, 0.18, u_daylight);
     }
     return tint * exposure * step(0.0, view.z);
 }

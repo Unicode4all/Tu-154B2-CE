@@ -22,7 +22,8 @@ MAP_RANGE_KM_POLAR_MIN                = 2000 -- polar mode zooms out to at least
 EARTH_RADIUS_KM                       = gis.EARTH_RADIUS_KM
 ADD_WPT_SNAP_PX                       = 12
 CURSOR_LABEL_PAD                      = 6
-AIRPORT_SURFACE_MAX_RANGE_KM                = 120
+-- Start loading detailed geometry at runway-marking scale.
+AIRPORT_SURFACE_MAX_RANGE_KM                = 35
 AIRPORT_SURFACE_SEARCH_RADIUS_KM            = 80
 AIRPORT_SURFACE_STICKY_RADIUS_KM            = 90
 AIRPORT_SURFACE_LOCK_RESET_DIST_KM          = 1.0
@@ -59,7 +60,7 @@ AIRPORT_TAXI_LINE                           = { 0.95, 0.78, 0.26, 0.62 }
 AIRPORT_TAXI_LABEL                          = { 1.00, 0.84, 0.36, 1.00 }
 AIRPORT_STAND_COLOR                         = { 0.58, 0.74, 0.86, 0.75 }
 AIRPORT_STAND_LABEL                         = { 0.76, 0.87, 0.95, 0.95 }
-AIRPORT_GEOMETRY_PUMP_BUDGET_SEC            = 0.0020
+AIRPORT_GEOMETRY_PUMP_BUDGET_SEC            = 0.0010
 AIRPORT_SURFACE_QUERY_BUDGET_SEC            = 0.0008
 AIRPORT_SURFACE_REBUILD_BUDGET_SEC          = 0.0008
 -- Longest the base layer bake waits for the airport surface to be rebuilt for a new range.
@@ -773,7 +774,6 @@ TOOL_LINE_HIT_PX            = 7   -- grab distance from a tool's line (delete / 
 PROTRACTOR_SIZE_HANDLE_BRG  = 135 -- true bearing of the rose's resize handle (clear of labels)
 AIRPORT_SURFACE_VIEW_MARGIN_PX    = 32
 AIRPORT_SURFACE_MAX_VISIBLE       = 12
-AIRPORT_SURFACE_HIGH_PRIORITY     = 4
 AIRPORT_SURFACE_TAXI_HIT_PX       = 6
 AIRPORT_SURFACE_STAND_HIT_PX      = 7
 AIRPORT_SURFACE_RUNWAY_HIT_PX     = 4

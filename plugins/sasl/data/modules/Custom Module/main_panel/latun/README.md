@@ -31,8 +31,13 @@ Page references below use the printed numbers.
 * **Cold start** (pp. 21–22, 43, 54, 78). Set `sim/legacy_020` to 1 to
   run the original sequence. DC runs the fan and selector. The AC feed
   supplies the heaters. `sim/thermal_seconds` selects 60–210 s for
-  5-Р2, default 90. The 020М aircraft default retains a 1.5 s indication
-  delay from the Mi-8MTV manual. Both profiles assume an immediate cold
+  5-Р2, default 90. The aircraft default (`sim/legacy_020` = 0) uses
+  1.5 s for both lamps with the selector locked, based on the 1–2 s
+  interval in the Mi-8MTV manual §8.19.3. The Tu-154B manual confirms
+  020М with 81 but gives no timing. The designation alone does not
+  determine warm-up time. The [Mi-8T maintenance card 1.17.07, pp. 54–56](https://ru.scribd.com/document/1078880726/Ми-8Т-Технологические-Указания-Вып2)
+  also identifies 020М and specifies 1–3.5 minutes for the lamp check.
+  Both profiles assume an immediate cold
   reset on supply loss or profile change. Residual heat is unmodeled.
 * **Code mechanism** (pp. 51–52, 78, 82–84). `block8ak/code` is the
   energized demand. With `sim/remote_8b` set to 1, `controls/remote_code`

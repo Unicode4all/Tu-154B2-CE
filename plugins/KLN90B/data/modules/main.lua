@@ -3,6 +3,7 @@ size = {477, 250}
 sasl.logInfo("THIS IS KLN90B V0.98B:  https://forums.x-plane.org/index.php?/files/file/55881-kln90bmd41-for-x-plane-1112/")
 
 sasl.options.setAircraftPanelRendering(true)
+sasl.options.setRenderingMode2D(SASL_RENDER_2D_MULTIPASS)
 sasl.options.set3DRendering(false)
 sasl.options.setInteractivity(false)
 
@@ -12,11 +13,9 @@ roll_rate = 8 --autopilot constant in degree per second. Have to find a way to e
 addSearchPath(sasl.getXPlanePath ().."/Resources/bitmaps/interface")
 addSearchPath(sasl.getXPlanePath ().."/Resources/bitmaps/interface11")
 
-if draw3d == true then
-display  = sasl.gl.createTexture(size[1], size[2])
-else
-display = sasl.gl.createRenderTarget(size[1], size[2])
-end
+-- Keep the popup window dimensions independent of the cockpit texture.
+display = sasl.gl.createRenderTarget(420, 202)
+klnTextureId = createGlobalPropertyi("custom/KLN90/crt_texture_id", 0)
 
 local popout_img = sasl.gl.loadImage("floating_window@1.5x.png", 27, 0, 28, 28)
 local close_img = sasl.gl.loadImage("floating_window@1.5x.png", 0, 28, 26, 26)
@@ -26,7 +25,7 @@ local hide_ui_md = true
 components = {
    dataref_creator_1 {},
    KLN90_panel {
-         position = { 1300, 575, size[1], size[2]}
+         position = { 1300, 575, 440, 210}
    },
 }
 

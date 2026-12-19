@@ -140,7 +140,7 @@ local function pushRingList(nums, rings)
     end
 end
 
-local function encodeAirport(airport)
+local function encodeAirport(airport, checkpoint)
     local nums = {}
     local strs = {}
 
@@ -156,6 +156,7 @@ local function encodeAirport(airport)
     local runways = airport.runways or {}
     nums[#nums + 1] = #runways
     for i = 1, #runways do
+        if checkpoint and i % 16 == 1 then checkpoint() end
         local rw = runways[i]
         strs[#strs + 1] = tostring(rw.id1 or "")
         strs[#strs + 1] = tostring(rw.id2 or "")
@@ -181,6 +182,7 @@ local function encodeAirport(airport)
     local pavements = airport.pavements or {}
     nums[#nums + 1] = #pavements
     for i = 1, #pavements do
+        if checkpoint and i % 16 == 1 then checkpoint() end
         local pv = pavements[i]
         nums[#nums + 1] = pv.surfaceType or 0
         nums[#nums + 1] = pv.smoothness or 0
@@ -199,6 +201,7 @@ local function encodeAirport(airport)
     local nodes = taxi.nodes or {}
     nums[#nums + 1] = #nodes
     for i = 1, #nodes do
+        if checkpoint and i % 16 == 1 then checkpoint() end
         local node = nodes[i]
         pushId(nums, strs, node.id)
         nums[#nums + 1] = node.lat or 0
@@ -210,6 +213,7 @@ local function encodeAirport(airport)
     local edges = taxi.edges or {}
     nums[#nums + 1] = #edges
     for i = 1, #edges do
+        if checkpoint and i % 16 == 1 then checkpoint() end
         local edge = edges[i]
         pushId(nums, strs, edge.start_id)
         pushId(nums, strs, edge.end_id)
@@ -229,6 +233,7 @@ local function encodeAirport(airport)
     local stands = airport.parking_stands or {}
     nums[#nums + 1] = #stands
     for i = 1, #stands do
+        if checkpoint and i % 16 == 1 then checkpoint() end
         local st = stands[i]
         nums[#nums + 1] = st.lat or 0
         nums[#nums + 1] = st.lon or 0
@@ -245,6 +250,7 @@ local function encodeAirport(airport)
     local hold_lines = airport.hold_lines or {}
     nums[#nums + 1] = #hold_lines
     for i = 1, #hold_lines do
+        if checkpoint and i % 16 == 1 then checkpoint() end
         local hl = hold_lines[i]
         nums[#nums + 1] = hl.holdType or 0
         pushCoordList(nums, hl.coords)
@@ -259,13 +265,14 @@ end
 
 -- A small stateful reader over the packed doubles (FFI array, 0-indexed) and the
 -- length-prefixed string pool.
-local function newReader(arr, numCount, pool)
+local function newReader(arr, numCount, pool, checkpoint)
     local ni = 0
     local pi = 1
     local byte = string.byte
     local r = {}
 
     function r.num()
+        if checkpoint and ni % 1024 == 0 then checkpoint() end
         local v = arr[ni]
         ni = ni + 1
         return v
@@ -336,8 +343,8 @@ local function newReader(arr, numCount, pool)
     return r
 end
 
-local function decodeAirport(arr, numCount, pool)
-    local r = newReader(arr, numCount, pool)
+local function decodeAirport(arr, numCount, pool, checkpoint)
+    local r = newReader(arr, numCount, pool, checkpoint)
 
     local airport = {
         icao = r.str(),
@@ -466,18 +473,20 @@ end
 -- Low-level pack helpers
 --------------------------------------------------------------------------------
 
-local function packDoubles(nums)
+local function packDoubles(nums, checkpoint)
     local n = #nums
     local arr = ffi.new("double[?]", n > 0 and n or 1)
     for i = 1, n do
+        if checkpoint and i % 4096 == 1 then checkpoint() end
         arr[i - 1] = nums[i]
     end
     return ffi.string(arr, n * DOUBLE_SIZE), n
 end
 
-local function packPool(strs)
+local function packPool(strs, checkpoint)
     local parts = {}
     for i = 1, #strs do
+        if checkpoint and i % 16 == 1 then checkpoint() end
         local s = strs[i]
         local len = #s
         parts[#parts + 1] = string.char(
@@ -498,7 +507,7 @@ end
 -- by scanning section headers (blobs are skipped via seek). Returns a store
 -- handle. A header/arch/fingerprint mismatch yields an empty (to-be-rebuilt)
 -- index; the stale file is overwritten on the next append.
-function M.open(path, fingerprint)
+function M.open(path, fingerprint, checkpoint)
     local store = {
         path = path,
         fingerprint = fingerprint,
@@ -519,6 +528,7 @@ function M.open(path, fingerprint)
             store.valid_header = true
             do
                 while true do
+                    if checkpoint then checkpoint() end
                     -- section header: str(icao) + u32 numCount + u32 numBytes + u32 poolBytes
                     local icaoLenBytes = f:read(4)
                     if not icaoLenBytes or #icaoLenBytes < 4 then
@@ -554,7 +564,7 @@ function M.open(path, fingerprint)
 end
 
 -- Read one airport from the store by ICAO. Returns the airport object or nil.
-function M.read(store, icao)
+function M.read(store, icao, checkpoint)
     if not store or not store.valid_header then
         return nil
     end
@@ -581,7 +591,7 @@ function M.read(store, icao)
         ffi.copy(arr, blob, entry.numBytes)
     end
 
-    local ok, airport = pcall(decodeAirport, arr, entry.numCount, pool)
+    local ok, airport = pcall(decodeAirport, arr, entry.numCount, pool, checkpoint)
     if not ok or not airport then
         return nil
     end
@@ -591,7 +601,7 @@ end
 -- Append one airport's geometry to the store. If the on-disk file is missing or
 -- has a stale header, it is (re)created with a fresh header first, dropping any
 -- previously indexed (stale) airports.
-function M.write(store, airport)
+function M.write(store, airport, checkpoint)
     if not store or not airport or not airport.icao then
         return false
     end
@@ -610,9 +620,9 @@ function M.write(store, airport)
         store.index = {}
     end
 
-    local nums, strs = encodeAirport(airport)
-    local doubleBytes, numCount = packDoubles(nums)
-    local poolStr = packPool(strs)
+    local nums, strs = encodeAirport(airport, checkpoint)
+    local doubleBytes, numCount = packDoubles(nums, checkpoint)
+    local poolStr = packPool(strs, checkpoint)
     local icao = tostring(airport.icao)
 
     local f = io.open(store.path, "ab")

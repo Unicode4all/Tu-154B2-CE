@@ -15,12 +15,23 @@ step(100, 0,0,0,0,0)
 assert(get(base .. "sim/legacy_020") == 0)
 set(base .. "controls/unit81", 4)
 press("toggle_power")
+values[ac] = 0
+step(100, 0,0,0,0,0)
+values[ac] = 115
 step(1, 0,0,0,0,0)
+press("demo_reply")
 assert(get(base .. "unit81/assignment") == 4)
 step(0.5, 1,1,0,0,1)
+assert(get(base .. "indication/answer") == 0)
 press("demo_reply")
 step(0, 1,1,0,1,1)
 assert(get(base .. "indication/answer") == 1)
+values[ac] = 0
+step(0, 0,0,0,0,0)
+assert(get(base .. "indication/answer") == 0)
+values[ac] = 115
+step(1, 0,0,0,0,0)
+step(0.5, 1,1,0,0,1)
 press("toggle_power")
 step(0, 0,0,0,0,0)
 assert(get(base .. "unit81/assignment") == 0)
