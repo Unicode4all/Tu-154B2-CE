@@ -5,7 +5,17 @@ local radar_range = globalPropertyi("tu154b2/custom/switchers/console/rls_distan
 local radar_mode = globalPropertyi("tu154b2/custom/switchers/console/rls_mode")
 local radar_symbol_brightness = globalPropertyf("tu154b2/custom/switchers/console/rls_signs")
 local radar_contrast = globalPropertyf("tu154b2/custom/switchers/console/rls_contr")
+local instrument_brightness = globalPropertyfa(
+    "sim/cockpit2/electrical/instrument_brightness_ratio"
+)
 
+local panel_brightness_manual = globalPropertyfa(
+    "sim/cockpit2/electrical/panel_brightness_ratio_manual"
+)
+
+local overhead_flood = globalPropertyf(
+    "tu154b2/custom/lights/ovhd_back_panel_flood_set"
+)
 local function program(fragment)
     local id = gl.createShaderProgram()
     gl.loadShader(id, "groza_radar.vert", SHADER_TYPE_VERTEX)
@@ -140,12 +150,36 @@ local function saturate(x)
     return math.max(0, math.min(1, x))
 end
 
+-- cockpit lighting also counts for hood's shadowing effect
+local function cockpitLightLevel()
+    local inst31 = get(instrument_brightness, 32)
+    local inst20 = get(instrument_brightness, 21)
+    local inst24 = get(instrument_brightness, 25)
+    local panel = get(panel_brightness_manual, 3)
+    local flood = get(overhead_flood)
+
+    return 1.0 -
+        (1.0 - inst31) *
+        (1.0 - inst20) *
+        (1.0 - inst24) *
+        (1.0 - panel) *
+        (1.0 - flood)
+end
+
 local function setOptics()
     local rad, sin, cos = math.rad, math.sin, math.cos
     local elevation = get(sun_pitch)
     local daylight = grozaDaylight()
-    gl.setShaderUniform(bloom_shader, "u_daylight", TYPE_FLOAT, daylight)
-    if daylight == 0 then return end
+
+    gl.setShaderUniform(
+        bloom_shader, "u_daylight", TYPE_FLOAT, daylight
+    )
+
+    gl.setShaderUniform(
+        bloom_shader, "u_cockpit_light",
+        TYPE_FLOAT, cockpitLightLevel()
+    )
+
 
     -- World sun to aircraft coordinates (+X right, +Y up, +Z aft).
     local az, el = rad(get(sun_heading) - get(heading)), rad(elevation)
@@ -283,7 +317,9 @@ function draw()
         renderEmission(mode)
     else
         set(glass_light_map, 0)
-        if grozaDaylight() == 0 then return end
+        if grozaDaylight() == 0 and cockpitLightLevel() == 0 then
+            return
+        end
         -- The passive shader path never samples the previous scan.
     end
     bloomPass(blur, composite, true, opacity, mode)

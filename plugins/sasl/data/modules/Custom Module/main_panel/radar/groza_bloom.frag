@@ -12,6 +12,7 @@ uniform float u_opacity = 1.0;
 uniform float u_liveAngle; // degrees, same convention as the sweep pass
 const float beamGlow = 0.5;
 uniform float u_daylight = 0.0;
+uniform float u_cockpit_light = 0.0;
 // Eye XYZ, sun XYZ, sine/cosine of swivel, extension, visor removed, clear sun.
 uniform float u_optics[11];
 
@@ -142,8 +143,27 @@ vec4 faceLight() {
     // glare alone leaves it exposed even deep inside the hood. Fade this
     // correction out at twilight and wherever direct rays clear the rim.
     float hoodShadow = 1.0 - ambient * mix(0.32, 0.64, indirect);
-    float shadow = mix(hoodShadow, bezelShadow, u_optics[9]) * smoothstep(0.0, 0.24, u_daylight)
-                 * (1.0 - smoothstep(0.0, 0.12, direct));
+    // now it counts internal dynamic lighting
+    // Natural daylight illumination.
+    float daylightExposure =
+        smoothstep(0.0, 0.24, u_daylight);
+
+    // Sunlight clearing the hood opening suppresses its corresponding shadow.
+    daylightExposure *=
+        (1.0 - smoothstep(0.0, 0.12, direct));
+
+    // Cockpit dynamic illumination.
+    float cockpitExposure =
+        smoothstep(0.0, 0.35, u_cockpit_light);
+
+    // Combine the independent illumination sources.
+    float aoExposure = 1.0 -
+        (1.0 - daylightExposure) *
+        (1.0 - cockpitExposure);
+
+    // Final artificial AO shadow.
+    float shadow = mix(hoodShadow, bezelShadow, u_optics[9])
+                 * aoExposure;
     float total = specular + haze + 2.5 * direct * glint;
     float diffuse = bounce + 3.4 * direct;
     float warmShare = 0.63 * warm / max(0.63 * total + 0.11 * diffuse, 0.001);
@@ -204,7 +224,8 @@ float flareSource(vec2 uv) {
 void main() {
     vec4 light = vec4(0.0);
     if (u_vertical) {
-        if (u_daylight > 0.0) light = faceLight();
+        if (u_daylight > 0.0 || u_cockpit_light > 0.0)
+            light = faceLight();
         if (u_opacity <= 0.0 || u_drive <= 0.0) {
             fragColor = composite(vec3(0.0), 0.0, light);
             return;
