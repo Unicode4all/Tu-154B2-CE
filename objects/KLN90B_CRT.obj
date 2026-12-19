@@ -1794,4 +1794,5 @@ ANIM_begin
     ATTR_cockpit_device KLN90B_CRT 1 0 0 1200
     TRIS 0 6168
     ATTR_no_cockpit
+    LIGHT_SPILL_CUSTOM 0.25634 -1.71267 -21.55918 0 0 0 0 0.19 0 -0.145 -0.98943 0.18 tu154b2/custom/lights/kln_spill
 ANIM_end

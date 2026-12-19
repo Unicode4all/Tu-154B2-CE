@@ -240,6 +240,6 @@ local klnDevice = avionicsDevice {
     screenClear = true,
     drawOnDemand = false,
     brightnessCallback = klnBrightness,
-    components = { kln_crt { position = {0, 0, 440, 210} } },
+    components = { kln_crt { position = {0, 0, 440, 210}, crtLevel = klnBrightness } },
 }
 if not klnDevice then sasl.logError("KLN-90B CRT device registration failed") end
