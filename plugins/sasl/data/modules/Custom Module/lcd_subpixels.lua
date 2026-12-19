@@ -13,7 +13,7 @@ local kontur = globalPropertyf("tu154b2/custom/b2/kontur_on")
 local gns = globalPropertyi("tu154b2/custom/anim/show_gns")
 local console = globalPropertyi("sim/custom/b2/kontur_pa_off")
 
--- Pixel bounds on the 4096x3096 panel, atlas origin in LCD_grid.obj,
+-- Pixel bounds on the 4096x3096 panel, atlas origin in LCD_rgb.obj,
 -- centre relative to nominal CG (windows shut), metres per panel pixel.
 local function screen(x,y,w,h, u,v, cx,cy,cz, pitch, installed, powered)
     return {x=x, y=y, w=w, h=h, origin={u,v}, cx=cx, cy=cy, cz=cz,
@@ -33,6 +33,14 @@ lcdScreens = {
            globalPropertyi("sim/custom/t154_efb2/enabled"), globalPropertyf("sim/custom/t154_efb2/timer_start"))
 }
 
+-- Gate both OBJ layers per screen. An idle device alone leaves the tiled
+-- mask in the scene where its fine vertical lines can alias into wide bands.
+for i, name in ipairs({"kontur_l", "kontur_r", "gns", "efb_l", "efb_r"}) do
+    local s = lcdScreens[i]
+    s.visible = createGlobalPropertyi("tu154b2/custom/lcd/close_" .. name, 0)
+    s.pixels = 0
+end
+
 local device = avionicsDevice {
     name = "Tu154 LCD subpixels", id = "T154_LCD_RGB", size = {3072,2272},
     screenClear = true, drawOnDemand = true,
@@ -41,28 +49,47 @@ local device = avionicsDevice {
 }
 if not device then logWarning("LCD RGB device unavailable, retaining neutral grid") end
 
-local wasActive = false
-function draw()
-    if not device or not gl.isPanelAfterStage() or not gl.isLitStage() then return end
+local function smooth(t)
+    t = math.max(0, math.min(1, t))
+    return t*t*(3-2*t)
+end
+
+function update()
     local x, y, z = get(headX), get(headY), get(headZ)
     local zoom = select(7, sasl.getCamera()) or 1
     local focal = get(width) * zoom / (2 * math.tan(math.rad(math.max(1,get(fov))) / 2))
     local inside = get(external) == 0
+    for _, s in ipairs(lcdScreens) do
+        local pixels = 0
+        if inside and get(s.installed) ~= 0 and get(s.powered) ~= 0 then
+            local distance = math.sqrt((x-s.cx)^2 + (y-s.cy)^2 + (z-s.cz)^2)
+            pixels = focal * s.pitch / math.max(distance, 0.01)
+        end
+        -- The neutral grid fades in from a clear one-sample mip. Keep
+        -- the RGB capture separate until individual stripes resolve.
+        local threshold = s.pixels > 0 and 1.05 or 1.2
+        local nextPitch = pixels > threshold and pixels or 0
+        if (nextPitch > 0) ~= (s.pixels > 0) then
+            set(s.visible, nextPitch > 0 and 1 or 0)
+        end
+        s.pixels = nextPitch
+    end
+end
+
+local wasActive = false
+function draw()
+    if not device or not gl.isPanelAfterStage() or not gl.isLitStage() then return end
     local active = false
     for _, s in ipairs(lcdScreens) do
         s.strength = 0
-        if inside and get(s.installed) ~= 0 and get(s.powered) ~= 0 then
-            local distance = math.sqrt((x-s.cx)^2 + (y-s.cy)^2 + (z-s.cz)^2)
-            local pixels = focal * s.pitch / math.max(distance, 0.01)
-            -- Skip copies until the three individual stripes can be resolved.
-            if pixels > 3 then
-                s.texture = s.texture or gl.createTexture(s.w, s.h)
-                if s.texture and s.texture > 0 then
-                    gl.getTargetTextureData(s.texture, s.x, s.y, s.w, s.h)
-                    local t = math.min(1, (pixels - 3) / 4)
-                    s.strength = 0.27 * t*t*(3-2*t)
-                    active = true
-                end
+        local pixels = s.pixels
+        if pixels > 4 then
+            s.texture = s.texture or gl.createTexture(s.w, s.h)
+            if s.texture and s.texture > 0 then
+                gl.getTargetTextureData(s.texture, s.x, s.y, s.w, s.h)
+                s.strength = 0.26 * smooth((pixels - 4) / 4)
+                           + 0.72 * smooth((pixels - 10) / 32)
+                active = true
             end
         end
     end

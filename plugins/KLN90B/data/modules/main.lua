@@ -7,7 +7,6 @@ sasl.options.setRenderingMode2D(SASL_RENDER_2D_MULTIPASS)
 sasl.options.set3DRendering(false)
 sasl.options.setInteractivity(false)
 
-draw3d = true
 roll_rate = 8 --autopilot constant in degree per second. Have to find a way to extract it from acf file.
 
 addSearchPath(sasl.getXPlanePath ().."/Resources/bitmaps/interface")
@@ -15,6 +14,16 @@ addSearchPath(sasl.getXPlanePath ().."/Resources/bitmaps/interface11")
 
 -- Keep the popup window dimensions independent of the cockpit texture.
 display = sasl.gl.createRenderTarget(420, 202)
+
+-- Add a second copy only on the popup framebuffer. Preserve the first
+-- pass's alpha and restore normal blending before drawing the bezel.
+function drawKlnPopupCRT(x, y, w, h)
+    sasl.gl.drawTexture(display, x, y, w, h)
+    sasl.gl.setBlendFunctionSeparate(1, 1, 0, 1)
+    sasl.gl.drawTexture(display, x, y, w, h)
+    sasl.gl.resetBlending()
+end
+
 klnTextureId = createGlobalPropertyi("custom/KLN90/crt_texture_id", 0)
 
 local popout_img = sasl.gl.loadImage("floating_window@1.5x.png", 27, 0, 28, 28)

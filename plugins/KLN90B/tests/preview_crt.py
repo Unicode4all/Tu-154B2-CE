@@ -71,5 +71,17 @@ for brightness in (0, 0.1, 0.5, 1):
     print(brightness, image.getextrema())
     image.save(out / f"kln-{brightness}.png")
 assert peak >= 245
+# Sample the empty tube so glyph edges cannot mask a banded gradient.
+screen.paste((0, 0, 0), (0, 0, *screen.size))
+face = render(1).getchannel("G")
+assert face.tobytes() == render(1).getchannel("G").tobytes()
+row = list(face.crop((80, 101, 340, 102)).getdata())
+assert sum(a == b for a, b in zip(row, row[1:])) < len(row) // 2
+assert 22 < sum(row) / len(row) < 24
+# The center varies by less than one code from curvature. At 2x cockpit
+# zoom, the previous diagonal dither spanned nine codes in this patch.
+patch = face.crop((170, 81, 250, 121))
+lo, hi = patch.getextrema()
+assert 1 < hi - lo <= 5
 assert ctx.error == "GL_NO_ERROR"
 print(ctx.info["GL_RENDERER"])

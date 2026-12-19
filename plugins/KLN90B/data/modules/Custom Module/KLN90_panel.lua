@@ -18746,13 +18746,8 @@ APT3Comp = {}
 
 
 function draw()
--- The original panel quad now supplies only the black backing and click area.
-if sasl.gl.isNonLitStage() then
-    if draw3d then
-        sasl.gl.drawRectangle(0, 0, size[1], size[2], {0, 0, 0, 1})
-    end
-    if not sasl.gl.isLitStage() then return end
-end
+-- Render once for the device and popup. The panel quad is click-only.
+if sasl.gl.isNonLitStage() and not sasl.gl.isLitStage() then return end
 local master_state = kln_sc_local_screen_state()
 local is_slave = get(ismaster) == 1
 local screen_state = is_slave and KLN90_SC.get_slave_screen_state(master_state) or master_state
@@ -18798,9 +18793,6 @@ for pass = 1, 2 do
     sasl.gl.drawRectangle(0, 0, 1, 1, {1, 1, 1, 1})
     sasl.gl.stopShaderProgram(expand)
     sasl.gl.restoreRenderTarget()
-end
-if draw3d then
-    sasl.gl.drawRectangle(0, 0, size[1], size[2], {0, 0, 0, 1})
 end
 -- Share the completed popup texture with the aircraft SASL avionics device.
 if get(klnTextureId) == 0 then

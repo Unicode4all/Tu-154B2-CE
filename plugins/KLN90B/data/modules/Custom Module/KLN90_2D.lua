@@ -15,15 +15,11 @@ local lknobstex = sasl.gl.loadImage("kln90b_2d.png", 256, 369, 74, 75)
 local rknobbtex = sasl.gl.loadImage("kln90b_2d.png", 756, 351, 111, 111)
 local lknobbtex = sasl.gl.loadImage("kln90b_2d.png", 30, 351, 111, 111)
 
-components = {
+-- Transparent opening in the 898 x 296 bezel, in bottom-left coordinates.
+local screen = {249, 69, 399, 201}
+local crtHeight = screen[3] * 202 / 420
 
-    textureLit {
-      position = {250, 60, 399, 230},
-      image =     get(display),
-      brt2 = 1, --function() return get(display_brughtness) end,
-      x = 399,
-      y = 230,
-    },  
+components = {
 
     textureLit2 {
       position = {0,0, 898, 296},
@@ -33,7 +29,7 @@ components = {
 
     
       clickable {
-    position = {250, 70, 399, 201},
+    position = screen,
     
     cursor = {
       x =  -15.5,
@@ -428,8 +424,8 @@ components = {
 
 
 function draw()
-
- --   sasl.gl.drawTexture(display, 250, 60, 399, 230)
- --   sasl.gl.drawTexture(bg, 0,0, 898, 296)
+    -- The bitmap has more blank rows below the text than above it.
+    sasl.gl.drawRectangle(screen[1], screen[2], screen[3], screen[4], {0, 0, 0, 1})
+    drawKlnPopupCRT(screen[1], screen[2], screen[3], crtHeight)
     drawAll(components)
 end
