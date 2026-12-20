@@ -41,6 +41,7 @@ wx_alpha = globalPropertyf("sim/cockpit2/EFIS/EFIS_weather_alpha")
 wx_alpha_fo = globalPropertyf("sim/cockpit2/EFIS/EFIS_weather_alpha_copilot")
 taws = globalPropertyi("sim/custom/kontur/left_taws")
 taws_fo = globalPropertyi("sim/custom/kontur/right_taws")
+elevation = globalPropertyf("sim/flightmodel/position/elevation")
 
 range0 = globalProperty("sim/cockpit2/EFIS/map_range_steps[1]")
 range1 = globalProperty("sim/cockpit2/EFIS/map_range_steps[2]")
@@ -256,9 +257,17 @@ function update()
 		end
 	else
 		set(az_lim,104)
-		set(gcs,0)
+		
 		set(auto_tilt,0)
-		set(gcs_fo,0)
+		-- remove ground returns above 3000m
+		if get(elevation) > 3000 then
+			set(gcs,1)
+			set(gcs_fo,1)
+		else
+			set(gcs,0)
+			set(gcs_fo,0)
+		end
+		
 		set(auto_tilt_fo,0)
 		set(range1,30*0.688)
 		set(range2,50*0.688)
