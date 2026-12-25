@@ -21,7 +21,8 @@ rls_tilt = globalPropertyf("tu154b2/custom/switchers/console/rls_tilt")
 -- lamps
 rls_ready = globalPropertyf("tu154b2/custom/lights/small/rls_ready") -- ready lamp
 rls_weather = globalPropertyf("tu154b2/custom/lights/small/rls_weather") -- weather lamp
-
+rls_retracted = globalPropertyi("tu154b2/custom/b2/groza_ret")
+rls_extended = globalPropertyi("sim/custom/b2/groza_ext")
 --[[
 
 tu154b2/custom/switchers/console/rls_on
@@ -530,5 +531,7 @@ function update()
 		set(antenna_azimuth, 0)
 		set(antenna_velocity, 0)
 	end
+	local groza_ret = 1 - get(rls_extended)
+	set(rls_retracted,groza_ret)
 
 end
