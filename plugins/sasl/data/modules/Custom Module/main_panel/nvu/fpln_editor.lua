@@ -917,6 +917,7 @@ editorUiActive = false
 
 function update()
     local windowVisible = isEditorWindowVisible()
+    PA3.previewOpen = windowVisible and isPa3TabVisible()
     editorUiActive = windowVisible or wasVisible
     wasVisible = windowVisible
 

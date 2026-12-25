@@ -45,8 +45,6 @@ size = { 2048, 2048 }
 -- Define frame time property
 defineProperty("frame_time", globalPropertyf("tu154b2/custom/time/frame_time"))
 
-defineProperty("nav_sel", globalPropertyi("tu154b2/custom/switchers/nav_select"))
-
 -- Define NVU properties we need to read
 defineProperty("nvu_active", globalPropertyi("tu154b2/custom/nvu/nvu_active"))             -- active NVU set (1 or 2)
 defineProperty("nvu_mode", globalPropertyi("tu154b2/custom/nvu/nvu_mode"))                 -- NVU mode (0=off, 1=ready, 2=calculation, 3=correction)
@@ -58,7 +56,6 @@ defineProperty("current_S1", globalPropertyf("tu154b2/custom/nvu/current_S1"))  
 defineProperty("current_Z2", globalPropertyf("tu154b2/custom/nvu/current_Z2"))        -- Z value for second route leg
 defineProperty("current_S2", globalPropertyf("tu154b2/custom/nvu/current_S2"))        -- S value for second route leg
 
-defineProperty("sd75_on", globalPropertyi("tu154b2/custom/switchers/ovhd/sd75_1_on")) -- TODO: implement proper SD-67
 defineProperty("ismaster", globalPropertyf("tu154b2/crew/ismaster"))
 -- Utility: truncate a number to at most two decimal places (no rounding)
 local function truncate2(num)
@@ -96,6 +93,10 @@ effective_speed_property = createGlobalPropertyf("tu154b2/custom/nvu/effective_s
 
 cockpit_80s = globalPropertyi("sim/custom/b2/kontur_70th")
 local PA_off = globalPropertyi("sim/custom/b2/kontur_pa_off")
+
+local function isInstalled()
+    return get(PA_off) == 0 and get(cockpit_80s) == 0
+end
 
 PA3_ENABLED = createGlobalPropertyi("tu154b2/custom/nvu/pa3/enabled", 0)
 pa3_showscrollmenu = createGlobalPropertyi("tu154b2/custom/nvu/pa3/showscrollmenu", 0)
@@ -912,24 +913,13 @@ local function buildAirportChartCacheImpl()
     airportChartCache.lastUpdate = os.time()
 end
 
--- Build complete navaid cache for the route (called when flight plan changes)
 -- S/DTK each plan leg's coordinates were taken for; a leg edited by hand since
 -- then has stale coordinates
 local legCoordBasis = setmetatable({}, { __mode = "k" })
 
-function buildNavaidCache()
-    navaidCache.legs = {}
-
-    if not nvu_navplan or not nvu_navplan.Legs then
-        sasl.logDebug("PA-3: No flight plan available")
-        return
-    end
-
-    ensureGISLoaded()
-    buildAirportChartCacheImpl()
-
-    local legCount = #nvu_navplan.Legs
-    if legCount == 0 then return end
+-- The editor and virtual navigator need leg coordinates even without a PA-3.
+local function updateLegCoordinates()
+    if not nvu_navplan or not nvu_navplan.Legs or #nvu_navplan.Legs == 0 then return end
 
     -- Resolve route start position
     local startLat, startLon
@@ -998,6 +988,19 @@ function buildNavaidCache()
             currentLon = leg.endLon
         end
     end
+end
+
+local cacheDirty = true
+local function ensureNavaidCache()
+    if not cacheDirty then return end
+    navaidCache.legs = {}
+    if not nvu_navplan or not nvu_navplan.Legs then return end
+
+    ensureGISLoaded()
+    buildAirportChartCacheImpl()
+    cacheDirty = false
+    local legCount = #nvu_navplan.Legs
+    if legCount == 0 then return end
 
     -- Collect navaids, RSBN navfix, and airways for each leg
     local totalNavaids = 0
@@ -1170,41 +1173,47 @@ function invalidateMap()
     if clearTextWidthCache then
         clearTextWidthCache() -- Also clear text cache since labels may change
     end
-    buildNavaidCache()
+    updateLegCoordinates()
+    cacheDirty = true
 end
 
 -- offset of the mark from beginning of the map
 local MARK_OFFSET = 22
 
--- Create the render target texture for the map
---local pa3_map_rt = sasl.gl.createRenderTarget(PA3_MAP_WIDTH, PA3_MAP_HEIGHT)
---local pa3_rt = sasl.gl.createRenderTarget(size[1], size[2])
+local function ensureTiles()
+    if pa3_map_tiles[1] then return end
+    for i = 1, NUM_TILES do
+        pa3_map_tiles[i] = sasl.gl.createRenderTarget(PA3_MAP_WIDTH, TILE_HEIGHT)
+    end
+end
+
+local function releaseTiles()
+    mapNeedsRedraw = true
+    for i = #pa3_map_tiles, 1, -1 do
+        sasl.gl.destroyRenderTarget(pa3_map_tiles[i])
+        pa3_map_tiles[i] = nil
+    end
+end
+
 local pa3_custom_scroll = nil
-
-
-
+local saveRequested = false
 local save_scroll_cmd = sasl.createCommand("tu154b2/custom/nvu/pa3/save_scroll", "Save scroll to image")
 pa3_save_scroll = sasl.appendMenuItemWithCommand(pa3_menu, "Save current scroll to image", save_scroll_cmd)
 sasl.registerCommandHandler(save_scroll_cmd, 0, function(phase)
-    if phase == SASL_COMMAND_END then
-        local path = sasl.getAircraftPath() .. "/pa3/nvu_map.png"
-
-        -- pa3_map_tiles is array of render target IDs
-        local ok, err = stb_stitch.stitchRenderTargets(
-            path,
-            pa3_map_tiles, -- array of render target IDs
-            PA3_MAP_WIDTH, -- 1142
-            TILE_HEIGHT,   -- e.g., 4096
-            4              -- RGBA
-        )
-
-        if ok then
-            sasl.logInfo("PA-3: Saved scroll to " .. path)
-        else
-            sasl.logWarning("PA-3: Failed to save scroll: " .. tostring(err))
-        end
-    end
+    -- The menu can be used without the instrument or the editor open.
+    if phase == SASL_COMMAND_END then saveRequested = true end
 end)
+
+local function saveScroll()
+    saveRequested = false
+    local path = sasl.getAircraftPath() .. "/pa3/nvu_map.png"
+    local ok, err = stb_stitch.stitchRenderTargets(path, pa3_map_tiles, PA3_MAP_WIDTH, TILE_HEIGHT, 4)
+    if ok then
+        sasl.logInfo("PA-3: Saved scroll to " .. path)
+    else
+        sasl.logWarning("PA-3: Failed to save scroll: " .. tostring(err))
+    end
+end
 
 local cycle_scroll_left_cmd = sasl.createCommand("tu154b2/custom/nvu/pa3/cycle_scroll_left", "Cycle custom scrolls left")
 local cycle_scroll_right_cmd = sasl.createCommand("tu154b2/custom/nvu/pa3/cycle_scroll_right",
@@ -1245,6 +1254,23 @@ local function loadCustomScrollMetadata(scrollPath, scrollName)
     end
 end
 
+local function importScroll(path)
+    if isInstalled() then
+        ensureTiles()
+        return stb_stitch.loadToRenderTargets(path, pa3_map_tiles, PA3_MAP_WIDTH, TILE_HEIGHT)
+    end
+
+    -- The editor loads its own PNG preview. Validate the file without allocating cockpit tiles.
+    local pixels, width = stb_stitch.loadImage(path, 4)
+    if not pixels then return false, width end
+    stb_stitch.freeImage(pixels)
+    if width ~= PA3_MAP_WIDTH then
+        return false, string.format("Expected width %d, got %d", PA3_MAP_WIDTH, width)
+    end
+    releaseTiles()
+    return true
+end
+
 function loadPA3CustomScroll(scrollPath, displayName)
     local scrollName = displayName or string.match(scrollPath, "[^/\\]+$") or scrollPath
     if pa3_custom_scroll then
@@ -1252,12 +1278,7 @@ function loadPA3CustomScroll(scrollPath, displayName)
         pa3_custom_scroll = nil
     end
 
-    local ok, err = stb_stitch.loadToRenderTargets(
-        scrollPath,
-        pa3_map_tiles,
-        PA3_MAP_WIDTH,
-        TILE_HEIGHT
-    )
+    local ok, err = importScroll(scrollPath)
     -- Loading can replace tiles even before a failed import reports its error.
     mapRenderVersion = mapRenderVersion + 1
     if ok then
@@ -1380,7 +1401,6 @@ sasl.registerCommandHandler(generate_map_cmd, 0, function(phase)
 
         set(nvu_navplan_changed, 1)
         updateMarks()
-        invalidateMap()
         sasl.logInfo("PA-3: Generated map from current NVU plan")
     end
 end)
@@ -1508,13 +1528,13 @@ local was_winding = false
 local last_release_btn = 0
 PA3_RUNWAYS_PENDING = false
 PA3_RUNWAY_REDRAW_DUE = false
-function update()
-    airport_geometry.beginPrewarm()
+local function updateMap(passed)
+    ensureNavaidCache()
     local airport_geometry_progressed = airport_geometry.pumpAirportGeometryJobs(AIRPORT_GEOMETRY_PUMP_BUDGET_SEC)
     if refreshAirportChartLanguage() then
         mapNeedsRedraw = true
     end
-    if airport_geometry_progressed then
+    if airport_geometry_progressed or not pa3_map_tiles[1] then
         -- En-route aerodrome symbols waiting for runway directions
         if PA3_RUNWAYS_PENDING then PA3_RUNWAY_REDRAW_DUE = true end
         if refreshAirportChartRunways() then
@@ -1525,12 +1545,7 @@ function update()
         end
     end
 
-    local MASTER = get(ismaster) ~= 1
-
-    local passed = get(frame_time)
-
-    -- Ensure map is invalidated every 100 ms so tiled render target stays fresh
-    if pa3_mapInvalidateTimer == nil then pa3_mapInvalidateTimer = 0 end
+    -- Throttle redraws while runway data is arriving.
     pa3_mapInvalidateTimer = pa3_mapInvalidateTimer + passed
     if pa3_mapInvalidateTimer >= get(pa3_draw_interval) then
         pa3_mapInvalidateTimer = pa3_mapInvalidateTimer - get(pa3_draw_interval)
@@ -1539,18 +1554,19 @@ function update()
             PA3_RUNWAYS_PENDING = false
             invalidateMap()
         end
-        --invalidateMap()
     end
-    --invalidateMap()
+    drawMap()
+end
 
+local function updateMechanics(passed)
+    local MASTER = get(ismaster) ~= 1
     if MASTER then
         updateSwitches()
     end
 
     -- Power logic
     local power_sw = get(PA3.PowerSw)
-    local has_power = power_sw == 1 and get(bus27_volt_left) > 13 and get(bus36_volt_left) > 30 and
-        get(cockpit_80s) == 0
+    local has_power = power_sw == 1 and get(bus27_volt_left) > 13 and get(bus36_volt_left) > 30
 
     if MASTER then
         set(PA3.Power, has_power and 1 or 0)
@@ -1563,11 +1579,6 @@ function update()
     local mode_sw = get(PA3.ModeSw)
     if MASTER then
         set(PA3.Mode, mode_sw) -- Direct mapping of switch position to mode
-    end
-
-    if get(cockpit_80s) == 0 then
-        set(nav_sel, 0) -- temporary crutch so that nav sel switch is always on NVU while 80s cockpit is selected
-        --set(sd75_on, 1) -- TODO: Implement SD75
     end
 
     local scroll_limit = MAP_END > 0 and MAP_END or PA3_MAP_HEIGHT
@@ -1722,8 +1733,6 @@ function update()
     if MASTER then
         set(pa3_cc, current_draw)
     end
-
-    drawMap()
 end
 
 function updateSwitches()
@@ -3384,10 +3393,11 @@ function drawMap()
         return
     end
 
-    --sasl.gl.setRenderTarget(pa3_map_rt)
     if PA3.isCustomScrollActive then
         return
     else
+        ensureTiles()
+        ensureNavaidCache()
         MAP_END = 0
         local legPlacements = {}
         -- Procedural: render each tile with offset
@@ -3544,7 +3554,8 @@ function updateMarks()
         local y_offset = scale(400)
 
         -- Rebuild navaid cache first (this also builds airport chart cache)
-        buildNavaidCache()
+        invalidateMap()
+        ensureNavaidCache()
 
         -- Account for departure airport chart if present
         -- Note: the spacing is only added when departure chart exists, matching drawMap() logic
@@ -3612,13 +3623,12 @@ function updateMarks()
         end
 
         set(nvu_navplan_changed, 0)
-        -- Mark map for redraw with new flight plan
-        invalidateMap()
     end
 end
 
 -- place custom marks on the map
 function onMouseDown(component, x, y, button)
+    if not isInstalled() then return end
     if button == MB_LEFT then
         -- Ensure custom marks table exists
         if not PA3.Configuration.CustomMarks then
@@ -3643,8 +3653,60 @@ local pa3_composited_rt = nil
 local pa3_finished_rt = nil
 local rendered_scroll, rendered_version, rendered_laminate
 
+local function releaseDisplay()
+    if pa3_composited_rt then sasl.gl.destroyRenderTarget(pa3_composited_rt) end
+    if pa3_finished_rt then sasl.gl.destroyRenderTarget(pa3_finished_rt) end
+    pa3_composited_rt, pa3_finished_rt = nil, nil
+    rendered_scroll, rendered_version, rendered_laminate = nil, nil, nil
+end
+
+function update()
+    local installed = isInstalled()
+    if installed and not pa3_finished_rt then
+        last_scroll_wheel = get(PA3.ScrollWheel)
+        last_release_btn = get(PA3.ReleaseBtn)
+        pa3_composited_rt = sasl.gl.createRenderTarget(size[1], size[2])
+        pa3_finished_rt = sasl.gl.createRenderTarget(size[1], size[2])
+    elseif not installed and pa3_finished_rt then
+        releaseDisplay()
+        last_active_set, was_winding = nil, false
+        if get(ismaster) ~= 1 then
+            set(PA3.Power, 0)
+            set(PA3.Zmax, 0)
+            set(pa3_cc, 0)
+        end
+    end
+
+    -- The editor previews a generated strip directly. Its custom PNG preview is independent.
+    local preview = PA3.previewOpen and not PA3.isCustomScrollActive and nvu_navplan.Legs and #nvu_navplan.Legs > 0
+    if not installed and not preview and not saveRequested then
+        if pa3_map_tiles[1] then releaseTiles() end
+        return
+    end
+
+    local passed = get(frame_time)
+    if installed then updateMechanics(passed) end
+    if not PA3.isCustomScrollActive then
+        updateMap(passed)
+    elseif not pa3_map_tiles[1] then
+        -- Restore pixels only. The editor may have unsaved changes to the marks.
+        ensureTiles()
+        local ok, err = stb_stitch.loadToRenderTargets(PA3.activeCustomScrollPath, pa3_map_tiles,
+            PA3_MAP_WIDTH, TILE_HEIGHT)
+        if not ok then
+            sasl.logWarning("PA-3: Failed to restore custom scroll: " .. tostring(err))
+            PA3.isCustomScrollActive = false
+            PA3.customScrollStatus = "error"
+            saveRequested = false
+            refreshPA3Layout()
+            updateMap(passed)
+        end
+    end
+    if saveRequested then saveScroll() end
+end
+
 function draw()
-    if get(cockpit_80s) == 0 and get(PA_off) == 0 then -- we draw only if 80s variant is chosen, because the moving map overlaps the Kontur
+    if pa3_finished_rt and isInstalled() then
         if isNonLitStage() then
             local scroll_pos = get(PA3.Scroll)
             if scroll_pos ~= rendered_scroll or mapRenderVersion ~= rendered_version
@@ -3685,39 +3747,14 @@ function draw()
 end
 
 function onModuleInit()
-    --updateMarks()
-    for i = 1, NUM_TILES do
-        pa3_map_tiles[i] = sasl.gl.createRenderTarget(PA3_MAP_WIDTH, TILE_HEIGHT)
-    end
-    pa3_composited_rt = sasl.gl.createRenderTarget(size[1], size[2])
-    pa3_finished_rt = sasl.gl.createRenderTarget(size[1], size[2])
-    rendered_scroll, rendered_version, rendered_laminate = nil, nil, nil
-    sasl.logDebug("Tiles created")
-    sasl.logDebug("Tiles num: " .. NUM_TILES)
     PA3.ScrollPos = 600
     stb_stitch:init()
-    -- Initialize navaid cache
-    buildNavaidCache()
+    updateLegCoordinates()
 end
 
 function onModuleDone()
     -- Stop the apt.dat worker before LuaJIT releases its native library.
     airport_geometry.invalidateAirportGeometryCache()
-    for i = 1, NUM_TILES do
-        if pa3_map_tiles[i] ~= nil then
-            local target = pa3_map_tiles[i]
-            pa3_map_tiles[i] = nil
-            sasl.gl.destroyRenderTarget(target)
-        end
-    end
-    if pa3_composited_rt ~= nil then
-        local target = pa3_composited_rt
-        pa3_composited_rt = nil
-        sasl.gl.destroyRenderTarget(target)
-    end
-    if pa3_finished_rt ~= nil then
-        local target = pa3_finished_rt
-        pa3_finished_rt = nil
-        sasl.gl.destroyRenderTarget(target)
-    end
+    releaseTiles()
+    releaseDisplay()
 end

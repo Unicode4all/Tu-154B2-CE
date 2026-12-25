@@ -335,6 +335,7 @@ local function syncActivePreview()
             loadPreview(state.path)
         end
     else
+        if previewTexture then unloadPreview() end
         refreshGeneratedPreview()
     end
     clampPreviewOffset()
@@ -890,6 +891,7 @@ function update()
         syncFromPA3()
         syncActivePreview()
     elseif not nowVisible then
+        if wasVisible then unloadPreview() end
         releaseHold()
         previewDragging = false
         minimapDragging = false
