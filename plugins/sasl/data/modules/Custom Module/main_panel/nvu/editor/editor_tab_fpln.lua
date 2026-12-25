@@ -3026,6 +3026,7 @@ function update()
         updateFplnViaFields()
     end
 
+    if not editorUiActive then return end
     syncFromFpln()
 
     updateAll(components_static)

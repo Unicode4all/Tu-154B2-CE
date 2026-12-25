@@ -1071,7 +1071,7 @@ function update()
     if get(nvu_navplan_changed) == 1 then
         syncFromNavplan()
         set(nvu_navplan_changed, 0)
-    elseif isVisible() then
+    elseif editorUiActive and isVisible() then
         -- Moving map may clear the change flag before this tab sees it,
         -- so keep read-only totals in sync while visible.
         local expectedVilka = formatTotal(nvu_navplan.vilka)
@@ -1086,6 +1086,7 @@ function update()
         end
     end
 
+    if not editorUiActive then return end
     _G.nvu_leg_hscroll_offset = nvu_hscroll_offset
     updateAll(components)
 end

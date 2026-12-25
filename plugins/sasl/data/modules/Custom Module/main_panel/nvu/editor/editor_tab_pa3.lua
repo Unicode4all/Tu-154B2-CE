@@ -885,7 +885,7 @@ end
 
 function update()
     ensureLayout()
-    local nowVisible = isVisible()
+    local nowVisible = editorUiActive and isVisible()
     if nowVisible and not wasVisible then
         syncFromPA3()
         syncActivePreview()

@@ -911,8 +911,15 @@ function draw()
     draw_editor_shell()
 end
 
--- Update all components
+-- SASL updates hidden windows too. Give focused fields one last update on close.
+local wasVisible = false
+editorUiActive = false
+
 function update()
+    local windowVisible = isEditorWindowVisible()
+    editorUiActive = windowVisible or wasVisible
+    wasVisible = windowVisible
+
     publish_active_flight_plan_distance()
     local current_size = get(fpln_editor_size)
     if current_size and (current_size[1] ~= last_size[1] or current_size[2] ~= last_size[2]) then

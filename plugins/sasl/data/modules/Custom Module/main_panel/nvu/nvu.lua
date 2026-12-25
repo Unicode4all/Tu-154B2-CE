@@ -104,7 +104,10 @@ editor_window = contextWindow {
         },
     },
     components = {
-        fpln_editor { position = { 0, 0, width, height } },
+        fpln_editor {
+            position = { 0, 0, width, height },
+            isEditorWindowVisible = function() return editor_window:isVisible() end,
+        },
     },
 }
 local open_editor = sasl.createCommand("tu154b2/custom/nvu/pa3/open_editor", "Open Flight Plan editor")
