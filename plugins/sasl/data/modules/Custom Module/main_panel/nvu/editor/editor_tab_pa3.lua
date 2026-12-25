@@ -335,6 +335,7 @@ local function syncActivePreview()
             loadPreview(state.path)
         end
     else
+        if previewTexture then unloadPreview() end
         refreshGeneratedPreview()
     end
     clampPreviewOffset()
@@ -885,11 +886,12 @@ end
 
 function update()
     ensureLayout()
-    local nowVisible = isVisible()
+    local nowVisible = editorUiActive and isVisible()
     if nowVisible and not wasVisible then
         syncFromPA3()
         syncActivePreview()
     elseif not nowVisible then
+        if wasVisible then unloadPreview() end
         releaseHold()
         previewDragging = false
         minimapDragging = false

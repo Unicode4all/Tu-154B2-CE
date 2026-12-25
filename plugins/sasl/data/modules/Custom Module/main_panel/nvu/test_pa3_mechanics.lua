@@ -9,10 +9,11 @@ local function section(first, last)
 end
 local mechanics = section("-- Utility: truncate", 'defineProperty("diss_groundspeed"')
     .. section("-- PA-3 properties and interface elements", "-- Global accessor functions")
-    .. section("-- Power consumption constants", "local map_exceeds_height")
-    .. section("-- offset of the mark", "-- Create the render target texture")
-    .. "\nlocal map_needs_extending = false\n"
-    .. section("-- Utility: clamp", "function updateSwitches()")
+    .. section("-- Power consumption constants", "local TILE_HEIGHT")
+    .. section("-- offset of the mark", "local function ensureTiles()")
+    .. section("-- Utility: clamp", "local function updateMap(passed)")
+    .. section("local function updateMechanics(passed)", "function updateSwitches()")
+    .. "\nfunction update() updateMechanics(get(frame_time)) end\n"
 local function noop() end
 local function setup(powered)
     local values = { dt = 0.02, master = 0, active = 1, bus27 = 27, bus36 = 36 }
@@ -23,9 +24,7 @@ local function setup(powered)
         frame_time = "dt", ismaster = "master", nvu_active = "active",
         current_S1 = "s1", current_Z1 = "z1", current_S2 = "s2", current_Z2 = "z2",
         bus27_volt_left = "bus27", bus36_volt_left = "bus36",
-        cockpit_80s = "variant", nav_sel = "nav", pa3_cc = "amps", pa3_draw_interval = "draw_interval",
-        airport_geometry = { beginPrewarm = noop, pumpAirportGeometryJobs = noop },
-        refreshAirportChartLanguage = noop, updateSwitches = noop, drawMap = noop,
+        pa3_cc = "amps", updateSwitches = noop,
         sasl = { logDebug = noop },
     }, { __index = _G })
     e.get = function(p) return values[p] or 0 end
@@ -35,7 +34,6 @@ local function setup(powered)
     setfenv(assert(loadstring(mechanics)), e)()
     local p = e.PA3
     e.set(p.PowerSw, powered and 1 or 0)
-    e.set(e.pa3_draw_interval, 0.5)
     p.ScrollPos = 2000
     e.set(p.Scroll, 2000)
     local function wheel(delta)

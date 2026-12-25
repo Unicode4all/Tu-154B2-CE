@@ -125,8 +125,13 @@ function update()
     pumpNavaidDatabaseInit()
     -- Lazy load vector layers on first update
     loadVectorLayers()
-    airport_geometry.beginPrewarm()
     profileStop("update.pumps", tp)
+
+    if not editorUiActive then
+        updateRouteAutoFit(false)
+        pumpAbandonedNativeProjectedCacheJobs()
+        return
+    end
 
     local map_x, map_y, map_w, map_h = getMapViewportRect()
     local ac_lat = get(latitude)
@@ -183,6 +188,7 @@ end
 function onModuleInit()
     -- Kick off the non-blocking navaid/airway database build; update() drives it.
     pumpNavaidDatabaseInit()
+    airport_geometry.beginPrewarm()
 end
 
 function onModuleDone()
