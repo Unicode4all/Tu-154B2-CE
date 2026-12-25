@@ -65,6 +65,7 @@ simDR_left_pnppkp_lit = find_dataref("tu154b2/custom/lights/left_pkp_set")
 simDR_right_pnppkp_lit = find_dataref("tu154b2/custom/lights/right_pkp_set")
 simDR_chocks = find_dataref("tu154b2/custom/anim/gear_blocks")
 simDR_baklan = find_dataref("tu154b2/custom/radio/baklan")
+simDR_nav_select = find_dataref("tu154b2/custom/switchers/nav_select")
 --*************************************************************************************--
 --** 				        MAIN PROGRAM LOGIC                                       **--
 --*************************************************************************************--
@@ -613,6 +614,11 @@ end
 
 
 function after_physics()
+    -- PA3 and OTHER have no NVU/SNS selector.
+    if T154_kontur_70th == 0 and simDR_nav_select ~= 0 then
+        simDR_nav_select = 0
+    end
+
 	--Keep the structure fresh
 	if hasSimConfig()==false then return end
 

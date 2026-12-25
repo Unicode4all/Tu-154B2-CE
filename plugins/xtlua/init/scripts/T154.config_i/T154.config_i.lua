@@ -72,6 +72,7 @@ T154_walk_icons					= 1
 T154_kontur_on = 0
 T154_kontur_off = 1
 T154_kontur_90th = 0
+T154_pa_off = 1
 
 
 
