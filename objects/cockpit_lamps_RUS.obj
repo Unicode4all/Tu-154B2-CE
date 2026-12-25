@@ -78170,15 +78170,15 @@ ATTR_light_level 0.000000 1.000000  tu154b2/custom/light/no_LIT  700
 TRIS 18786 483
 ANIM_end
 ANIM_end
-ATTR_light_level 0.000000 1.000000  1.000000 tu154b2/custom/light/no_LIT  700
+ATTR_light_level 0.000000 1.000000 tu154b2/custom/light/no_LIT  700
 # TRIS 19974 279
-ATTR_light_level 0.000000 1.000000  1.000000 sim/custom/ssos_test_lit  700
+ATTR_light_level 0.000000 1.000000 sim/custom/ssos_test_lit  700
 # TRIS 19269 96
 ANIM_begin
 ANIM_hide 0.000000 0.000000 tu154b2/custom/b2/kontur_on
-ATTR_light_level 0.000000 1.000000  1.000000 sim/custom/ssos_test_lit  700
+ATTR_light_level 0.000000 1.000000 sim/custom/ssos_test_lit  700
 # TRIS 19269 96
-ATTR_light_level 0.000000 1.000000  1.000000 tu154b2/custom/light/no_LIT  700
+ATTR_light_level 0.000000 1.000000 tu154b2/custom/light/no_LIT  700
 TRIS 19365 606
 ATTR_light_level 0.000000 1.000000  sim/custom/lights/apu/start_apu_new  700
 TRIS 20253 18
@@ -78344,7 +78344,7 @@ ANIM_end
 ANIM_end
 ATTR_light_level 0.000000 1.000000  tu154b2/custom/light/no_LIT  700
 TRIS 33945 996
-ATTR_light_level 0.000000 1.000000  1.000000 sim/custom/ssos_test_lit  700
+ATTR_light_level 0.000000 1.000000  sim/custom/ssos_test_lit  700
 # TRIS 34941 96
 ATTR_light_level 0.000000 1.000000  sim/custom/lights/apu/start_apu_new  700
 TRIS 20253 18
