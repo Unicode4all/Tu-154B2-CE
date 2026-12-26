@@ -433,7 +433,7 @@ BEGIN_MANIP drag_axis tu154b2/custom/switchers/airbleed/sys_temp_select
 END_MANIP
 BEGIN_MANIP drag_axis tu154b2/custom/gauges/console/map_angle
 	ACTION axis_knob -360 720 0.1 tu154b2/custom/gauges/console/map_angle
-	DEG_PER_ACTION 2
+	DEG_PER_ACTION 1
 END_MANIP
 BEGIN_MANIP drag_axis tu154b2/custom/switchers/console/rls_mode
 	ACTION axis_knob 0 4 1 tu154b2/custom/switchers/console/rls_mode
