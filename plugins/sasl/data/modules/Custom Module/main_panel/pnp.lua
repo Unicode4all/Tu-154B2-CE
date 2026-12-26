@@ -117,7 +117,7 @@ defineProperty("mag_psi", globalPropertyf("sim/flightmodel/position/mag_psi")) -
 day_night_set = globalPropertyf("tu154b2/custom/lights/day_night_set")
 -- Smart Copilot
 defineProperty("ismaster", globalPropertyf("tu154b2/crew/ismaster")) -- Master. 0 = plugin not found, 1 = slave 2 = master
---defineProperty("hascontrol_1", globalPropertyf("tu154b2/crew/hascontrol_1")) -- Have control. 0 = plugin not found, 1 = no control 2 = has control
+defineProperty("hascontrol_1", globalPropertyf("tu154b2/crew/hascontrol_1")) -- Have control. 0 = plugin not found, 1 = no control 2 = has control
 
 
 
@@ -483,7 +483,7 @@ function update()
 	--if obs_now > 360 then obs_now = obs_now - 360 
 	--elseif obs_now < 0 then obs_now = obs_now + 360 end
 	
-	if MASTER then 
+	if get(hascontrol_1) ~= 1 then 
 		-- limit course ZK
 		local ZK_crs = get(pkp_helper_course)
 		
