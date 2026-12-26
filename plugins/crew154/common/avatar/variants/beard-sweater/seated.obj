@@ -2296,7 +2296,7 @@ ANIM_hide 1.5 100000 crew154/avatar/acf/0/appearance
 ANIM_hide 1.5 2.5 crew154/avatar/acf/0/visible
 ANIM_trans -10 0 0 10 0 0 -10 10 crew154/avatar/acf/0/x
 ANIM_trans 0 -10 0 0 10 0 -10 10 crew154/avatar/acf/0/y
-ANIM_trans 0 0 -35 0 0 35 -35 35 crew154/avatar/acf/0/z
+ANIM_trans 0 0 -10 0 0 10 -10 10 crew154/avatar/acf/0/z
 ANIM_rotate 0 -1 0 -180 180 -180 180 crew154/avatar/acf/0/root_heading
 ANIM_trans 0 0 .08 0 0 .08 0 1
 ANIM_rotate 0 -1 0 -110 110 -110 110 crew154/avatar/acf/0/baked/torso
@@ -2336,7 +2336,7 @@ ANIM_hide 1.5 100000 crew154/avatar/acf/1/appearance
 ANIM_hide 1.5 2.5 crew154/avatar/acf/1/visible
 ANIM_trans -10 0 0 10 0 0 -10 10 crew154/avatar/acf/1/x
 ANIM_trans 0 -10 0 0 10 0 -10 10 crew154/avatar/acf/1/y
-ANIM_trans 0 0 -35 0 0 35 -35 35 crew154/avatar/acf/1/z
+ANIM_trans 0 0 -10 0 0 10 -10 10 crew154/avatar/acf/1/z
 ANIM_rotate 0 -1 0 -180 180 -180 180 crew154/avatar/acf/1/root_heading
 ANIM_trans 0 0 .08 0 0 .08 0 1
 ANIM_rotate 0 -1 0 -110 110 -110 110 crew154/avatar/acf/1/baked/torso
@@ -2376,7 +2376,7 @@ ANIM_hide 1.5 100000 crew154/avatar/acf/2/appearance
 ANIM_hide 1.5 2.5 crew154/avatar/acf/2/visible
 ANIM_trans -10 0 0 10 0 0 -10 10 crew154/avatar/acf/2/x
 ANIM_trans 0 -10 0 0 10 0 -10 10 crew154/avatar/acf/2/y
-ANIM_trans 0 0 -35 0 0 35 -35 35 crew154/avatar/acf/2/z
+ANIM_trans 0 0 -10 0 0 10 -10 10 crew154/avatar/acf/2/z
 ANIM_rotate 0 -1 0 -180 180 -180 180 crew154/avatar/acf/2/root_heading
 ANIM_trans 0 0 .08 0 0 .08 0 1
 ANIM_rotate 0 -1 0 -110 110 -110 110 crew154/avatar/acf/2/baked/torso
@@ -2416,7 +2416,7 @@ ANIM_hide 1.5 100000 crew154/avatar/acf/3/appearance
 ANIM_hide 1.5 2.5 crew154/avatar/acf/3/visible
 ANIM_trans -10 0 0 10 0 0 -10 10 crew154/avatar/acf/3/x
 ANIM_trans 0 -10 0 0 10 0 -10 10 crew154/avatar/acf/3/y
-ANIM_trans 0 0 -35 0 0 35 -35 35 crew154/avatar/acf/3/z
+ANIM_trans 0 0 -10 0 0 10 -10 10 crew154/avatar/acf/3/z
 ANIM_rotate 0 -1 0 -180 180 -180 180 crew154/avatar/acf/3/root_heading
 ANIM_trans 0 0 .08 0 0 .08 0 1
 ANIM_rotate 0 -1 0 -110 110 -110 110 crew154/avatar/acf/3/baked/torso
@@ -2456,7 +2456,7 @@ ANIM_hide 1.5 100000 crew154/avatar/acf/4/appearance
 ANIM_hide 1.5 2.5 crew154/avatar/acf/4/visible
 ANIM_trans -10 0 0 10 0 0 -10 10 crew154/avatar/acf/4/x
 ANIM_trans 0 -10 0 0 10 0 -10 10 crew154/avatar/acf/4/y
-ANIM_trans 0 0 -35 0 0 35 -35 35 crew154/avatar/acf/4/z
+ANIM_trans 0 0 -10 0 0 10 -10 10 crew154/avatar/acf/4/z
 ANIM_rotate 0 -1 0 -180 180 -180 180 crew154/avatar/acf/4/root_heading
 ANIM_trans 0 0 .08 0 0 .08 0 1
 ANIM_rotate 0 -1 0 -110 110 -110 110 crew154/avatar/acf/4/baked/torso
@@ -2496,7 +2496,7 @@ ANIM_hide 1.5 100000 crew154/avatar/acf/5/appearance
 ANIM_hide 1.5 2.5 crew154/avatar/acf/5/visible
 ANIM_trans -10 0 0 10 0 0 -10 10 crew154/avatar/acf/5/x
 ANIM_trans 0 -10 0 0 10 0 -10 10 crew154/avatar/acf/5/y
-ANIM_trans 0 0 -35 0 0 35 -35 35 crew154/avatar/acf/5/z
+ANIM_trans 0 0 -10 0 0 10 -10 10 crew154/avatar/acf/5/z
 ANIM_rotate 0 -1 0 -180 180 -180 180 crew154/avatar/acf/5/root_heading
 ANIM_trans 0 0 .08 0 0 .08 0 1
 ANIM_rotate 0 -1 0 -110 110 -110 110 crew154/avatar/acf/5/baked/torso
@@ -2536,7 +2536,7 @@ ANIM_hide 1.5 100000 crew154/avatar/acf/6/appearance
 ANIM_hide 1.5 2.5 crew154/avatar/acf/6/visible
 ANIM_trans -10 0 0 10 0 0 -10 10 crew154/avatar/acf/6/x
 ANIM_trans 0 -10 0 0 10 0 -10 10 crew154/avatar/acf/6/y
-ANIM_trans 0 0 -35 0 0 35 -35 35 crew154/avatar/acf/6/z
+ANIM_trans 0 0 -10 0 0 10 -10 10 crew154/avatar/acf/6/z
 ANIM_rotate 0 -1 0 -180 180 -180 180 crew154/avatar/acf/6/root_heading
 ANIM_trans 0 0 .08 0 0 .08 0 1
 ANIM_rotate 0 -1 0 -110 110 -110 110 crew154/avatar/acf/6/baked/torso
@@ -2576,7 +2576,7 @@ ANIM_hide 1.5 100000 crew154/avatar/acf/7/appearance
 ANIM_hide 1.5 2.5 crew154/avatar/acf/7/visible
 ANIM_trans -10 0 0 10 0 0 -10 10 crew154/avatar/acf/7/x
 ANIM_trans 0 -10 0 0 10 0 -10 10 crew154/avatar/acf/7/y
-ANIM_trans 0 0 -35 0 0 35 -35 35 crew154/avatar/acf/7/z
+ANIM_trans 0 0 -10 0 0 10 -10 10 crew154/avatar/acf/7/z
 ANIM_rotate 0 -1 0 -180 180 -180 180 crew154/avatar/acf/7/root_heading
 ANIM_trans 0 0 .08 0 0 .08 0 1
 ANIM_rotate 0 -1 0 -110 110 -110 110 crew154/avatar/acf/7/baked/torso
@@ -2616,7 +2616,7 @@ ANIM_hide 1.5 100000 crew154/avatar/acf/8/appearance
 ANIM_hide 1.5 2.5 crew154/avatar/acf/8/visible
 ANIM_trans -10 0 0 10 0 0 -10 10 crew154/avatar/acf/8/x
 ANIM_trans 0 -10 0 0 10 0 -10 10 crew154/avatar/acf/8/y
-ANIM_trans 0 0 -35 0 0 35 -35 35 crew154/avatar/acf/8/z
+ANIM_trans 0 0 -10 0 0 10 -10 10 crew154/avatar/acf/8/z
 ANIM_rotate 0 -1 0 -180 180 -180 180 crew154/avatar/acf/8/root_heading
 ANIM_trans 0 0 .08 0 0 .08 0 1
 ANIM_rotate 0 -1 0 -110 110 -110 110 crew154/avatar/acf/8/baked/torso
@@ -2656,7 +2656,7 @@ ANIM_hide 1.5 100000 crew154/avatar/acf/9/appearance
 ANIM_hide 1.5 2.5 crew154/avatar/acf/9/visible
 ANIM_trans -10 0 0 10 0 0 -10 10 crew154/avatar/acf/9/x
 ANIM_trans 0 -10 0 0 10 0 -10 10 crew154/avatar/acf/9/y
-ANIM_trans 0 0 -35 0 0 35 -35 35 crew154/avatar/acf/9/z
+ANIM_trans 0 0 -10 0 0 10 -10 10 crew154/avatar/acf/9/z
 ANIM_rotate 0 -1 0 -180 180 -180 180 crew154/avatar/acf/9/root_heading
 ANIM_trans 0 0 .08 0 0 .08 0 1
 ANIM_rotate 0 -1 0 -110 110 -110 110 crew154/avatar/acf/9/baked/torso

@@ -402,7 +402,7 @@ function update()
 	
 	if get(absu_pnp_mode1) == 4 and power then -- APP
 		local bns_pitch=get(absu_bns_pitch_fail)
-		local bns_roll=get(absu_bns_pitch_fail)
+		local bns_roll=get(absu_bns_roll_fail)
 		-- set course and glideslope planks
 		course_pl = get(nav_cs_1)*(1-bns_roll)
 		glidesl_pl = -get(nav_gs_1)*(1-bns_pitch)
