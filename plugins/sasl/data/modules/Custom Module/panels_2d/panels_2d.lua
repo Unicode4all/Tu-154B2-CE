@@ -221,6 +221,7 @@ nvu_2D_panel =  contextWindow {
 }
 
 checklist_panel = contextWindow {
+	vrAuto = true;
 	position = { 50, 50, 240 * coef, 850 * coef };
 	noBackground = true;
 	noDecore = true;
