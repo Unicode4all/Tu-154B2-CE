@@ -332,9 +332,7 @@ end
 			elseif delta_spd < -1 then wind_spd_act = wind_spd_act - passed * 20
 			else wind_spd_act = wind_spd_act + delta_spd * passed * 20
 			end
-			
-			
-			set(diss_wind_course, diss_wind_dir+ gpk_course)
+
 			local wind_spd_act = get(diss_wind_spd) / 3.6
 		
 			local delta_spd = diss_wind_speed - wind_spd_act 
@@ -344,15 +342,20 @@ end
 			else wind_spd_act = wind_spd_act + delta_spd * passed * 20
 			end
 			slip_angle = math.deg(math.atan2(diss_wind_speed * math.sin(math.rad(diss_wind_dir)), diss_wind_speed * math.cos(math.rad(diss_wind_dir)) + TAS/3.6))
-			set(diss_wind_spd, diss_wind_speed * 3.6)
+			if MASTER then	
+				set(diss_wind_spd, diss_wind_speed * 3.6)
+				set(diss_wind_course, diss_wind_dir+ gpk_course)
+			end
 		else
 			groundspeed = get(diss_groundspeed) / 3600 -- km/sec	
 			slip_angle = get(diss_slip_angle) -- deg
 			diss_wind_speed = math.sqrt((groundspeed * 3600 * math.sin(math.rad(slip_angle)))^2 + (groundspeed * 3600 * math.cos(math.rad(slip_angle)) - TAS)^2 )/3.6
 		
 			diss_wind_dir = math.deg(math.atan2(groundspeed * 3600 * math.sin(math.rad(slip_angle)), groundspeed * 3600 * math.cos(math.rad(slip_angle)) - TAS))
-			set(diss_wind_spd, diss_wind_speed * 3.6 )
-			set(diss_wind_course, diss_wind_dir+ gpk_course)
+			if MASTER then	
+				set(diss_wind_spd, diss_wind_speed * 3.6 )
+				set(diss_wind_course, diss_wind_dir+ gpk_course)
+			end
 		end
 	end
 	--if groundspeed * 3600 < 180 then groundspeed = 0 end

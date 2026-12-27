@@ -1,15 +1,15 @@
 -- this is DISS logic
 
 -- time
-defineProperty("frame_time", globalPropertyf("tu154b2/custom/time/frame_time")) -- flight time
+frame_time = globalPropertyf("tu154b2/custom/time/frame_time") -- flight time
 
 
 -- power
 
 -- controls
-defineProperty("diss_on", globalPropertyi("tu154b2/custom/switchers/ovhd/diss_on")) -- питание ДИСС
-defineProperty("diss_mode_sw", globalPropertyi("tu154b2/custom/switchers/ovhd/diss_mode")) -- режим дисс. 0 - море, 1 - суша
-defineProperty("nvu_calc_set", globalPropertyi("tu154b2/custom/switchers/ovhd/nvu_calc_set")) -- счисление. -1 - контроль ДИСС в полете, 0 - НВУ по СВС, 1 - НВУ по ДИСС
+diss_on = globalPropertyi("tu154b2/custom/switchers/ovhd/diss_on") -- питание ДИСС
+diss_mode_sw = globalPropertyi("tu154b2/custom/switchers/ovhd/diss_mode") -- режим дисс. 0 - море, 1 - суша
+nvu_calc_set = globalPropertyi("tu154b2/custom/switchers/ovhd/nvu_calc_set") -- счисление. -1 - контроль ДИСС в полете, 0 - НВУ по СВС, 1 - НВУ по ДИСС
 
 
 vel_x = globalPropertyf("sim/flightmodel/position/local_vx")
@@ -20,42 +20,42 @@ ac_y = globalPropertyf("sim/flightmodel/position/local_y")
 ac_z = globalPropertyf("sim/flightmodel/position/local_z")
 agl = globalPropertyf("sim/flightmodel2/position/y_agl")
 
-defineProperty("wave_amplitude", globalPropertyf("sim/weather/aircraft/wave_amplitude")) -- meters	Amplitude of waves in the water (height of waves)
+wave_amplitude = globalPropertyf("sim/weather/aircraft/wave_amplitude") -- meters	Amplitude of waves in the water (height of waves)
 
 -- power
-defineProperty("bus27_volt_left", globalPropertyf("tu154b2/custom/elec/bus27_volt_left"))
-defineProperty("bus36_volt_left", globalPropertyf("tu154b2/custom/elec/bus36_volt_left"))
-defineProperty("bus115_1_volt", globalPropertyf("tu154b2/custom/elec/bus115_1_volt"))
+bus27_volt_left = globalPropertyf("tu154b2/custom/elec/bus27_volt_left")
+bus36_volt_left = globalPropertyf("tu154b2/custom/elec/bus36_volt_left")
+bus115_1_volt = globalPropertyf("tu154b2/custom/elec/bus115_1_volt")
 
 
-defineProperty("diss_groundspeed", globalPropertyf("tu154b2/custom/nvu/diss_groundspeed")) -- путевая скорость по ДИСС
-defineProperty("diss_slip_angle", globalPropertyf("tu154b2/custom/nvu/diss_slip_angle")) -- угол сноса по ДИСС
+diss_groundspeed = globalPropertyf("tu154b2/custom/nvu/diss_groundspeed") -- путевая скорость по ДИСС
+diss_slip_angle = globalPropertyf("tu154b2/custom/nvu/diss_slip_angle") -- угол сноса по ДИСС
 
-defineProperty("diss_mode", globalPropertyi("tu154b2/custom/nvu/diss_mode")) -- режим ДИСС. 0 - выкл, 1 - работа, 2 - память
+diss_mode = globalPropertyi("tu154b2/custom/nvu/diss_mode") -- режим ДИСС. 0 - выкл, 1 - работа, 2 - память
 
-defineProperty("diss_cc", globalPropertyf("tu154b2/custom/nvu/diss_cc")) -- потребление от ДИСС
+diss_cc = globalPropertyf("tu154b2/custom/nvu/diss_cc") -- потребление от ДИСС
 
 
 -- Smart Copilot
-defineProperty("ismaster", globalPropertyf("tu154b2/crew/ismaster")) -- Master. 0 = plugin not found, 1 = slave 2 = master
-defineProperty("hascontrol_1", globalPropertyf("tu154b2/crew/hascontrol_1")) -- Have control. 0 = plugin not found, 1 = no control 2 = has control
+ismaster = globalPropertyf("tu154b2/crew/ismaster") -- Master. 0 = plugin not found, 1 = slave 2 = master
+hascontrol_1 = globalPropertyf("tu154b2/crew/hascontrol_1") -- Have control. 0 = plugin not found, 1 = no control 2 = has control
 
 -- failures
-defineProperty("diss_fail", globalPropertyi("tu154b2/custom/failures/diss_fail")) --
-defineProperty("nvu_power_on", globalPropertyi("tu154b2/custom/switchers/console/nvu_power_on"))
-defineProperty("nvu_fail", globalPropertyi("tu154b2/custom/failures/nvu_fail"))
+diss_fail = globalPropertyi("tu154b2/custom/failures/diss_fail") --
+nvu_power_on = globalPropertyi("tu154b2/custom/switchers/console/nvu_power_on")
+nvu_fail = globalPropertyi("tu154b2/custom/failures/nvu_fail")
 
 ac_pitch = globalPropertyf("sim/flightmodel2/position/true_theta")
 ac_roll = globalPropertyf("sim/flightmodel2/position/true_phi")
 psi_true = globalPropertyf("sim/flightmodel2/position/true_psi")
 
 
--- defineProperty("db1", globalPropertyf("tu154b2/custom/controlls/debug1"))
--- defineProperty("db2", globalPropertyf("tu154b2/custom/controlls/debug2"))
--- defineProperty("db3", globalPropertyf("tu154b2/custom/controlls/debug3"))
--- defineProperty("db4", globalPropertyf("tu154b2/custom/controlls/debug4"))
--- defineProperty("db5", globalPropertyf("tu154b2/custom/controlls/debug5"))
--- defineProperty("db6", globalPropertyf("tu154b2/custom/controlls/debug6"))
+-- db1 = globalPropertyf("tu154b2/custom/controlls/debug1")
+-- db2 = globalPropertyf("tu154b2/custom/controlls/debug2")
+-- db3 = globalPropertyf("tu154b2/custom/controlls/debug3")
+-- db4 = globalPropertyf("tu154b2/custom/controlls/debug4")
+-- db5 = globalPropertyf("tu154b2/custom/controlls/debug5")
+-- db6 = globalPropertyf("tu154b2/custom/controlls/debug6")
 
 
 local g_spd = 0
@@ -281,9 +281,9 @@ function update()
 	
 	
 	
-local MASTER = get(ismaster) ~= 1
+local pilot = get(hascontrol_1) ~= 1
 
-if MASTER then
+if pilot then
 	--if get(nvu_calc_set)~=0 then
 	set(diss_slip_angle, slip_angle)
 	--end

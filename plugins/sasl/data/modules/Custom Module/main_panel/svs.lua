@@ -1,65 +1,65 @@
 -- this is SVS logic
 
 -- sources
-defineProperty("mach_sim", globalPropertyf("sim/flightmodel/misc/machno")) -- Mach number
+mach_sim = globalPropertyf("sim/flightmodel/misc/machno") -- Mach number
 
-defineProperty("press_alt", globalPropertyf("sim/flightmodel2/position/pressure_altitude"))
+press_alt = globalPropertyf("sim/flightmodel2/position/pressure_altitude")
 
---defineProperty("airspeed", globalPropertyf("sim/cockpit2/gauges/indicators/airspeed_kts_pilot")) -- indicated airspeed in KTS
-defineProperty("true_airspeed", globalPropertyf("sim/flightmodel/position/true_airspeed")) -- true airspeed in mps
+--airspeed = globalPropertyf("sim/cockpit2/gauges/indicators/airspeed_kts_pilot") -- indicated airspeed in KTS
+true_airspeed = globalPropertyf("sim/flightmodel/position/true_airspeed") -- true airspeed in mps
 
 -- controls
-defineProperty("svs_contr", globalPropertyi("tu154b2/custom/buttons/ovhd/svs_contr")) -- кнопка контроля СВС
-defineProperty("svs_on", globalPropertyi("tu154b2/custom/switchers/ovhd/svs_on")) -- выключатель СВС
-defineProperty("svs_heat", globalPropertyi("tu154b2/custom/switchers/ovhd/svs_heat")) -- обогрев СВС
+svs_contr = globalPropertyi("tu154b2/custom/buttons/ovhd/svs_contr") -- кнопка контроля СВС
+svs_on = globalPropertyi("tu154b2/custom/switchers/ovhd/svs_on") -- выключатель СВС
+svs_heat = globalPropertyi("tu154b2/custom/switchers/ovhd/svs_heat") -- обогрев СВС
 
 -- failures
-defineProperty("rel_pitot", globalPropertyi("sim/operation/failures/rel_pitot_stby")) -- Pitot 1 - Blockage
-defineProperty("static_fail_L", globalPropertyi("sim/operation/failures/rel_static_stby"))  -- static fail
---defineProperty("static_fail_R", globalPropertyi("sim/operation/failures/rel_static2"))  -- static fail
-defineProperty("svs_fail", globalPropertyi("sim/operation/failures/rel_adc_comp"))  -- static fail
-defineProperty("ppd_ice", globalPropertyf("sim/flightmodel/failures/pitot_ice_stby"))  
-defineProperty("stat_ice", globalPropertyf("sim/flightmodel/failures/stat_ice_stby"))  
+rel_pitot = globalPropertyi("sim/operation/failures/rel_pitot_stby") -- Pitot 1 - Blockage
+static_fail_L = globalPropertyi("sim/operation/failures/rel_static_stby")  -- static fail
+--static_fail_R = globalPropertyi("sim/operation/failures/rel_static2")  -- static fail
+svs_fail = globalPropertyi("sim/operation/failures/rel_adc_comp")  -- static fail
+ppd_ice = globalPropertyf("sim/flightmodel/failures/pitot_ice_stby")  
+stat_ice = globalPropertyf("sim/flightmodel/failures/stat_ice_stby")  
 -- results
-defineProperty("mach_svs", globalPropertyf("tu154b2/custom/svs/machno")) -- Mach number
-defineProperty("alt_svs", globalPropertyf("tu154b2/custom/svs/altitude")) -- Altitude by 1013 hpa
-defineProperty("tas_svs", globalPropertyf("tu154b2/custom/svs/true_airspeed")) -- TAS
+mach_svs = globalPropertyf("tu154b2/custom/svs/machno") -- Mach number
+alt_svs = globalPropertyf("tu154b2/custom/svs/altitude") -- Altitude by 1013 hpa
+tas_svs = globalPropertyf("tu154b2/custom/svs/true_airspeed") -- TAS
 
 -- power
-defineProperty("bus27_volt", globalPropertyf("tu154b2/custom/elec/bus27_volt_left")) -- напряжение сети 27
-defineProperty("bus36_volt", globalPropertyf("tu154b2/custom/elec/bus36_volt_left")) -- напряжение сети 36
-defineProperty("bus115_volt", globalPropertyf("tu154b2/custom/elec/bus115_1_volt")) -- напряжение на сети 115в
+bus27_volt = globalPropertyf("tu154b2/custom/elec/bus27_volt_left") -- напряжение сети 27
+bus36_volt = globalPropertyf("tu154b2/custom/elec/bus36_volt_left") -- напряжение сети 36
+bus115_volt = globalPropertyf("tu154b2/custom/elec/bus115_1_volt") -- напряжение на сети 115в
 
-defineProperty("svs27_cc", globalPropertyf("tu154b2/custom/svs/power_27cc")) -- потребление тока
-defineProperty("svs36_cc", globalPropertyf("tu154b2/custom/svs/power_36cc")) -- потребление тока
-defineProperty("svs115_cc", globalPropertyf("tu154b2/custom/svs/power_115cc")) -- потребление тока
-defineProperty("frame_time", globalPropertyf("tu154b2/custom/time/frame_time")) -- time of frame
-defineProperty("tas_sc", globalPropertyf("tu154b2/custom/SC/true_airspeed"))
-defineProperty("p_stat", globalPropertyf("sim/weather/aircraft/barometer_current_pas"))
-defineProperty("q", globalPropertyf("sim/flightmodel/misc/Qstatic"))
-defineProperty("temp", globalPropertyf("sim/weather/aircraft/temperature_ambient_deg_c"))
-defineProperty("svs_ready", globalPropertyi("tu154b2/custom/svs/svs_ready"))
-defineProperty("uvo_press", globalPropertyf("sim/custom/uvo15_press_knob"))
-defineProperty("svs_alt_rel", globalPropertyf("tu154b2/custom/svs/svs_alt_rel"))
+svs27_cc = globalPropertyf("tu154b2/custom/svs/power_27cc") -- потребление тока
+svs36_cc = globalPropertyf("tu154b2/custom/svs/power_36cc") -- потребление тока
+svs115_cc = globalPropertyf("tu154b2/custom/svs/power_115cc") -- потребление тока
+frame_time = globalPropertyf("tu154b2/custom/time/frame_time") -- time of frame
+tas_sc = globalPropertyf("tu154b2/custom/SC/true_airspeed")
+p_stat = globalPropertyf("sim/weather/aircraft/barometer_current_pas")
+q = globalPropertyf("sim/flightmodel/misc/Qstatic")
+temp = globalPropertyf("sim/weather/aircraft/temperature_ambient_deg_c")
+svs_ready = globalPropertyi("tu154b2/custom/svs/svs_ready")
+uvo_press = globalPropertyf("sim/custom/uvo15_press_knob")
+svs_alt_rel = globalPropertyf("tu154b2/custom/svs/svs_alt_rel")
 -- caps
-defineProperty("sensors_caps", globalPropertyi("tu154b2/custom/anim/sensors_caps"))  -- чехлы и крышки
-defineProperty("rpm_high_1", globalPropertyf("tu154b2/custom/gauges/engine/rpm_high_1"))
-defineProperty("temp_t", globalPropertyf("sim/weather/aircraft/temperature_leadingedge_deg_c"))
-defineProperty("true_mach", globalPropertyf("sim/flightmodel/misc/machno"))
+sensors_caps = globalPropertyi("tu154b2/custom/anim/sensors_caps")  -- чехлы и крышки
+rpm_high_1 = globalPropertyf("tu154b2/custom/gauges/engine/rpm_high_1")
+temp_t = globalPropertyf("sim/weather/aircraft/temperature_leadingedge_deg_c")
+true_mach = globalPropertyf("sim/flightmodel/misc/machno")
 p_stat_smoothed = globalPropertyf("tu154b2/custom/svs/p_s_smoothed")
 p_q_smoothed = globalPropertyf("tu154b2/custom/svs/p_q_smoothed")
 --real_alt = globalPropertyi("sim/custom/t154cfg/ppd_icing")
 kontur_90th = globalPropertyi("sim/custom/b2/kontur_90th") -- 
 --sim_alt = globalPropertyf("sim/cockpit2/gauges/indicators/altitude_ft_pilot")
 qnh_set = globalPropertyf("sim/cockpit2/gauges/actuators/barometer_setting_in_hg_pilot")
--- defineProperty("db1", globalPropertyf("tu154b2/custom/controlls/debug1"))
--- defineProperty("db2", globalPropertyf("tu154b2/custom/controlls/debug2"))
--- defineProperty("db3", globalPropertyf("tu154b2/custom/controlls/debug3"))
--- defineProperty("db4", globalPropertyf("tu154b2/custom/controlls/debug4"))
+-- db1 = globalPropertyf("tu154b2/custom/controlls/debug1")
+-- db2 = globalPropertyf("tu154b2/custom/controlls/debug2")
+-- db3 = globalPropertyf("tu154b2/custom/controlls/debug3")
+-- db4 = globalPropertyf("tu154b2/custom/controlls/debug4")
 
 -- Smart Copilot
-defineProperty("ismaster", globalPropertyf("tu154b2/crew/ismaster")) -- Master. 0 = plugin not found, 1 = slave 2 = master
-defineProperty("hascontrol_1", globalPropertyf("tu154b2/crew/hascontrol_1")) -- Have control. 0 = plugin not found, 1 = no control 2 = has control
+ismaster = globalPropertyf("tu154b2/crew/ismaster") -- Master. 0 = plugin not found, 1 = slave 2 = master
+hascontrol_1 = globalPropertyf("tu154b2/crew/hascontrol_1") -- Have control. 0 = plugin not found, 1 = no control 2 = has control
 
 
 
@@ -305,10 +305,12 @@ function update()
 	
 	set(alt_svs, alt_act)	
 	set(svs_alt_rel,alt_rel_act)
-	if get(ismaster) ~= 1 then	
+	if get(hascontrol_1) ~= 1 then	
 		set(mach_svs, mach_act)
 		set(tas_svs, tas_act)
-		set(tas_sc,true_AS)
+		set(tas_sc,true_AS)		
+	end
+	if get(ismaster) ~= 1 then
 		set(svs_ready,bool2int(pwr))
 	end
 

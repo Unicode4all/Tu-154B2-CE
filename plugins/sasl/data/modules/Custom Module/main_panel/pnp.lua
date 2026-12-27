@@ -139,7 +139,7 @@ local obs_course = get(obs)
 
 function update()
 	
-	local MASTER = get(ismaster) ~= 1	
+	local pilot = get(hascontrol_1) ~= 1	
 	local obs_flg=0
 	local ks_flag=0
 	local nvu_fail=bool2int(get(absu_bns_roll_fail)==1 or get(nvu_mode)*(1-get(nvu_otk))==0)
@@ -149,7 +149,7 @@ function update()
 	start_timer = start_timer + passed
 	
 	if notLoaded and start_timer > 0.4 then
-		if MASTER then 
+		if pilot then 
 			main_scale_act = get(course_ga)
 			set(pkp_gyro_course, main_scale_act)
 		end
@@ -199,9 +199,6 @@ function update()
 	-- set limits
 	if main_scale_act > 180 then main_scale_act = main_scale_act - 360
 	elseif main_scale_act < -180 then main_scale_act = main_scale_act + 360 end
-	
-	-- set course
-	if MASTER then set(pkp_gyro_course, main_scale_act) end
 	
 	-- set slip angle
 	if slip_ang_act > 20 then slip_ang_act = 20
@@ -483,7 +480,7 @@ function update()
 	--if obs_now > 360 then obs_now = obs_now - 360 
 	--elseif obs_now < 0 then obs_now = obs_now + 360 end
 	
-	if get(hascontrol_1) ~= 1 then 
+	if pilot then 
 		-- limit course ZK
 		local ZK_crs = get(pkp_helper_course)
 		
@@ -494,7 +491,7 @@ function update()
 		while ZK_crs < 0 do 
 			ZK_crs = ZK_crs + 360
 		end
-				
+
 		if power then
 			set(pkp_course_plank, v_plank_act)
 			set(pkp_gs_plank, h_plank_act)
@@ -504,10 +501,19 @@ function update()
 			set(pkp_slip_angle, slip_ang_act)
 			set(pkp_obs_flag,obs_flg)
 			set(pkp_helper_course, ZK_crs)
+			local day_night = 1 - get(day_night_set) * 0.95
+			set(pnp_sp_lamp, bool2int(mode == 4) * day_night)
+			set(pnp_vor_lamp, bool2int(mode == 2 or mode == 3) * day_night)
+			set(pnp_nv_lamp, bool2int(mode == 1) * day_night)
+		else
+			set(pnp_sp_lamp, 0)
+			set(pnp_vor_lamp, 0)
+			set(pnp_nv_lamp, 0)
 		end		
 		set(obs, math.floor(obs_now + 0.4))
 		set(pkp_main_flag, ks_flag)
 		set(pkp_obs_knob, obs_knob_now) 
+		set(pkp_gyro_course, main_scale_act)
 		-- set numbers
 		local obs_1 = obs_now % 10
 		local obs_10 = math.floor((obs_now % 100) * 0.1) + math.max(math.max((obs_1  - 9), 0), 0)
@@ -516,24 +522,6 @@ function update()
 		set(pkp_obs_hundr, obs_100)
 		set(pkp_obs_ten, obs_10)
 		set(pkp_obs_one, obs_1)	
-		
-		
-
-		
-		
-		-- lamps
-		if power then
-			local day_night = 1 - get(day_night_set) * 0.95
-			set(pnp_sp_lamp, bool2int(mode == 4) * day_night)
-			set(pnp_vor_lamp, bool2int(mode == 2 or mode == 3) * day_night)
-			set(pnp_nv_lamp, bool2int(mode == 1) * day_night)
-		
-		else
-			set(pnp_sp_lamp, 0)
-			set(pnp_vor_lamp, 0)
-			set(pnp_nv_lamp, 0)
-		
-		end
 	end
 	
 	
