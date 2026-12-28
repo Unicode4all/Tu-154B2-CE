@@ -337,12 +337,12 @@ function update()
 			end
 		end
 	end
-	if land_prep and mode==4 or not absu_pwr then
+	--if land_prep and mode==4 or not absu_pwr then
 		flag_roll=absu_roll
 		flag_pitch=absu_pitch
-	elseif nav_prep and mode>0 and mode<4 or not absu_pwr then
+	--elseif nav_prep and mode>0 and mode<4 or not absu_pwr then
 		flag_roll=absu_roll
-	end
+	--end
 	
 				
 		

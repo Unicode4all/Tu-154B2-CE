@@ -776,9 +776,6 @@ local MASTER = get(ismaster) ~= 1
 				toga_arm=1
 				gs_captured=1
 				
-			-- elseif get(absu_gs) == 1 and land_prep then -- fake GS mode
-				-- pitch_submode = 10
-				
 			elseif pitch_submode == 10 and land_prep and ((isILS(get(freq_1)) and get(nav_gs_flag_1) == 0) or (get(absu_use_second_nav) == 1) and get(nav_gs_flag_2) == 0) then --switch to GS mode after ILS established
 				pitch_submode = 5
 				gliss_arm=1
@@ -792,8 +789,10 @@ local MASTER = get(ismaster) ~= 1
 				pitch_submode = 1
 				marker_passed=0
 			elseif pitch_submode == 5 and ( not land_prep or get(pnp_gs_flag)>0) then
-				pitch_submode = 1
-				marker_passed=0
+				if pitch_mode_main == 2 then
+					-- pitch_submode = 1
+					marker_passed=0
+				end
 			end
 			if get(absu_gs) == 1 then
 				gs_block=1 -- this blocks nav modes from activating if GS mode has been selected
@@ -828,17 +827,17 @@ local MASTER = get(ismaster) ~= 1
 
 		
 		-- reset some modes
-		if pitch_mode_main == 2 and (not isILS(get(freq_1)) or not land_prep or get(nav_gs_flag_1) == 1) and pitch_submode == 5 then -- GS mode
-			pitch_submode = 1
-			pitch_mode_main = 1
+		-- if pitch_mode_main == 2 and (not isILS(get(freq_1)) or not land_prep or get(nav_gs_flag_1) == 1) and pitch_submode == 5 then -- GS mode
+			-- pitch_submode = 1
+			-- pitch_mode_main = 1
 			
-			if get(nav_gs_flag_1) == 1 or not isILS(get(freq_1)) then
-				set(man_pitch_lamp, 1)
-				fail_pitch=1
-				--set(absu_fail_signal, 1)
-			end
+			-- if get(nav_gs_flag_1) == 1 or not isILS(get(freq_1)) then
+				-- set(man_pitch_lamp, 1)
+				-- fail_pitch=1
+				-- --set(absu_fail_signal, 1)
+			-- end
 			
-		end
+		-- end
 		
 		
 		
@@ -875,9 +874,10 @@ local MASTER = get(ismaster) ~= 1
 		end
 
 		-- Localizer mode fail
-		if (get(absu_calc_roll_fail)==1 or get(nav_cs_flag_1)==1 or get(tks_fail_left) + get(tks_fail_right) == 2 or get(absu_bns_roll_fail)==1 or get(absu_contr_roll_fail)==1) and roll_submode == 6 and roll_mode_main == 2 then
+		if (get(absu_calc_roll_fail)==1 or get(nav_cs_flag_1)==1 or get(tks_fail_left) + get(tks_fail_right) == 2 or get(absu_bns_roll_fail)==1 or get(absu_contr_roll_fail)==1 or not land_prep) and roll_submode == 6 and roll_mode_main == 2 then
 			roll_submode = 1
 			zach_arm = 0
+			Land_mode_arm = 0
 			set(man_roll_lamp, 1)
 			fail_roll=1
 			--set(absu_fail_signal, 1)
@@ -911,7 +911,7 @@ local MASTER = get(ismaster) ~= 1
 		
 		-- Glideslope mode fail 
 		if power27 then
-			if (get(absu_calc_pitch_fail) == 1 or get(nav_gs_flag_1)==1 or (get(rv_flag)+get(rv_flag2)>1 and marker_passed>0) or get(absu_contr_pitch_fail)==1 or get(absu_bns_pitch_fail)==1) and pitch_submode == 5 and pitch_mode_main == 2 then
+			if (get(absu_calc_pitch_fail) == 1 or get(nav_gs_flag_1)==1 or (get(rv_flag)+get(rv_flag2)>1 and marker_passed>0) or get(absu_contr_pitch_fail)==1 or get(absu_bns_pitch_fail)==1 or not land_prep) and pitch_submode == 5 and pitch_mode_main == 2 then
 				pitch_mode_main = 1
 				pitch_submode = 1
 				gliss_arm = 0

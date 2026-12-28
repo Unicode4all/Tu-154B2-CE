@@ -213,6 +213,7 @@ p_stat = globalPropertyf("sim/weather/aircraft/barometer_current_pas")
 rv_test = globalPropertyi("tu154b2/custom/gauges/alt/radioalt_button_left")
 gps_psi = globalPropertyf("tu154b2/custom/tks/kln_psi")
 gps_trk = globalPropertyf("sim/cockpit2/gauges/indicators/ground_track_mag_pilot")
+gs_armed = globalPropertyi("tu154b2/custom/buttons/console/absu_gs_arm")
 local roll_LP = 0
 
 local pitch_base = get(bkk_pitch)
@@ -1248,11 +1249,8 @@ function update()
 	
 
 	-- roll failures
-	-- if (get(absu_calc_roll_fail)==1 or ((nav_1_cs_flag and not secondNav) or (secondNav and nav_2_cs_flag)) or get(tks_fail_left) + get(tks_fail_right) == 2 or get(absu_bns_roll_fail)==1 or get(absu_contr_roll_fail)==1 ) and get(absu_pnp_mode)==4 or not power then
-		-- flag_roll = 1
-		-- roll_show = 25
-	-- end
-	if (get(absu_calc_roll_fail)==1 or get(pnp_course_flag)>0 or get(absu_contr_roll_fail)==1 ) or not power then
+
+	if (get(absu_calc_roll_fail)==1 or get(pnp_course_flag)>0 or get(absu_contr_roll_fail)==1 ) or (get(absu_pnp_mode) == 4 and not app_on) or not power then
 		flag_roll = 1
 		roll_show = 25
 	end
@@ -1262,15 +1260,12 @@ function update()
 	end
 	
 	-- pitch failures
-	-- if ((get(absu_calc_pitch_fail) == 1 or ((nav_1_gs_flag and not secondNav) or (secondNav and nav_2_gs_flag)) or (get(rv_flag)+get(rv_flag2)>1 and get(outer_marker)>0) or get(absu_contr_pitch_fail)==1 or get(absu_bns_pitch_fail)==1) ) and get(absu_pnp_mode)==4 and get(pitch_sub_mode)~=6 or not power then
-		-- flag_pitch = 1
-		-- pitch_show = 10
-	-- end
-	if ((get(absu_calc_pitch_fail) == 1 or get(pnp_gs_flag)>0 or (get(rv_flag)+get(rv_flag2)>1 and get(outer_marker)>0 and pitch_submode==5) or get(absu_contr_pitch_fail)==1) and pitch_submode~=6) or not power then
+
+	if ((get(absu_calc_pitch_fail) == 1 or get(pnp_gs_flag)>0 or (get(rv_flag)+get(rv_flag2)>1 and get(outer_marker)>0 and pitch_submode==5) or get(absu_contr_pitch_fail)==1) and pitch_submode~=6) or (pitch_submode == 5 and not app_on) or not power then
 		flag_pitch = 1
 		pitch_show = 10
 	end
-	
+
 	
 	-- lamps
 	if get(rv_angle) <= get(dh_set)+0.5 or rv_switch >1 or get(absu_bns_roll_fail)==1 then
