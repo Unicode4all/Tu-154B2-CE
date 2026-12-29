@@ -128,6 +128,7 @@ lamp_1 = globalPropertyi("tu154b2/custom/failures/lamp_1")
 lamp_2 = globalPropertyi("tu154b2/custom/failures/lamp_2")
 
 hascontrol_1 = globalPropertyf("tu154b2/crew/hascontrol_1")
+ismaster = globalPropertyf("tu154b2/crew/ismaster")
 
 
 local button_sound = loadSample(moduleDirectory .. '/Custom Sounds/plastic_btn.wav')
@@ -239,42 +240,43 @@ function update()
 	
 	
 	-- KLN	
-	if get(MSGalert) >0 and get(has_gns)==0 then
-		MSG_counter = MSG_counter + passed
-		if MSG_counter > 0.3 then 
-			MSG_lit = 1 - MSG_lit
+	if get(ismaster) ~= 1 then
+		if get(MSGalert) >0 and get(has_gns)==0 then
+			MSG_counter = MSG_counter + passed
+			if MSG_counter > 0.3 then 
+				MSG_lit = 1 - MSG_lit
+				MSG_counter = 0
+			end
+		else
 			MSG_counter = 0
+			MSG_lit = 0
 		end
-	else
-		MSG_counter = 0
-		MSG_lit = 0
-	end
-	
-	
-	local msg_lamp_brt = math.max(MSG_lit * lamps_brt, test_btn)
-	set(msg_lamp, msg_lamp_brt)
-	
-	local WP_alert=0
-	if get(has_gns)==1 then
-		WP_alert=bool2int(get(gns_ind)~=-1 and get(gns_wp_time)<0.3 and get(gns_wp_time)~=0)
-	else
-		WP_alert=get(WPTalert)
-	end
-	if WP_alert == 1 then
-		WPT_counter = WPT_counter + passed
-		if WPT_counter > 0.3 then 
-			WPT_lit = 1 - WPT_lit
+		
+		
+		local msg_lamp_brt = math.max(MSG_lit * lamps_brt, test_btn)
+		set(msg_lamp, msg_lamp_brt)
+		
+		local WP_alert=0
+		if get(has_gns)==1 then
+			WP_alert=bool2int(get(gns_ind)~=-1 and get(gns_wp_time)<0.3 and get(gns_wp_time)~=0)
+		else
+			WP_alert=get(WPTalert)
+		end
+		if WP_alert == 1 then
+			WPT_counter = WPT_counter + passed
+			if WPT_counter > 0.3 then 
+				WPT_lit = 1 - WPT_lit
+				WPT_counter = 0
+			end
+		else
 			WPT_counter = 0
-		end
-	else
-		WPT_counter = 0
-		WPT_lit = 0
-	end	
+			WPT_lit = 0
+		end	
+		local wpt_lamp_brt = math.max(WPT_lit * lamps_brt, test_btn)
+		set(wpt_lamp, wpt_lamp_brt)
+	end
 	
-	
-	
-	local wpt_lamp_brt = math.max(WPT_lit * lamps_brt, test_btn)
-	set(wpt_lamp, wpt_lamp_brt)
+
 	
 	-- dampers
 	local damper_course_brt = math.max(get(damp_yaw_lamp) * lamps_brt, test_btn)
