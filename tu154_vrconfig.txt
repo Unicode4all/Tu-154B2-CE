@@ -567,3 +567,53 @@ BEGIN_MANIP drag_axis tu154b2/custom/switchers/spu_4_source
 	ACTION axis_knob 0 5 1 tu154b2/custom/switchers/spu_4_source
 	DEG_PER_ACTION 25
 END_MANIP
+
+BEGIN_MANIP drag_axis sim/custom/vem72_press_knob
+	ACTION axis_knob 650 850 1 sim/custom/vem72_press_knob
+	DEG_PER_ACTION 5
+END_MANIP
+
+BEGIN_MANIP drag_axis sim/custom/uvo15_press_knob
+	ACTION axis_knob 650 850 1 sim/custom/uvo15_press_knob
+	DEG_PER_ACTION 5
+END_MANIP
+
+BEGIN_MANIP drag_axis tu154b2/custom/gauges/alt/uvid_pressure_knob
+	ACTION axis_knob 787 1075 1 tu154b2/custom/gauges/alt/uvid_pressure_knob
+	DEG_PER_ACTION 5
+END_MANIP
+
+BEGIN_MANIP drag_axis tu154b2/custom/gauges/alt/radioalt_dh_left
+	ACTION axis_knob 0 315 5 tu154b2/custom/gauges/alt/radioalt_dh_left
+	DEG_PER_ACTION 5
+END_MANIP
+
+BEGIN_MANIP drag_axis tu154b2/custom/gauges/alt/vd15_pressure_left
+	ACTION axis_knob 600 800 1 tu154b2/custom/gauges/alt/vd15_pressure_left
+	DEG_PER_ACTION 5
+END_MANIP
+
+BEGIN_MANIP drag_axis tu154b2/custom/gauges/alt/vd15_pressure_right
+	ACTION axis_knob 600 800 1 tu154b2/custom/gauges/alt/vd15_pressure_right
+	DEG_PER_ACTION 5
+END_MANIP
+
+BEGIN_MANIP drag_axis tu154b2/custom/gauges/ahz/pitch_corr_L
+	ACTION axis_knob -1 1 -0.1 tu154b2/custom/gauges/ahz/pitch_corr_L
+	DEG_PER_ACTION 8
+END_MANIP
+
+BEGIN_MANIP drag_axis tu154b2/custom/gauges/ahz/pitch_corr_R
+	ACTION axis_knob -1 1 -0.1 tu154b2/custom/gauges/ahz/pitch_corr_R
+	DEG_PER_ACTION 8
+END_MANIP
+
+BEGIN_MANIP drag_axis tu154b2/custom/gauges/ahz/pitch_corr_C
+	ACTION axis_knob -1 1 -0.1 tu154b2/custom/gauges/ahz/pitch_corr_C
+	DEG_PER_ACTION 8
+END_MANIP
+
+BEGIN_MANIP drag_axis sim/custom/buttons/misc/gforce_reset_but
+	ACTION axis_knob -2.5 2.5 0.1 sim/custom/buttons/misc/gforce_reset_but
+	DEG_PER_ACTION 2
+END_MANIP
