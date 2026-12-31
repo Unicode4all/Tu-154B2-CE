@@ -23,21 +23,21 @@ local SUBTAB_TOP_PADDING     = 6
 -- header labels at NVU_HEADER_FONT_SIZE; all nine fit the 430 px dock without h-scroll.
 spacing                      = 0
 nameWidth                    = 80 -- "NAMER-GEMKI"
-sWidth                       = 36 -- "1234.5"
-dtkWidth                     = 52 -- DDD.mm, e.g. "137.34"
+sWidth                       = 40 -- "1234.5"
+dtkWidth                     = 42 -- DDD°MM' at rest, DDD.mm while editing
 fieldHeight                  = 20
 labelWidth                   = 0
 
 -- NVU variable field widths
 ipuNachWidth                 = 36
-sigmaWidth                   = 32
-prefixSigmaWidth             = 34
-suffixSigmaWidth             = 34
-ozmpuVWidth                  = 52
-ozmpuPWidth                  = 52
+sigmaWidth                   = 34
+prefixSigmaWidth             = 36
+suffixSigmaWidth             = 36
+ozmpuVWidth                  = 47
+ozmpuPWidth                  = 47
 
 local NVU_HEADER_FONT_SIZE   = 14
-local NVU_LEG_X0             = 6
+NVU_LEG_X0                   = 2
 -- Total width of all leg fields (header and rows start at NVU_LEG_X0)
 local NVU_LEG_CONTENT_WIDTH  = NVU_LEG_X0 + nameWidth + sWidth + dtkWidth + labelWidth + ipuNachWidth +
     sigmaWidth + prefixSigmaWidth + suffixSigmaWidth + ozmpuVWidth + ozmpuPWidth + spacing * 9
@@ -798,12 +798,12 @@ end
 -- Horizontal scroll helpers
 local function needsHorizontalScroll()
     local pos = get(position)
-    return NVU_LEG_CONTENT_WIDTH > (pos[3] - 25) -- Account for vertical scrollbar
+    return NVU_LEG_CONTENT_WIDTH > (pos[3] - 30) -- Match the row scrollport
 end
 
 local function getMaxHScrollOffset()
     local pos = get(position)
-    local viewportWidth = pos[3] - 25 -- Account for vertical scrollbar
+    local viewportWidth = pos[3] - 30 -- Match the row scrollport
     return math.max(0, NVU_LEG_CONTENT_WIDTH - viewportWidth)
 end
 
@@ -1153,13 +1153,15 @@ function draw()
             { key = "nvu.label.ozmpu_v",      w = ozmpuVWidth,      align = TEXT_ALIGN_RIGHT },
             { key = "nvu.label.ozmpu_p",      w = ozmpuPWidth,      align = TEXT_ALIGN_RIGHT },
         }
-        local header_text_y = headerY + (TABLE_HEADER_HEIGHT - NVU_HEADER_FONT_SIZE) / 2 + 3
+        local headerCenterY = headerY + TABLE_HEADER_HEIGHT / 2 + 3
         sasl.gl.setClipArea(5, headerY, math.max(0, w - 30), TABLE_HEADER_HEIGHT)
         local x = baseX + NVU_LEG_X0
         for i, col in ipairs(columns) do
             -- Same 3 px inset as the cell values (gui_textfield), so labels sit over their data.
             local text_x = col.align == TEXT_ALIGN_RIGHT and (x + col.w - 3) or (x + 3)
-            sasl.gl.drawText(avia_font, text_x, header_text_y, t(col.key), NVU_HEADER_FONT_SIZE, false, false,
+            local title = t(col.key)
+            local size = gui_fitTextSize(avia_font, title, NVU_HEADER_FONT_SIZE, col.w - 6)
+            sasl.gl.drawText(avia_font, text_x, headerCenterY - size / 2, title, size, false, false,
                 col.align, labelColor)
             x = x + col.w + spacing
             if i < #columns then
@@ -1208,18 +1210,18 @@ function draw()
     if needsHorizontalScroll() then
         clampHScrollOffset()
         local hsbY = hScrollbarY()
-        local hsbWidth = w - 25 -- Account for vertical scrollbar area
+        local hsbWidth = w - 30
         local viewportWidth = hsbWidth
         local maxHOffset = getMaxHScrollOffset()
 
         -- Track
-        sasl.gl.drawRectangle(5, hsbY, hsbWidth - 5, HSCROLLBAR_HEIGHT, trackColor)
+        sasl.gl.drawRectangle(5, hsbY, hsbWidth, HSCROLLBAR_HEIGHT, trackColor)
 
         -- Thumb
         local thumbWidth = math.max(30, hsbWidth * viewportWidth / NVU_LEG_CONTENT_WIDTH)
         local thumbX = 5
         if maxHOffset > 0 then
-            thumbX = 5 + (nvu_hscroll_offset / maxHOffset) * (hsbWidth - 5 - thumbWidth)
+            thumbX = 5 + (nvu_hscroll_offset / maxHOffset) * (hsbWidth - thumbWidth)
         end
         local hThumbColor = hScrollDragging and thumbDragColor or thumbNormalColor
         sasl.gl.drawRectangle(thumbX, hsbY + 1, thumbWidth, HSCROLLBAR_HEIGHT - 2, hThumbColor)
@@ -1285,7 +1287,7 @@ function onMouseDown(component, x, y, button)
     if needsHorizontalScroll() then
         local hsbY = hScrollbarY()
         local hsbWidth = w - 30
-        local viewportWidth = w - 25
+        local viewportWidth = hsbWidth
         local maxHOffset = getMaxHScrollOffset()
 
         if y >= hsbY and y <= hsbY + HSCROLLBAR_HEIGHT and x >= 5 and x <= w - 25 then
@@ -1361,7 +1363,7 @@ function onMouseMove(component, x, y, button)
     -- Handle horizontal scrollbar dragging
     if hScrollDragging then
         local hsbWidth = w - 30
-        local viewportWidth = w - 25
+        local viewportWidth = hsbWidth
         local maxHOffset = getMaxHScrollOffset()
         local thumbWidth = math.max(30, hsbWidth * viewportWidth / NVU_LEG_CONTENT_WIDTH)
         local trackRange = hsbWidth - thumbWidth

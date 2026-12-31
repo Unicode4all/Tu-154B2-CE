@@ -300,10 +300,17 @@ local function getText(prop)
     return val or ""
 end
 
+-- SASL get() evaluates function arguments without parameters. Callbacks
+-- need the modal state and (for rendering/input) the dialog coordinates.
+local function modalCallback(prop)
+    if type(prop) == "function" then return prop end
+    return get(prop)
+end
+
 -- Confirm action
 local function confirm()
     local st = get(state)
-    local callback = get(onConfirm)
+    local callback = modalCallback(onConfirm)
     if callback then
         callback(st)
     end
@@ -315,7 +322,7 @@ end
 -- Cancel action
 local function cancel()
     local st = get(state)
-    local callback = get(onCancel)
+    local callback = modalCallback(onCancel)
     if callback then
         callback(st)
     end
@@ -343,7 +350,7 @@ function draw()
     layoutInfo = gui_modal_draw(parentW, parentH, dialogW, dialogH, titleText, okTxt, cancelTxt)
 
     -- Custom content renderer
-    local renderer = get(renderContent)
+    local renderer = modalCallback(renderContent)
     if renderer and layoutInfo.content then
         local c = layoutInfo.content
         sasl.gl.setClipArea(c.x, c.y, c.w, c.h)
@@ -379,7 +386,7 @@ function onMouseDown(component, mouseX, mouseY, button)
     end
 
     -- Pass to custom handler for content area clicks
-    local customHandler = get(onContentMouseDown)
+    local customHandler = modalCallback(onContentMouseDown)
     if customHandler and layoutInfo and layoutInfo.content then
         local c = layoutInfo.content
         local relX = mouseX - c.x
@@ -397,7 +404,7 @@ end
 function onMouseMove(component, mouseX, mouseY, button)
     if not isVisible() then return false end
 
-    local customHandler = get(onContentMouseMove)
+    local customHandler = modalCallback(onContentMouseMove)
     if customHandler and layoutInfo and layoutInfo.content then
         local c = layoutInfo.content
         local relX = mouseX - c.x
@@ -411,7 +418,7 @@ end
 function onMouseUp(component, mouseX, mouseY, button)
     if not isVisible() then return false end
 
-    local customHandler = get(onContentMouseUp)
+    local customHandler = modalCallback(onContentMouseUp)
     if customHandler and layoutInfo and layoutInfo.content then
         local c = layoutInfo.content
         local relX = mouseX - c.x
@@ -425,7 +432,7 @@ end
 function onMouseWheel(component, x, y, button, parentX, parentY, value)
     if not isVisible() then return false end
 
-    local customHandler = get(onContentMouseWheel)
+    local customHandler = modalCallback(onContentMouseWheel)
     if customHandler and layoutInfo and layoutInfo.content then
         local c = layoutInfo.content
         local relX = x - c.x
@@ -440,7 +447,7 @@ function onKeyDown(component, char, key, shDown, ctrlDown, altOptDown)
     if not isVisible() then return false end
 
     -- Custom key handler gets first chance (before modal handles Enter/Escape)
-    local customHandler = get(onContentKeyDown)
+    local customHandler = modalCallback(onContentKeyDown)
     if customHandler then
         if customHandler(get(state), char, key, shDown, ctrlDown, altOptDown) then
             return true

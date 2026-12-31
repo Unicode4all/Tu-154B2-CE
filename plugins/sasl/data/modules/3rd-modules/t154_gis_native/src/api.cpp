@@ -39,7 +39,7 @@ using namespace t154_gis_native;
 
 T154_GIS_EXPORT const char* t154_gis_version()
 {
-    return "t154_gis_native/0.4";
+    return "t154_gis_native/0.5";
 }
 
 T154_GIS_EXPORT t154_gis_triangle_mesh* t154_gis_triangulate_rings(const double* coords,

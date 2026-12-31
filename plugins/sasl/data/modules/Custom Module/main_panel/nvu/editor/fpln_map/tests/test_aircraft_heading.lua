@@ -75,4 +75,46 @@ for _, c in ipairs({ { 10, 179.9999, 90 }, { 10, -179.9999, 270 }, { 88, 37, 0 }
     assert(angleDiff(got, c[3]) < 1e-9, string.format("mercator lat=%g lon=%g hdg=%g: got %.2f", c[1], c[2], c[3], got))
 end
 
+-- The compass follows the point under the centre, even when panned away from
+-- the projection reference. Check both needles against independent 1 m steps.
+dofile(CM .. "main_panel/nvu/editor/fpln_map/view.lua")
+local variation, sample_lat, sample_lon
+function getMagVarEast(lat, lon)
+    sample_lat, sample_lon = lat, lon
+    return variation
+end
+map_view.polar_rot, map_view.eq_rot = 40, 30
+map_view.start_lat, map_view.start_lon = 54, 15
+for _, v in ipairs({
+    { "mercator", "equatorial" }, { "gnomonic", "equatorial" }, { "gnomonic", "polar" },
+    { "gnomonic", "start" }, { "perspective", "start" },
+    { "grid", "start", 17 }, { "grid", "start", -23 },
+}) do
+    setView(v[1], v[2], { grid_rot = v[3] or 0 })
+    local clat, clon = getProjectionReference(v[1], v[2], map_view)
+    local project = getProjectionFunc(v[1])
+    local lat, lon = 56, 48
+    local x, y = project(clat, clon, lat, lon, 0, 0, 1)
+    map_view.pan_x, map_view.pan_y = -x, -y
+    for _, var in ipairs({ -13, 0, 11 }) do
+        variation = var
+        local tn, mn = getMapNorthHeadings(clat, clon)
+        assert(math.abs(sample_lat - lat) < 1e-6 and angleDiff(sample_lon, lon) < 1e-6)
+        local function expected(hdg)
+            if v[1] == "mercator" then return hdg end
+            return projectedHeading(clat, clon, lat, lon, hdg)
+        end
+        assert(angleDiff(tn, expected(0)) < 0.01 and angleDiff(mn, expected(var)) < 0.01,
+            v[1] .. " " .. v[2] .. ": incorrect compass headings")
+    end
+end
+setView("gnomonic", "polar")
+map_view.pan_x, map_view.pan_y = 0, 0
+local tn, mn = getMapNorthHeadings(90, 40)
+assert(angleDiff(tn, 0) < 0.01 and angleDiff(mn, variation) < 0.01, "pole reference meridian")
+setView("perspective", "start")
+map_view.pan_x = 20000
+tn, mn = getMapNorthHeadings(map_view.persp_lat, map_view.persp_lon)
+assert(sample_lat == map_view.persp_lat and sample_lon == map_view.persp_lon, "off-globe reference")
+
 print("test_aircraft_heading: OK")

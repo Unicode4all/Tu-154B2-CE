@@ -77,7 +77,7 @@ function draw()
     elseif map_view.projection == "perspective" then
         set(map_footer_mode_key_prop, "efb.footer.map_mode_perspective")
     elseif map_view.projection == "grid" then
-        set(map_footer_mode_key_prop, "efb.footer.map_mode_grid")
+        set(map_footer_mode_key_prop, "efb.footer.map_mode_grid_" .. map_view.grid_ref)
     elseif map_view.center_mode == "equatorial" then
         set(map_footer_mode_key_prop, "efb.footer.map_mode_equatorial")
     elseif map_view.center_mode == "start" then
@@ -109,9 +109,8 @@ function draw()
     drawLayersPanel(map_x, map_y, map_w, map_h)
     profileStop("draw.layers_panel", t0)
     t0 = profileStart()
-    route_info_state.draw(map_x, map_y, map_w, map_h)
-    drawInfoCard(map_x, map_y, map_w, map_h) -- hangs below the route infobox
-    profileStop("draw.route_info", t0)
+    drawInfoCard(map_x, map_y, map_w, map_h)
+    profileStop("draw.info_card", t0)
     t0 = profileStart()
     drawAll(components)
     profileStop("draw.components", t0)
@@ -137,9 +136,11 @@ function update()
     local ac_lat = get(latitude)
     local ac_lon = get(longitude)
     local ac_hdg = get(heading)
+    updateRouteProjection()
     updateStartupCentering(isVisible())
     updateRouteAutoFit(isVisible())
     if isVisible() then
+        updateRotationDrag(false)
         expireOldNavaids()
         tp = profileStart()
         updateLiveAircraftProjection(map_x, map_y, map_w, map_h, ac_lat, ac_lon, ac_hdg)

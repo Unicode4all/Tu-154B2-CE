@@ -1548,6 +1548,27 @@ end
 return Scales
 end
 
+local function isEnroute(plan, i)
+    return plan[i].keepEnroute or
+        ((i < plan.SIDstart or i > plan.SIDend) and (i < plan.STARstart or i > plan.STARend)
+        and (i < plan.APPstart or i > plan.APPend))
+end
+
+-- All three procedure ranges refer to the original indices.
+local function stripFplProcedures(plan)
+    for i = plan.length, 1, -1 do
+        if not isEnroute(plan, i) then
+            table.remove(plan, i)
+            plan.length = plan.length - 1
+        end
+    end
+    for _, key in ipairs({ "APP", "STAR", "SID" }) do
+        plan[key .. "start"], plan[key .. "end"] = 99, 99
+        plan[key .. "ident"], plan[key .. "APT"] = "", {}
+    end
+    plan.APPMAP, plan.crossfillPending = 99, nil
+end
+
 function reset()
 local filename = sasl.getAircraftPath () .. "/KLNconfig.txt"
 local file = io.open(filename, "w")
@@ -1606,33 +1627,7 @@ rpage = -6
 set(overrideNAV1, 0)
 set(overrideGPS, 0)
 
---SID/STAR are removed on power off
-while FPlan[0]["SIDend"] >= FPlan[0]["SIDstart"] and FPlan[0]["SIDstart"] < 50 do
-table.remove(FPlan[0], FPlan[0]["SIDend"])
-FPlan[0]["length"] = FPlan[0]["length"] - 1
-FPlan[0]["SIDend"] = FPlan[0]["SIDend"] - 1
-end
-while FPlan[0]["STARend"] >= FPlan[0]["STARstart"] and FPlan[0]["STARstart"] < 50 do
-table.remove(FPlan[0], FPlan[0]["STARend"])
-FPlan[0]["length"] = FPlan[0]["length"] - 1
-FPlan[0]["STARend"] = FPlan[0]["STARend"] - 1
-end
-while FPlan[0]["APPend"] >= FPlan[0]["APPstart"] and FPlan[0]["APPstart"] < 50 do
-table.remove(FPlan[0], FPlan[0]["APPend"])
-FPlan[0]["length"] = FPlan[0]["length"] - 1
-FPlan[0]["APPend"] = FPlan[0]["APPend"] - 1
-end
-
-FPlan[0]["SIDident"] = ""
-FPlan[0]["SIDstart"] = 99
-FPlan[0]["SIDend"] = 99
-FPlan[0]["STARident"] = ""
-FPlan[0]["STARstart"] = 99
-FPlan[0]["STARend"] = 99
-FPlan[0]["APPident"] = ""
-FPlan[0]["APPstart"] = 99
-FPlan[0]["APPend"] = 99
-FPlan[0]["APPMAP"] = 99
+stripFplProcedures(FPlan[0])
 
 values["VNVSEL"] = "00000"
 values["VNVOFFS"] = "00"
@@ -3469,11 +3464,11 @@ end
 end
 
 --this function tells which WPT should be active!
-function findnearestleg(num2, lat, lon)
+function findnearestleg(num2, lat, lon, lastLeg)
 local num = 2
 local nummin = 2
 local distmin = 99999
-while num <= FPlan[0]["length"] do
+while num <= (lastLeg or FPlan[0]["length"]) do
 
 local f1 = 0
 --print(FPlan[0][num-1]["ident"], FPlan[0][num]["ident"])
@@ -3731,7 +3726,7 @@ file:write("I\n3 version\n1 \n1 \n")
 local num2 = 1
 while num2 <= FPlan[num1]["length"] do
 --  print(FPlan[num1][num2]["ident"], num2, FPlan[num1]["SIDstart"], FPlan[num1]["SIDend"], FPlan[num1]["STARstart"], FPlan[num1]["STARend"], num2 < FPlan[num1]["SIDstart"], num2 > FPlan[num1]["SIDend"], num2 < FPlan[num1]["STARstart"], num2 > FPlan[num1]["STARend"])
-if FPlan[num1][num2]["ident"] ~= "     " and (num2 < FPlan[num1]["SIDstart"] or num2 > FPlan[num1]["SIDend"]) and (num2 < FPlan[num1]["STARstart"] or num2 > FPlan[num1]["STARend"]) and (num2 < FPlan[num1]["APPstart"] or num2 > FPlan[num1]["APPend"]) then
+if FPlan[num1][num2].ident ~= "     " and isEnroute(FPlan[num1], num2) then
 if string.find(FPlan[num1][num2]["ident"], " ") then
 local a = string.find(FPlan[num1][num2]["ident"], " ")
 FPlan[num1][num2]["ident"] = string.sub(FPlan[num1][num2]["ident"], 1, a-1)
@@ -3870,7 +3865,7 @@ file_sve:write("I\n3 version\n1 \n1 \n")
 local numbr2 = 1
 while numbr2 <= FPlan_sve[numbr1]["length"] do
 --  print(FPlan_sve[numbr1][numbr2]["ident"], numbr2, FPlan_sve[numbr1]["SIDstart"], FPlan_sve[numbr1]["SIDend"], FPlan_sve[numbr1]["STARstart"], FPlan_sve[numbr1]["STARend"], numbr2 < FPlan_sve[numbr1]["SIDstart"], numbr2 > FPlan_sve[numbr1]["SIDend"], numbr2 < FPlan_sve[numbr1]["STARstart"], numbr2 > FPlan_sve[numbr1]["STARend"])
-if FPlan_sve[numbr1][numbr2]["ident"] ~= "     " and (numbr2 < FPlan_sve[numbr1]["SIDstart"] or numbr2 > FPlan_sve[numbr1]["SIDend"]) and (numbr2 < FPlan_sve[numbr1]["STARstart"] or numbr2 > FPlan_sve[numbr1]["STARend"]) and (numbr2 < FPlan_sve[numbr1]["APPstart"] or numbr2 > FPlan_sve[numbr1]["APPend"]) then
+if FPlan_sve[numbr1][numbr2].ident ~= "     " and isEnroute(FPlan_sve[numbr1], numbr2) then
 if string.find(FPlan_sve[numbr1][numbr2]["ident"], " ") then
 local a_sve = string.find(FPlan_sve[numbr1][numbr2]["ident"], " ")
 FPlan_sve[numbr1][numbr2]["ident"] = string.sub(FPlan_sve[numbr1][numbr2]["ident"], 1, a_sve-1)
@@ -4464,7 +4459,10 @@ end
 
 function activateFPLN0()
 if values["GPSnum"] >= 4 then
-local num = findnearestleg()
+-- Do not join the missed approach or destination leg on initial activation.
+local lastLeg = FPlan[0].crossfillPending and math.min(FPlan[0].length, FPlan[0].APPMAP - 1)
+local num = findnearestleg(nil, nil, nil, lastLeg)
+FPlan[0].crossfillPending = nil
 local num2 = num - 1
 values["activeWPT"] = {}
 values["activeWPT"]["length"] = 0
@@ -10859,35 +10857,7 @@ controls["lCRSR"] = 0
 elseif WPTselect  == 1 then
 if FPlan[lsubpage[3]/10]["length"] == 0 then
 FPlan[lsubpage[3]/10] = table.copy(FPlan[0])
---You gotta remove SID and STAR here!
-while FPlan[lsubpage[3]/10]["SIDend"] >= FPlan[lsubpage[3]/10]["SIDstart"] and FPlan[lsubpage[3]/10]["SIDstart"] < 50 do
-table.remove(FPlan[lsubpage[3]/10], FPlan[lsubpage[3]/10]["SIDend"])
-FPlan[lsubpage[3]/10]["length"] = FPlan[lsubpage[3]/10]["length"] - 1
-FPlan[lsubpage[3]/10]["SIDend"] = FPlan[lsubpage[3]/10]["SIDend"] - 1
-end
-while FPlan[lsubpage[3]/10]["STARend"] >= FPlan[lsubpage[3]/10]["STARstart"] and FPlan[lsubpage[3]/10]["STARstart"] < 50 do
-table.remove(FPlan[lsubpage[3]/10], FPlan[lsubpage[3]/10]["STARend"])
-FPlan[lsubpage[3]/10]["length"] = FPlan[lsubpage[3]/10]["length"] - 1
-FPlan[lsubpage[3]/10]["STARend"] = FPlan[lsubpage[3]/10]["STARend"] - 1
-end
-while FPlan[lsubpage[3]/10]["APPend"] >= FPlan[lsubpage[3]/10]["APPstart"] and FPlan[lsubpage[3]/10]["APPstart"] < 50 do
-table.remove(FPlan[lsubpage[3]/10], FPlan[lsubpage[3]/10]["APPend"])
-FPlan[lsubpage[3]/10]["length"] = FPlan[lsubpage[3]/10]["length"] - 1
-FPlan[lsubpage[3]/10]["APPend"] = FPlan[lsubpage[3]/10]["APPend"] - 1
-end
-FPlan[lsubpage[3]/10]["SIDident"] = ""
-FPlan[lsubpage[3]/10]["SIDstart"] = 99
-FPlan[lsubpage[3]/10]["SIDend"] = 99
-FPlan[lsubpage[3]/10]["STARident"] = ""
-FPlan[lsubpage[3]/10]["STARstart"] = 99
-FPlan[lsubpage[3]/10]["STARend"] = 99
-FPlan[lsubpage[3]/10]["SIDAPT"] = {}
-FPlan[lsubpage[3]/10]["STARAPT"] = {}
-FPlan[lsubpage[3]/10]["APPident"] = ""
-FPlan[lsubpage[3]/10]["APPstart"] = 99
-FPlan[lsubpage[3]/10]["APPend"] = 99
-FPlan[lsubpage[3]/10]["APPMAP"] = 99
-FPlan[lsubpage[3]/10]["APPAPT"] = {}
+stripFplProcedures(FPlan[lsubpage[3]/10])
 --  lsubpage[3] = 0
 controls["ENT"] = 0
 controls["lCRSR"] = 0
@@ -18198,6 +18168,33 @@ sasl.registerCommandHandler(KLNRCRSRc_command, 0, KLNRCRSRc_handler)
 local function sc_block_local_kln_input()
 return get(ismaster) == 1
 end
+
+do
+    local crossfill = dofile(sasl.getAircraftPath() .. "/plugins/KLN90B/data/modules/Custom Module/KLN90_crossfill.lua")
+    crossfill.register(enterident, distance, function(plan)
+        if sc_block_local_kln_input() or controls.FPLstate ~= 0 or controls.lspage ~= 0 or controls.rspage ~= 0 then
+            return "BUSY"
+        end
+        FPlan[0] = plan
+        plan.crossfillPending = true
+        values.activeWPT = { length = 0, active = 0 }
+        values.direct, values.DCTload = { ident = "     " }, 0
+        values.VNVstat = { [0] = -1, { ident = "     " } }
+        values.autoscale, values.scalefactor, values.MSGSTAT[2] = 0, 5, 0
+        controls.DCT, controls.rview = 0, 0
+        if lpage == 3 then
+            lsubpage[3], controls.lview, controls.lselect = 0, 0, 0
+            controls.lCRSR, controls.lCRSRchar, values.leditstate = 0, 0, 0
+        end
+        set(GPSmode, 1)
+        set(OBSreq, 0)
+        set(APR, 0)
+        -- With no fix, the normal satellite acquisition path activates FPL 0.
+        activateFPLN0()
+        return "OK"
+    end)
+end
+
 local KLNSCANc_command = sasl.createCommand("custom/KLN90/Toggle_Scan_Mode", "Toggle Scan Mode")
 function KLNSCANc_handler(phase)  -- for all commands phase equals: 0 on press; 1 while holding; 2 on release
 if 0 == phase then

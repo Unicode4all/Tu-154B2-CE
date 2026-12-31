@@ -693,7 +693,8 @@ proj_widget          = {
         { id = "polar",       proj = "gnomonic",    center = "polar",      tooltip = "map.proj.polar",       icon = "polar" },
         { id = "perspective", proj = "perspective", center = "start",      tooltip = "map.proj.perspective", icon = "perspective" },
         { id = "start",       proj = "gnomonic",    center = "start",      tooltip = "map.proj.start",       icon = "start" },
-        { id = "grid",        proj = "grid",        center = "start",      tooltip = "map.proj.grid",        icon = "grid" },
+        { id = "grid_dep", proj = "grid", center = "start", grid_ref = "dep", tooltip = "map.proj.grid_dep", icon = "grid", width = 46 },
+        { id = "grid_arr", proj = "grid", center = "start", grid_ref = "arr", tooltip = "map.proj.grid_arr", icon = "grid", width = 46 },
     },
 }
 
@@ -721,6 +722,7 @@ toolbar_icon_files = {
     layers          = "layers.png",
     grid_toggle     = "grid.png",
     ref_meridian    = "ref.png",
+    projections     = "projections.png",
 }
 -- Keep cold GDAL/GEOS ingestion serial. These are background native jobs, but
 -- running several together still creates enough CPU/I/O contention to starve

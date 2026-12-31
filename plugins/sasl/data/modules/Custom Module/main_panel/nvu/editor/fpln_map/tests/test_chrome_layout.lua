@@ -10,7 +10,8 @@ font = {}
 theme = { colors = { warning = { 1, 1, 0, 1 }, text = { 1, 1, 1, 1 } } }
 ROUTE_COLOR_LINE, ROUTE_COLOR_WAYPOINT, ROUTE_COLOR_FIRST_WPT, NVU_ROUTE_COLOR = {}, {}, {}, {}
 map_view = { range_km = 500 }
-proj_widget = { pad = 2, gap = 1, seg_w = 22, seg_h = 18, choices = { 1, 2, 3, 4, 5, 6 } }
+gis = { EARTH_RADIUS_KM = 6371 }
+dofile("plugins/sasl/data/modules/Custom Module/main_panel/nvu/editor/fpln_map/config.lua")
 navaid_layers = {
     { type = NAV_VOR, enabled = true, maxRangeKm = 1000, pointRadius = 4, color = {} },
     { type = NAV_NDB, enabled = true, maxRangeKm = 400, pointRadius = 3, color = {} },
@@ -52,8 +53,13 @@ map_view.range_km = 300; assert(buildLegendKey() ~= k1, "range crossing maxRange
 map_view.range_km = 500; assert(buildLegendKey() == k1)
 
 -- Zones stay inside the viewport and apart, at the screenshot's size and a small one.
-for _, size in ipairs({ { 5, 35, 780, 720 }, { 5, 35, 520, 420 } }) do
-    local x, y, w, h = size[1], size[2], size[3], size[4]
+function registerMapLayer() end
+function get(p) return p end
+dofile("plugins/sasl/data/modules/Custom Module/main_panel/nvu/editor/fpln_map/render.lua")
+for _, size in ipairs({ { 1358, 822 }, { 790, 730 }, { 530, 430 } }) do
+    position = { 0, 34, size[1], size[2] }
+    local x, y, w, h = getMapViewportRect()
+    assert(x == 5 and y == 5 and x + w == size[1] - 5 and y + h == size[2] - 5, "uniform map inset")
     local L = getMapChromeLayout(x, y, w, h)
     local zones = {
         busy = L.busy,
@@ -61,7 +67,7 @@ for _, size in ipairs({ { 5, 35, 780, 720 }, { 5, 35, 520, 420 } }) do
         reset = L.reset,
         proj = L.proj,
         scale = { x = L.scale.x, y = L.scale.y - 3, w = 120, h = 18 },
-        range = { x = L.range.x, y = L.range.y - 4, w = 120, h = 15 },
+        rose = L.rose,
     }
     for name, r in pairs(zones) do
         assert(inside(r, x, y, w, h), name .. " escapes the viewport at " .. w .. "x" .. h)
@@ -75,8 +81,8 @@ for _, size in ipairs({ { 5, 35, 780, 720 }, { 5, 35, 520, 420 } }) do
         end
     end
     assert(L.hint.y > L.proj.y + L.proj.h, "hint sits above the projection widget")
-    assert(L.pan_text.x > L.reset.x + L.reset.w, "pan readout sits right of the reset button")
-    assert(L.range.y - 4 > L.scale.y + 5 + 15 * 0.75, "range text clears the scale label")
+    assert(not overlaps(L.rose, L.toolbar), "compass must clear the toolbar")
+    assert(L.reset.y > L.scale.y + 5 + 15 * 0.75, "reset clears the scale label")
 
     -- Projection tooltip: wrapped to its slot, above the hint, left of the toolbar.
     local body = "Projection centre at the poles, great circles are drawn as straight lines.\n" ..

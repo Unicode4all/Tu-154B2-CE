@@ -22,20 +22,13 @@ bool project_point(const t154_gis_view_state& view, double lat, double lon, doub
 {
     const int projection = view.projection_type;
     const double ref_lat = view.center_lat;
-    double ref_lon = view.center_lon;
-    double target_lon = lon;
-
-    if (projection == ProjectionGrid)
-    {
-        ref_lon -= view.grid_rotation_deg;
-        target_lon -= view.grid_rotation_deg;
-    }
+    const double ref_lon = view.center_lon;
 
     if (projection == ProjectionMercator)
     {
         constexpr double max_lat = 85.05;
         const double clamped_lat = std::max(-max_lat, std::min(max_lat, lat));
-        double lon_diff = target_lon - ref_lon;
+        double lon_diff = lon - ref_lon;
         if (lon_diff > 180.0) lon_diff -= 360.0;
         if (lon_diff < -180.0) lon_diff += 360.0;
         if (std::abs(lon_diff) > 180.0) return false;
@@ -52,7 +45,7 @@ bool project_point(const t154_gis_view_state& view, double lat, double lon, doub
     const double lat0 = deg_to_rad(ref_lat);
     const double lon0 = deg_to_rad(ref_lon);
     const double lat_r = deg_to_rad(lat);
-    const double lon_r = deg_to_rad(target_lon);
+    const double lon_r = deg_to_rad(lon);
     const double dlon = lon_r - lon0;
     const double cos_c = std::sin(lat0) * std::sin(lat_r) + std::cos(lat0) * std::cos(lat_r) * std::cos(dlon);
 
@@ -74,6 +67,15 @@ bool project_point(const t154_gis_view_state& view, double lat, double lon, doub
         y = (std::cos(lat0) * std::sin(lat_r) - std::sin(lat0) * std::cos(lat_r) * std::cos(dlon)) / cos_c;
     }
 
+    // Grid north is a rotation in the tangent plane, before adding the screen origin.
+    if (projection == ProjectionGrid && view.grid_rotation_deg != 0.0)
+    {
+        const double angle = deg_to_rad(view.grid_rotation_deg);
+        const double c = std::cos(angle), s = std::sin(angle);
+        const double east = x;
+        x = east * c - y * s;
+        y = east * s + y * c;
+    }
     px = view.map_center_x + x * kEarthRadiusKm * view.scale;
     py = view.map_center_y + y * kEarthRadiusKm * view.scale;
     return std::isfinite(px) && std::isfinite(py);

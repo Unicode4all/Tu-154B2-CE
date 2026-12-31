@@ -39,6 +39,13 @@ function mergeNativeNavaidScreenLayers(target_layers, native_layers)
     end
 end
 
+-- Older packaged libraries subtract the same longitude from both points. They
+-- return unrotated gnomonic geometry, so apply the planar turn at draw time.
+local legacy_grid = false
+function needsGridRotationFallback()
+    return legacy_grid and map_view.projection == "grid" and map_view.grid_rot ~= 0
+end
+
 function initializeNativeGISBridge()
     local ok, native_or_err = pcall(require, "t154_gis_native")
     if ok and native_or_err then
@@ -46,7 +53,9 @@ function initializeNativeGISBridge()
         local init_ok, init_err = t154_gis_native.init()
         if init_ok then
             t154_gis_available = true
-            sasl.logInfo("FPLN Map: native GIS bridge ready (" .. tostring(t154_gis_native.version() or "unknown") .. ")")
+            local version = t154_gis_native.version() or "unknown"
+            legacy_grid = version:match("/0%.[0-4]$") ~= nil
+            sasl.logInfo("FPLN Map: native GIS bridge ready (" .. version .. ")")
         else
             t154_gis_error = init_err or t154_gis_native.getLastError()
             sasl.logWarning("FPLN Map: native GIS bridge unavailable; static GIS layers will be disabled: " ..
@@ -1084,14 +1093,24 @@ local function drawNativeFillRaster(cache, layer, fillColor, offset_x, offset_y)
     return true
 end
 
-function drawNativeProjectedCache(cache, layer, color, fillColor, labelColor, offset_x, offset_y)
+function drawNativeProjectedCache(cache, layer, color, fillColor, labelColor, offset_x, offset_y, cx, cy)
     local arrays, err = t154_gis_native.getProjectedCacheArrays(cache)
     if not arrays then
         sasl.logWarning("FPLN Map: native projected cache unavailable: " .. tostring(err))
         return
     end
 
-    if fillColor and arrays.triangles and arrays.triangle_count > 0
+    local fallback = needsGridRotationFallback()
+    local a = fallback and math.rad(map_view.grid_rot) or 0
+    local c, s = math.cos(a), math.sin(a)
+    local function screen(x, y)
+        if not fallback then return x + offset_x, y + offset_y end
+        x, y = x - cx, y - cy
+        return cx + x * c - y * s + offset_x, cy + x * s + y * c + offset_y
+    end
+
+    -- The older rasterizer still holds the unrotated triangles.
+    if not fallback and fillColor and arrays.triangles and arrays.triangle_count > 0
         and drawNativeFillRaster(cache, layer, fillColor, offset_x, offset_y) then
         fillColor = nil
     end
@@ -1099,11 +1118,10 @@ function drawNativeProjectedCache(cache, layer, color, fillColor, labelColor, of
     if fillColor and arrays.triangles then
         for idx = 0, arrays.triangle_count - 1 do
             local offset = idx * 6
-            sasl.gl.drawTriangle(
-                arrays.triangles[offset] + offset_x, arrays.triangles[offset + 1] + offset_y,
-                arrays.triangles[offset + 2] + offset_x, arrays.triangles[offset + 3] + offset_y,
-                arrays.triangles[offset + 4] + offset_x, arrays.triangles[offset + 5] + offset_y,
-                fillColor)
+            local x1, y1 = screen(arrays.triangles[offset], arrays.triangles[offset + 1])
+            local x2, y2 = screen(arrays.triangles[offset + 2], arrays.triangles[offset + 3])
+            local x3, y3 = screen(arrays.triangles[offset + 4], arrays.triangles[offset + 5])
+            sasl.gl.drawTriangle(x1, y1, x2, y2, x3, y3, fillColor)
         end
     end
 
@@ -1113,8 +1131,8 @@ function drawNativeProjectedCache(cache, layer, color, fillColor, labelColor, of
             local span = spans[idx]
             local points = {}
             for coord_idx = 0, span.count - 1, 2 do
-                points[#points + 1] = coords[span.offset + coord_idx] + offset_x
-                points[#points + 1] = coords[span.offset + coord_idx + 1] + offset_y
+                local k = span.offset + coord_idx
+                points[#points + 1], points[#points + 2] = screen(coords[k], coords[k + 1])
             end
             if #points >= 4 then
                 sasl.gl.drawPolyLine(points, color)
@@ -1133,8 +1151,7 @@ function drawNativeProjectedCache(cache, layer, color, fillColor, labelColor, of
         local label_offset_y = layer.labelOffsetY or 0
         for idx = 0, arrays.point_count - 1 do
             local point = arrays.points[idx]
-            local px = point.px + offset_x
-            local py = point.py + offset_y
+            local px, py = screen(point.px, point.py)
             sasl.gl.drawCircle(px, py, point_radius, true, color)
             local label = label_field and t154_gis_native.getProjectedCachePointProperty(cache, idx, label_field) or nil
             if label then
@@ -1205,7 +1222,7 @@ function drawVectorLayer(layer, center_lat, center_lon, map_center_x, map_center
     end
 
     if cache.native then
-        drawNativeProjectedCache(cache, layer, color, fillColor, labelColor, offset_x, offset_y)
+        drawNativeProjectedCache(cache, layer, color, fillColor, labelColor, offset_x, offset_y, map_center_x, map_center_y)
         return
     end
 
@@ -1332,31 +1349,10 @@ end
 function drawVectorLayers(center_lat, center_lon, map_center_x, map_center_y, scale, approx_deg_range, pan_x_km,
                            pan_y_km, proj_type, map_w, map_h, range_km, pan_offset_px_x, pan_offset_px_y,
                            allow_cache_build)
-    -- Convert pan offset from km to degrees (111 km per degree latitude)
-    local pan_deg_x = (pan_x_km or 0) / 111
-    local pan_deg_y = (pan_y_km or 0) / 111
-
-    -- Extend range to account for panning plus margin for partial visibility
-    local view_center_lat, view_center_lon, lat_range, lon_range
-
-    if proj_type ~= "mercator" then
-        -- Gnomonic projections: the visible area is a circular cap on the sphere.
-        -- Longitude-based culling is incorrect because the viewport is not a lat/lon rectangle.
-        -- Use projection center (not panned viewport center) for latitude-based culling only.
-        view_center_lat = center_lat
-        view_center_lon = center_lon
-        lat_range = approx_deg_range * 1.5 + math.abs(pan_deg_y)
-        lon_range = 360 -- Disable longitude culling for gnomonic
-    else
-        -- Mercator: standard rectangular viewport with pan offset
-        view_center_lat = center_lat - pan_deg_y
-        view_center_lon = center_lon - pan_deg_x
-        lat_range = approx_deg_range * 1.5 + math.abs(pan_deg_y)
-        lon_range = approx_deg_range * 2.0 + math.abs(pan_deg_x)
-    end
-
-    -- Get the projection function for the current projection type
-    local proj_func = getProjectionFunc(proj_type)
+    local state = buildVectorProjectionState(center_lat, center_lon, map_center_x, map_center_y, scale,
+        approx_deg_range, pan_x_km, pan_y_km, proj_type)
+    local view_center_lat, view_center_lon = state.view_center_lat, state.view_center_lon
+    local lat_range, lon_range, proj_func = state.lat_range, state.lon_range, state.proj_func
 
     -- The cache worker owns view-change detection and the vector projection caches
     -- (it flags them stale on a reprojection and commits cached_view_state when it

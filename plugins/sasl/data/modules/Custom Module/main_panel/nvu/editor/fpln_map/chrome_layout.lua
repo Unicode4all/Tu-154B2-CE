@@ -8,10 +8,9 @@
 -- inwards; nothing is placed by magic offsets elsewhere:
 --
 --   top-left     : busy indicator, then the legend (or the layers panel, which replaces it)
---   top-centre   : north arrow / pole badge
---   top-right    : NVU route info panel (info.lua, anchored to the corner itself)
+--   top-right    : true / magnetic compass rose, then the feature info card
 --   right edge   : toolbar (ui.lua, vertically centred)
---   bottom-left  : scale bar, range, reset-view button + pan offset
+--   bottom-left  : scale bar, reset-view button
 --   bottom-centre: active measuring tool's usage hint
 --   bottom-right : projection widget, rotation / view hint above it
 --
@@ -109,9 +108,18 @@ function getLegendRows()
 end
 
 function getProjectionWidgetSize()
-    local n = #proj_widget.choices
-    return proj_widget.pad * 2 + n * proj_widget.seg_w + (n - 1) * proj_widget.gap,
-        proj_widget.pad * 2 + proj_widget.seg_h
+    -- Keep icon-only and labelled buttons on the same layout for drawing and hit tests.
+    local state = proj_widget.state
+    if not state.width then
+        local x = proj_widget.pad
+        for i, choice in ipairs(proj_widget.choices) do
+            local w = choice.width or proj_widget.seg_w
+            state.rects[i] = { x = x, y = proj_widget.pad, w = w, h = proj_widget.seg_h }
+            x = x + w + proj_widget.gap
+        end
+        state.width = x - proj_widget.gap + proj_widget.pad
+    end
+    return state.width, proj_widget.pad * 2 + proj_widget.seg_h
 end
 
 --- Chrome rects for a map viewport. Rects are { x, y, w, h }; text anchors are
@@ -128,14 +136,9 @@ function getMapChromeLayout(x, y, w, h)
     local legend_h = LEGEND_HEADER_H + #rows * LEGEND_ROW_H + LEGEND_PAD
     L.legend = { x = x + m, y = L.top_left_y - legend_h, w = legend_w, h = legend_h, rows = rows }
 
-    -- Top-centre (text centred on x)
-    L.north = { x = x + w / 2, y = top - m }
-
     -- Bottom-left, stacked upwards
     L.scale = { x = x + m, y = y + m + 2 }                  -- bar line, label above it
-    L.range = { x = x + m, y = y + m + 28 }                 -- left-aligned, clear of the scale label
-    L.reset = { x = x + m, y = y + m + 48, w = CHROME_RESET_W, h = CHROME_RESET_H }
-    L.pan_text = { x = L.reset.x + CHROME_RESET_W + 6, y = L.reset.y + 4 } -- left-aligned
+    L.reset = { x = x + m, y = y + m + 28, w = CHROME_RESET_W, h = CHROME_RESET_H }
 
     -- Bottom-right, stacked upwards
     local pw, ph = getProjectionWidgetSize()
@@ -150,12 +153,64 @@ function getMapChromeLayout(x, y, w, h)
     local tb_w = TOOLBAR_BTN_SIZE + TOOLBAR_PADDING * 2
     L.toolbar = { x = x + w - tb_w - TOOLBAR_RIGHT_MARGIN, y = y + (h - tb_h) / 2, w = tb_w, h = tb_h }
 
+    -- Short maps lack headroom above the toolbar. Move the rose just to its left.
+    local diameter = 88
+    local right = x + w - m
+    if top - m - diameter < L.toolbar.y + tb_h + m then right = L.toolbar.x - m end
+    L.rose = { x = right - diameter, y = top - m - diameter, w = diameter, h = diameter }
+
     -- Projection tooltip: bottom just above the hint line, right-aligned to the map edge,
     -- or to the toolbar's left side so the toolbar (drawn later) never covers it.
     local tip_right = math.min(x + w - m, L.toolbar.x - 6)
     L.proj_tip = { right = tip_right, bottom = L.hint.y + 16,
         max_w = math.min(CHROME_TOOLTIP_MAX_W, tip_right - x - m) }
     return L
+end
+
+-- The rose is live because panning changes both meridian convergence and variation.
+local rose_bg = { 0.05, 0.07, 0.09, 0.90 }
+local rose_tick = { 0.39, 0.48, 0.55, 1 }
+
+function drawNorthRose(rect, true_deg, mag_deg)
+    local radius = rect.w / 2
+    local cx, cy = rect.x + radius, rect.y + radius
+    sasl.gl.drawCircle(cx, cy, radius, true, rose_bg)
+    sasl.gl.drawCircle(cx, cy, radius, false, theme.colors.border)
+    for i = 0, 23 do
+        local angle = math.rad(true_deg + i * 15)
+        local dx, dy = math.sin(angle), math.cos(angle)
+        local major = i % 6 == 0
+        local inner = radius - (major and 5 or 3)
+        sasl.gl.drawLine(cx + dx * inner, cy + dy * inner, cx + dx * (radius - 1), cy + dy * (radius - 1),
+            major and theme.colors.label or rose_tick)
+        if major and i ~= 0 then
+            sasl.gl.drawTriangle(cx + dx * 22, cy + dy * 22, cx - dy * 3, cy + dx * 3,
+                cx + dy * 3, cy - dx * 3, rose_tick)
+        end
+    end
+
+    local function needle(deg, length, color, label, label_deg)
+        local a, b = math.rad(deg), math.rad(label_deg)
+        local dx, dy = math.sin(a), math.cos(a)
+        local tx, ty = cx + length * dx, cy + length * dy
+        local bx, by = tx - 8 * dx, ty - 8 * dy
+        sasl.gl.drawWideLine(cx, cy, bx, by, 2, color)
+        sasl.gl.drawTriangle(tx, ty, bx - 4 * dy, by + 4 * dx, bx + 4 * dy, by - 4 * dx, color)
+        local lx, ly = math.sin(b), math.cos(b)
+        if deg ~= label_deg then
+            sasl.gl.drawLine(tx, ty, cx + 27 * lx, cy + 27 * ly, color)
+        end
+        drawMapText(font, cx + 33 * lx, cy + 33 * ly - 5, label, 10, false, false, TEXT_ALIGN_CENTER, color)
+    end
+
+    -- Keep both tips visible at zero variation. Only the label moves when they converge.
+    local delta = (mag_deg - true_deg + 180) % 360 - 180
+    local mag_label = mag_deg
+    if math.abs(delta) < 27 then mag_label = true_deg + (delta < 0 and -27 or 27) end
+    needle(true_deg, 26, TOOL_TRUE_COLOR, t("map.info.true"), true_deg)
+    needle(mag_deg, 18, TOOL_MAG_COLOR, t("map.info.mag"), mag_label)
+    sasl.gl.drawCircle(cx, cy, 3, true, theme.colors.text)
+    sasl.gl.drawCircle(cx, cy, 1.5, true, rose_bg)
 end
 
 --------------------------------------------------------------------------------

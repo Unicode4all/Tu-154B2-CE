@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- Flight Planner Map - info tool and route infobox
+-- Flight Planner Map - info tool
 -- Part of editor_tab_fpln_map; included into the FPLN map component scope.
 --------------------------------------------------------------------------------
 -- The right-click info picker (any tool; input.lua turns a right click into selectInfoAt,
@@ -21,84 +21,12 @@
 -- buildInfoModel : target -> { badge, title, subtitle, sections, lat, lon, actions }
 -- drawInfoHighlight (masked live overlay) / drawInfoCard (top chrome, from draw())
 -- handleInfoCardMouseDown / Wheel / updateInfoCardHover : input.lua delegates here
--- route_info_state.draw (state.lua table, method attached here) : the collapsible NVU infobox.
 --------------------------------------------------------------------------------
 
 info_groundspeed_ref = globalPropertyf("sim/flightmodel/position/groundspeed")
 
 local FT_PER_M = 3.28084
 local KM_PER_NM = 1.852
-
---------------------------------------------------------------------------------
--- Route infobox (NVU summary, top-right corner)
---------------------------------------------------------------------------------
-
-route_info_state.formatCoord = function(lat, lon)
-    if lat == nil or lon == nil then
-        return "-"
-    end
-    local lat_hem = lat >= 0 and "N" or "S"
-    local lon_hem = lon >= 0 and "E" or "W"
-    return string.format("%.3f%s %.3f%s", math.abs(lat), lat_hem, math.abs(lon), lon_hem)
-end
-
-route_info_state.formatDeg = function(value)
-    if value == nil then
-        return "-"
-    end
-    return string.format("%.2f°", value)
-end
-
-route_info_state.getStats = function()
-    local legs = (nvu_navplan and nvu_navplan.Legs) or nil
-    local leg_count = legs and #legs or 0
-    local total_distance_km = 0
-    if legs then
-        for _, leg in ipairs(legs) do
-            total_distance_km = total_distance_km + (tonumber(leg.S) or 0)
-        end
-    end
-
-    local ac_lat = get(latitude)
-    local ac_lon = get(longitude)
-    local start_lat, start_lon = resolveNVURouteStart(legs, ac_lat, ac_lon)
-
-    local end_lat, end_lon
-    if legs and #legs > 0 then
-        local last_leg = legs[#legs]
-        if last_leg.endLat and last_leg.endLon then
-            end_lat = last_leg.endLat
-            end_lon = last_leg.endLon
-        elseif normal_fpln and normal_fpln.waypoints and normal_fpln.waypoints[#normal_fpln.waypoints] then
-            local wp = normal_fpln.waypoints[#normal_fpln.waypoints]
-            end_lat = wp.lat
-            end_lon = wp.lon
-        end
-    elseif normal_fpln and normal_fpln.waypoints and normal_fpln.waypoints[#normal_fpln.waypoints] then
-        local wp = normal_fpln.waypoints[#normal_fpln.waypoints]
-        end_lat = wp.lat
-        end_lon = wp.lon
-    end
-
-    local calc_mode = (nvu_navplan and nvu_navplan.calcMode) or "soviet"
-    if calc_mode ~= "xnvu" then
-        calc_mode = "soviet"
-    end
-
-    return {
-        leg_count = leg_count,
-        total_distance_km = total_distance_km,
-        start_lat = start_lat,
-        start_lon = start_lon,
-        end_lat = end_lat,
-        end_lon = end_lon,
-        calc_mode = calc_mode,
-        vilka = nvu_navplan and nvu_navplan.vilka or nil,
-        total_sigma = nvu_navplan and nvu_navplan.total_sigma or nil,
-        magvar_departure = nvu_navplan and nvu_navplan.magvar_departure or nil,
-        magvar_arrival = nvu_navplan and nvu_navplan.magvar_arrival or nil,
-    }
-end
 
 --------------------------------------------------------------------------------
 -- Formatting (metres first, feet / NM / kt in parentheses)
@@ -1017,16 +945,13 @@ local function drawChevron(cx, cy, dir, color)
     sasl.gl.drawWideLine(cx - 2 * dir, cy, cx + 3 * dir, cy - 5, 2, color)
 end
 
--- Card rect: hangs below the route infobox, right-aligned left of the toolbar, and stops
+-- Card rect: hangs below the compass rose, right-aligned left of the toolbar, and stops
 -- above the projection widget / view hint.
 local function getInfoCardFrame(map_x, map_y, map_w, map_h, content_h)
     local L = getMapChromeLayout(map_x, map_y, map_w, map_h)
     local right = L.toolbar.x - CHROME_MARGIN
     local w = math.min(INFO_CARD_W, right - map_x - CHROME_MARGIN)
-    local top = map_y + map_h - CHROME_MARGIN
-    if route_info_state.box_y then
-        top = math.min(top, route_info_state.box_y - 6)
-    end
+    local top = L.rose.y - 6
     local bottom_limit = L.hint.y + 20
     local h = math.min(content_h, top - bottom_limit)
     return right - w, top - h, w, h
@@ -1214,87 +1139,4 @@ function updateInfoCardHover(mx, my)
     end
     info_state.hover = false
     return true
-end
-
---------------------------------------------------------------------------------
--- Route infobox draw
---------------------------------------------------------------------------------
-
-route_info_state.draw = function(map_x, map_y, map_w, map_h)
-    local stats = route_info_state.getStats()
-    local has_route = stats.leg_count > 0
-
-    local header_icon = route_info_state.collapsed and "> " or "v "
-    local header_text = header_icon .. t("map.nvu_info.title")
-    local header_font = 10
-    local header_w = sasl.gl.measureText(font, header_text, header_font, false, false)
-
-    local lines = {}
-    if has_route then
-        lines[#lines + 1] = string.format("%s: %d", t("map.nvu_info.legs"), stats.leg_count)
-        lines[#lines + 1] = string.format("%s: %.1f km", t("map.nvu_info.distance"), stats.total_distance_km)
-        lines[#lines + 1] = string.format("%s: %s", t("map.nvu_info.start"),
-            route_info_state.formatCoord(stats.start_lat, stats.start_lon))
-        lines[#lines + 1] = string.format("%s: %s", t("map.nvu_info.end"),
-            route_info_state.formatCoord(stats.end_lat, stats.end_lon))
-        lines[#lines + 1] = string.format("%s: %s", t("map.nvu_info.calc_mode"),
-            stats.calc_mode == "xnvu" and "XNVU" or "Soviet")
-        lines[#lines + 1] = string.format("%s: %s", t("map.nvu_info.fork"), route_info_state.formatDeg(stats.vilka))
-        lines[#lines + 1] = string.format("%s: %s", t("map.nvu_info.total_sigma"),
-            route_info_state.formatDeg(stats.total_sigma))
-        lines[#lines + 1] = string.format("%s: %s", t("map.nvu_info.magvar_dep"),
-            route_info_state.formatDeg(stats.magvar_departure))
-        lines[#lines + 1] = string.format("%s: %s", t("map.nvu_info.magvar_arr"),
-            route_info_state.formatDeg(stats.magvar_arrival))
-    else
-        lines[#lines + 1] = t("map.nvu_info.no_route")
-    end
-
-    lines[#lines + 1] = string.format("%s: %s km", t("map.nvu_info.map_range"), formatMapRangeKm(map_view.range_km))
-    lines[#lines + 1] = string.format("%s: %s", t("map.nvu_info.projection"), map_view.projection)
-    lines[#lines + 1] = string.format("%s: %s", t("map.nvu_info.center"), map_view.center_mode)
-    lines[#lines + 1] = string.format("%s: %.0f, %.0f km", t("map.nvu_info.pan"), map_view.pan_x, map_view.pan_y)
-
-    local max_w = header_w
-    local body_font = 9
-    for _, line in ipairs(lines) do
-        local w = sasl.gl.measureText(font, line, body_font, false, false)
-        if w > max_w then
-            max_w = w
-        end
-    end
-
-    local body_h = route_info_state.collapsed and 0 or
-        (#lines * route_info_state.line_h + route_info_state.pad * 2)
-    local box_w = math.max(route_info_state.min_w, max_w + route_info_state.pad * 2)
-    local box_h = route_info_state.header_h + body_h
-
-    local box_x = map_x + map_w - route_info_state.margin - box_w
-    local box_y = map_y + map_h - route_info_state.margin - box_h
-
-    if box_x < map_x then box_x = map_x end
-    if box_y < map_y then box_y = map_y end
-
-    local header_y = box_y + box_h - route_info_state.header_h
-    route_info_state.rect = { x = box_x, y = header_y, w = box_w, h = route_info_state.header_h }
-    route_info_state.box_y = box_y -- the info card hangs below this
-
-    -- Header
-    sasl.gl.drawRectangle(box_x, header_y, box_w, route_info_state.header_h, { 0.07, 0.09, 0.11, 0.95 })
-    sasl.gl.drawFrame(box_x, header_y, box_w, route_info_state.header_h, theme.colors.border)
-    local header_text_y = header_y + (route_info_state.header_h - header_font) / 2
-    drawMapText(font, box_x + route_info_state.pad, header_text_y, header_text, header_font, false, false,
-        TEXT_ALIGN_LEFT, theme.colors.text)
-
-    if body_h > 0 then
-        sasl.gl.drawRectangle(box_x, box_y, box_w, body_h, { 0.05, 0.07, 0.09, 0.85 })
-        sasl.gl.drawFrame(box_x, box_y, box_w, body_h, theme.colors.border)
-
-        local text_y = box_y + body_h - route_info_state.pad - route_info_state.line_h + 1
-        for _, line in ipairs(lines) do
-            drawMapText(font, box_x + route_info_state.pad, text_y, line, body_font, false, false,
-                TEXT_ALIGN_LEFT, theme.colors.text)
-            text_y = text_y - route_info_state.line_h
-        end
-    end
 end

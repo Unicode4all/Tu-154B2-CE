@@ -3158,7 +3158,9 @@ local ROUTE_INPUT_Y = TAB_STRIP_Y - ROUTE_INPUT_HEIGHT - 5
 local ACTION_BUTTON_HEIGHT = 24
 local ACTION_ROW_1_Y = ROUTE_INPUT_Y - ACTION_BUTTON_HEIGHT - 6
 local ACTION_ROW_2_Y = ACTION_ROW_1_Y - ACTION_BUTTON_HEIGHT - 6
-local ROUTE_STATUS_Y = ACTION_ROW_2_Y - 18
+local ROUTE_STATUS_HEIGHT = 18
+local ROUTE_STATUS_GAP = 5
+local ROUTE_STATUS_Y = ACTION_ROW_2_Y - ROUTE_STATUS_GAP - ROUTE_STATUS_HEIGHT
 local PROC_ROW_HEIGHT = 22
 local PROC_FIELD_ROW_1_Y = TAB_STRIP_Y - PROC_ROW_HEIGHT - 8
 local PROC_FIELD_ROW_2_Y = PROC_FIELD_ROW_1_Y - PROC_ROW_HEIGHT - 7
@@ -3171,7 +3173,7 @@ local BOTTOM_BUTTONS_HEIGHT = 0
 local LEG_HEADER_HEIGHT = 22
 -- The visible leg list occupies the area between these Y values
 LEG_LIST_TOP = BOTTOM_BUTTONS_HEIGHT + 2
-LEG_LIST_BOTTOM = ROUTE_STATUS_Y - 10 - LEG_HEADER_HEIGHT
+LEG_LIST_BOTTOM = ROUTE_STATUS_Y - ROUTE_STATUS_GAP - LEG_HEADER_HEIGHT
 LEG_CLIP_X = 4
 LEG_CLIP_W = width - 8
 PROCEDURE_LIST_TOP = BOTTOM_BUTTONS_HEIGHT + 2
@@ -3182,27 +3184,41 @@ PROCEDURE_MINIMAP_W = 142
 PROCEDURE_MINIMAP_X = width - PANEL_PADDING - PROCEDURE_MINIMAP_W
 PROCEDURE_MINIMAP_H = PROCEDURE_LIST_BOTTOM - PROCEDURE_LIST_TOP + LEG_HEADER_HEIGHT
 
-local buttons_pos = (function()
-    -- 3x2 grid stretched to component width. Buttons are filled left-to-right, top-to-bottom.
-    local cols = 3
-    local h_spacing = 4
-    local cell_h = ACTION_BUTTON_HEIGHT
-    local left = PANEL_PADDING
-    local cell_w = math.floor((width - left * 2 - (cols - 1) * h_spacing) / cols)
-    local order = { "button_add_wpt", "button_remove_wpt", "button_generate_nvu", "button_browse", "button_save_fms",
-        "button_simbrief" }
-    local pos = {}
-    local row_spacing = cell_h + 6
-    for i, name in ipairs(order) do
-        local idx = i - 1
-        local col = idx % cols
-        local row = math.floor(idx / cols)
-        local x = left + col * (cell_w + h_spacing)
-        local y = (row == 0 and ACTION_ROW_2_Y or ACTION_ROW_1_Y)
-        pos[name] = { x, y, cell_w, cell_h }
+local buttons_pos = {}
+local function actionRow(y, names)
+    local pitch = (width - PANEL_PADDING * 2 + 4) / #names
+    for i, name in ipairs(names) do
+        local x = math.floor((i - 1) * pitch)
+        buttons_pos[name] = { PANEL_PADDING + x, y, math.floor(i * pitch) - x - 4, ACTION_BUTTON_HEIGHT }
     end
-    return pos
-end)()
+end
+actionRow(ACTION_ROW_1_Y, { "button_browse", "button_save_fms", "button_simbrief", "button_kln" })
+actionRow(ACTION_ROW_2_Y, { "button_add_wpt", "button_remove_wpt", "button_generate_nvu" })
+
+local Kln = request("main_panel/nvu/fpln_kln.lua")
+local function crossfillKln()
+    local snapshot, err, detail = Kln.build(normal_fpln)
+    if not snapshot then
+        setStatusLine(t("fpln.msg." .. err, { name = detail, count = detail }))
+        return
+    end
+    local message = { t("fpln.msg.kln_confirm", { count = snapshot.count }), snapshot.summary }
+    if snapshot.procedures ~= "" then
+        message[#message + 1] = snapshot.procedures
+        message[#message + 1] = t("fpln.msg.kln_fixes")
+    end
+    showMessageBox({
+        title = "KLN-90B", msgType = "confirm", message = table.concat(message, "\n"),
+        onConfirm = function()
+            local ok, result = pcall(Kln.send, snapshot)
+            if not ok then
+                sasl.logWarning("KLN crossfill failed: " .. tostring(result))
+                result = "kln_failed"
+            end
+            setStatusLine(t("fpln.msg." .. result, { count = snapshot.count }))
+        end,
+    })
+end
 
 getMaxVisibleWaypoints = function()
     return math.max(1, math.floor((LEG_LIST_BOTTOM - LEG_LIST_TOP) / FPLN_LEG_HEIGHT))
@@ -3429,7 +3445,7 @@ components_static = {
     },
     -- DMS format toggle (using property)
     gui_switch {
-        position = { width - 74, ROUTE_STATUS_Y, 68, 18 },
+        position = { width - 74, ROUTE_STATUS_Y, 68, ROUTE_STATUS_HEIGHT },
         data = fplnProps.useDms,
         label = function() return t("fpln.label.dms") end,
         visible = isRouteVisible,
@@ -3556,7 +3572,7 @@ components_static = {
         onMouseClick = browseFMSForSave,
     },
     gui_label {
-        position = { 4, ROUTE_STATUS_Y, width - 86, 14 },
+        position = { 4, ROUTE_STATUS_Y, width - 86, ROUTE_STATUS_HEIGHT },
         text = function()
             local simbrief_text = simbrief_file_text()
             if simbrief_text ~= nil and simbrief_text ~= "" then
@@ -3576,6 +3592,13 @@ components_static = {
         size = 9,
         color = function() return getColor("textPalette.muted") end,
         visible = isRouteVisible,
+    },
+    gui_button {
+        position = buttons_pos["button_kln"],
+        text = function() return t("fpln.btn.kln") end,
+        visible = isRouteVisible,
+        enabled = function() return not isParsingActive end,
+        onMouseClick = crossfillKln,
     },
     gui_button {
         position = buttons_pos["button_simbrief"],

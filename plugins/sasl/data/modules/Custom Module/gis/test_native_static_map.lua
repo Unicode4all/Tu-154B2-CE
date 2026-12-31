@@ -19,7 +19,7 @@ local function buildView(projection_type_code)
         lat_range = 180,
         lon_range = 360,
         perspective_altitude_km = 35786,
-        grid_rotation_deg = 0,
+        grid_rotation_deg = projection_type_code == 2 and 27 or 0,
     }
 end
 
@@ -53,7 +53,7 @@ local function exerciseDataset(native, dataset)
     local lod_idx = native.selectLod(layer, dataset.range_km or 5000)
     assertTrue(lod_idx ~= nil and lod_idx > 0, dataset.name .. ": native selectLod failed")
 
-    for _, projection_type_code in ipairs({ 0, 1, 3 }) do
+    for _, projection_type_code in ipairs({ 0, 1, 2, 3 }) do
         local cache, cache_err = native.buildProjectedCache(layer, lod_idx, buildView(projection_type_code))
         assertTrue(cache ~= nil,
             dataset.name .. ": native buildProjectedCache failed: " .. tostring(cache_err or native.getLastError()))

@@ -142,6 +142,7 @@ namespace
         std::string path;
         std::vector<mapped_file> mapped_files;
         std::unordered_map<std::string, airport_span> index;
+        std::unordered_map<std::string, airport_span> fallback_index;
         std::thread worker;
         std::atomic<bool> cancel_requested { false };
     };
@@ -374,6 +375,7 @@ namespace
         std::lock_guard<std::mutex> lock(g_state.mutex);
         g_state.cancel_requested.store(false, std::memory_order_release);
         g_state.index.clear();
+        g_state.fallback_index.clear();
         g_state.path.clear();
         g_state.detail.clear();
         g_state.status = status_idle;
@@ -398,6 +400,7 @@ namespace
         }
 
         std::unordered_map<std::string, airport_span> local_index;
+        std::unordered_map<std::string, airport_span> fallback_index;
         local_index.reserve(65536);
 
         for (std::size_t file_index = 0; file_index < files.size(); ++file_index)
@@ -407,6 +410,16 @@ namespace
             std::string current_icao;
             std::size_t current_start = 0;
             std::size_t pos = 0;
+            const auto finish_airport = [&](std::size_t end) {
+                if (current_icao.empty())
+                    return;
+                const airport_span span { file_index, current_start, end };
+                const auto [it, inserted] = local_index.try_emplace(current_icao, span);
+                // The last file is the base scenery. Only retain extra spans
+                // for airports shadowed by a higher-priority file.
+                if (!inserted && file_index + 1 == files.size() && it->second.file_index != file_index)
+                    fallback_index.try_emplace(current_icao, span);
+            };
 
             while (pos < size)
             {
@@ -425,15 +438,13 @@ namespace
                 std::string header_icao;
                 if (parse_header_icao(std::string_view(data + line_start, line_end - line_start), header_icao))
                 {
-                    if (!current_icao.empty() && local_index.find(current_icao) == local_index.end())
-                        local_index[current_icao] = airport_span { file_index, current_start, line_start };
+                    finish_airport(line_start);
                     current_icao = std::move(header_icao);
                     current_start = line_start;
                 }
             }
 
-            if (!current_icao.empty() && local_index.find(current_icao) == local_index.end())
-                local_index[current_icao] = airport_span { file_index, current_start, size };
+            finish_airport(size);
         }
 
         if (g_state.cancel_requested.load(std::memory_order_acquire))
@@ -444,6 +455,7 @@ namespace
             return;
 
         g_state.index = std::move(local_index);
+        g_state.fallback_index = std::move(fallback_index);
         g_state.status = status_ready;
         g_state.detail = "indexed " + std::to_string(g_state.index.size()) + " airports from " +
                          std::to_string(files.size()) + " apt.dat files";
@@ -538,7 +550,7 @@ APT_DAT_EXPORT const char* apt_dat_get_status_detail(void)
     return thread_text(g_state.detail);
 }
 
-APT_DAT_EXPORT const char* apt_dat_get_airport_block(const char* icao)
+static const char* get_airport_block(const char* icao, bool fallback)
 {
     collect_finished_worker();
 
@@ -563,8 +575,9 @@ APT_DAT_EXPORT const char* apt_dat_get_airport_block(const char* icao)
         return nullptr;
     }
 
-    const auto it = g_state.index.find(lookup_key);
-    if (it == g_state.index.end() || it->second.file_index >= g_state.mapped_files.size())
+    const auto& index = fallback ? g_state.fallback_index : g_state.index;
+    const auto it = index.find(lookup_key);
+    if (it == index.end() || it->second.file_index >= g_state.mapped_files.size())
     {
         g_last_lookup_status = lookup_not_found;
         return nullptr;
@@ -589,6 +602,16 @@ APT_DAT_EXPORT const char* apt_dat_get_airport_block(const char* icao)
     buffer[block_size] = '\0';
     g_last_lookup_status = lookup_ok;
     return buffer;
+}
+
+APT_DAT_EXPORT const char* apt_dat_get_airport_block(const char* icao)
+{
+    return get_airport_block(icao, false);
+}
+
+APT_DAT_EXPORT const char* apt_dat_get_fallback_block(const char* icao)
+{
+    return get_airport_block(icao, true);
 }
 
 APT_DAT_EXPORT int apt_dat_get_last_lookup_status(void)

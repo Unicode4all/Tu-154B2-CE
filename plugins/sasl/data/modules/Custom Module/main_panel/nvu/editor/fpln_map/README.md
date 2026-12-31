@@ -25,6 +25,11 @@ Feature set:
 
 - **Route rendering** — the normal FPLN, the NVU (Doppler) leg plan, and SID/STAR/
   approach procedure legs, each as its own toggleable layer with great-circle arcs.
+  The NVU layer marks the PA-3 suggested fork waypoint with a double ring and signed
+  correction. The inbound leg still uses ОЗМПУв. Starting with the outbound leg,
+  lighter magenta shows ОЗМПУп (or the departure course plus the fork). If the plan
+  has no usable fork or suitable waypoint, the whole route stays departure-referenced.
+  The suggestion is independent of Grid DEP/ARR and does not switch the aircraft's gyros.
 - **Navaids** — VOR, NDB, FIX, airports, Soviet RSBN beacons and VLF (RSDN-20 Alpha /
   Omega) stations, queried from the shared GIS module by viewport. Symbols follow the
   Russian AIP chart legend (GEN 2.3, see `gis/map_symbols.lua`); the VOR and RSBN azimuth
@@ -69,7 +74,11 @@ Feature set:
   dragged later; right-click deletes the instance under the cursor, and a hint line at
   the bottom centre explains the active tool. Preview: `preview/scenarios/map_tools.lua`.
 - **Projections** — Mercator, equatorial/polar/start gnomonic, a general perspective
-  ("satellite") view and a flat grid mode, selectable from the on-map widget.
+  ("satellite") view and two grid modes. **Grid DEP** keeps the departure magnetic
+  meridian vertical. **Grid ARR** uses magnetic north at the last NVU leg endpoint
+  or final flight-plan waypoint. Both use the NVU variation when available and
+  otherwise use X-Plane’s local variation. Without a reference the map uses true north. Switching meridians
+  preserves the viewport centre and leaves NVU course calculations unchanged.
 
 ## How a frame is produced
 
@@ -123,7 +132,7 @@ cache tables and `CLAUDE.md` Rule 4 for which entry point to use.
 | `surface.lua`    | Airport-surface projection/cache/render/labels from `apt.dat` (see `../FPLN_MAP_README.md`). |
 | `routes.lua`     | FPLN / NVU / procedure / aircraft route caches and rendering. |
 | `overlays.lua`   | Protractor, angle, free-angle and measure tool instances. |
-| `info.lua`       | Right-click info picker (candidate picking, docked card, live highlight); `route_info_state` draw methods. |
+| `info.lua`       | Right-click info picker (candidate picking, docked card, live highlight). |
 | `ui.lua`         | Toolbar, projection widget, layers panel, and their icon drawing. |
 | `input.lua`      | Mouse/key handlers: pan/rotate drag, zoom, snap/nearest helpers, centering. |
 | `render.lua`     | Cache worker (request diff + staged rebuild), per-layer render targets and bakes, chrome RT, dirty/debounce bookkeeping, profiling. |

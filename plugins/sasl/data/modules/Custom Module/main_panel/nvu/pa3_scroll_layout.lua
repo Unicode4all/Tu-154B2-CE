@@ -16,42 +16,12 @@
 local fork_model = request("main_panel/nvu/vn/vn_fork_model.lua")
 local M = {}
 
--- РЛЭ 4.203-4.204: a near-straight waypoint transition, prepared 20-30 km beforehand.
--- Geometry-only suggestion near mid-route; the crew must establish that the return point is passed.
 function M.forkTransition(plan)
-    local fork = tonumber(plan and plan.vilka)
-    local legs = plan and plan.Legs or {}
-    if not fork or fork ~= fork or math.abs(fork) == math.huge or math.abs(fork) < 0.01 then return nil end
-    local total = 0
-    for _, leg in ipairs(legs) do total = total + math.max(tonumber(leg.S) or 0, 0) end
-    if total <= 0 then return nil end
-    local along, best, bestDistance = 0, nil, math.huge
-    for i = 1, #legs - 1 do
-        local leg, nextLeg = legs[i], legs[i + 1]
-        local length, nextLength = tonumber(leg.S) or 0, tonumber(nextLeg.S) or 0
-        along = along + math.max(length, 0)
-        -- Both courses use the same departure reference, so their difference is the turn at the fix.
-        local inbound = tonumber(leg.DTK) or tonumber(leg.OZMPU_v)
-        local outbound = tonumber(nextLeg.DTK) or tonumber(nextLeg.OZMPU_v)
-        local turn = inbound and outbound and math.abs((outbound - inbound + 540) % 360 - 180)
-        local distance = math.abs(along - total / 2)
-        if length >= 30 and nextLength >= 30 and turn and turn <= 10 and
-                along >= total * 0.25 and along <= total * 0.75 and distance < bestDistance then
-            best, bestDistance = { leg = i, fork = fork }, distance
-        end
-    end
-    return best
+    return fork_model.chartTransition(plan and plan.Legs, plan and plan.vilka)
 end
 
--- Printed settings follow the suggested reference change; plan geometry is unchanged.
 function M.courseForLeg(plan, index)
-    local leg = plan.Legs[index]
-    if not leg then return nil end
-    local transition = M.forkTransition(plan)
-    if transition and index > transition.leg then
-        return fork_model.arrivalCourse(leg, transition.fork)
-    end
-    return tonumber(leg.DTK) or tonumber(leg.OZMPU_v)
+    return fork_model.chartCourse(plan.Legs[index], index, M.forkTransition(plan))
 end
 
 -- Text tiers, map px (GLOBAL_SCALE 2; 2048 px ≈ the 160 mm tablet window)

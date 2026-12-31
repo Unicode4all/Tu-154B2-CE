@@ -10,7 +10,7 @@ local label_font = sasl.gl.loadFont("Verdana.ttf")
 
 local y               = 0 -- cells fill the row (NVU_LEG_HEIGHT == fieldHeight)
 
-local x_name          = 6
+local x_name          = NVU_LEG_X0
 local x_s             = x_name + nameWidth + spacing
 local x_dtk           = x_s + sWidth + spacing
 local x_dtk_label     = x_dtk + dtkWidth + spacing
@@ -144,6 +144,7 @@ local function computedCell(pos_prop, data_prop, field)
         position = pos_prop,
         data = data_prop,
         inline = true,
+        autoFit = true,
         readOnly = true,
         align = TEXT_ALIGN_RIGHT,
         visible = function()
@@ -162,6 +163,7 @@ components = {
         inputType = "string",
         max_length = 16,
         inline = true,
+        autoFit = true,
     },
     gui_textfield {
         position = pos_s,
@@ -171,6 +173,7 @@ components = {
         inputType = "number",
         max_length = 6,
         inline = true,
+        autoFit = true,
         align = TEXT_ALIGN_RIGHT,
     },
     gui_textfield {
@@ -185,6 +188,7 @@ components = {
         inputType = "string",
         max_length = 6,
         inline = true,
+        autoFit = true,
         align = TEXT_ALIGN_RIGHT,
     },
     -- Soviet NVU variables (computed, shown only when values exist)

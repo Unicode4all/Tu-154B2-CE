@@ -112,12 +112,31 @@ function getAircraftScreenHeading(ac_lat, ac_lon, ac_hdg, center_lat, center_lon
     return heading
 end
 
+-- Project both local bearings separately. Away from the projection origin the
+-- angle between the two screen vectors need not equal magnetic variation.
+function getMapNorthHeadings(ref_lat, ref_lon)
+    local lat, lon = getViewCenterGeo()
+    if not lat then
+        -- The viewport centre can be off the globe in perspective.
+        lat, lon = ref_lat, ref_lon
+    elseif math.abs(lat) == 90 then
+        -- At the pole north is undefined. Approach it along the reference meridian.
+        lat, lon = lat > 0 and 89.99 or -89.99, ref_lon
+    end
+    local variation = getMagVarEast(lat, lon)
+    return getAircraftScreenHeading(lat, lon, 0, ref_lat, ref_lon, 0, 0, 1),
+        getAircraftScreenHeading(lat, lon, variation, ref_lat, ref_lon, 0, 0, 1)
+end
+
 function isProjectionChoiceActive(choice)
     if choice.proj ~= map_view.projection then
         return false
     end
     if choice.proj == "mercator" then
         return true
+    end
+    if choice.proj == "grid" then
+        return map_view.grid_ref == choice.grid_ref
     end
     return map_view.center_mode == choice.center
 end
@@ -199,7 +218,7 @@ function computePerspectiveHorizonRadiusPx(scale)
 end
 
 function applyProjectionChoice(choice)
-    setMapProjection(choice.proj, choice.center)
+    setMapProjection(choice.proj, choice.center, choice.grid_ref)
 end
 
 function getProjectionWidgetRect(x, y, w, h)
@@ -362,7 +381,8 @@ function buildPolarGridCache(center_lat, center_lon, map_center_x, map_center_y,
                 emphasized = parallel_width > GRID_LINE_WIDTH_NORMAL
             })
             -- Label
-            local label_angle = math.rad(center_lon + 90)
+            -- Keep latitude labels on the 90 E meridian as the view rotates.
+            local label_angle = math.rad(90 - center_lon)
             local lx = pole_x + radius_px * math.sin(label_angle)
             local ly = pole_y - radius_px * math.cos(label_angle)
             if lx > x + 5 and lx < x + w - 25 and ly > y + 15 and ly < y + h - 15 then
@@ -516,127 +536,102 @@ function buildEquatorialGridCache(center_lat, center_lon, map_center_x, map_cent
 end
 
 -- MARK: Gnomonic Graticule
--- Build grid cache for "start" gnomonic projection (centered on aircraft)
+-- Build the graticule for route-start gnomonic and rotated Grid views.
 function buildStartGnomonicGridCache(center_lat, center_lon, map_center_x, map_center_y, scale,
                                      approx_deg_range, grid_range_mult, grid_spacing_deg, x, y, w, h)
     local cache = { lines = {}, polylines = {}, labels = {}, circles = {} }
 
     local max_ang_deg = projections.GNOMONIC_MAX_ANGULAR_DIST or 70
     local max_ang_rad = math.rad(max_ang_deg)
-    local lat_limit = math.min(approx_deg_range * grid_range_mult, max_ang_deg)
-    local lon_limit = math.min(approx_deg_range * grid_range_mult, max_ang_deg)
+    -- The inverse gnomonic projection contracts distances. A spherical cap of
+    -- radius half the canvas diagonal / R around the unprojected canvas centre
+    -- therefore covers the whole bake, including its pan margins and rotation.
+    local pan_x, pan_y = map_view.pan_x * scale, map_view.pan_y * scale
+    cache.pan_x, cache.pan_y = pan_x, pan_y
+    local inverse = getReverseProjectionFunc(map_view.projection)
+    local lat, lon = inverse(center_lat, center_lon, map_center_x - pan_x, map_center_y - pan_y,
+        map_center_x, map_center_y, scale)
+    local radius = math.deg(math.sqrt(w*w + h*h) / (2 * scale * EARTH_RADIUS_KM))
+    local south, north = math.max(-90, lat - radius), math.min(90, lat + radius)
+    local span = 180
+    if math.abs(lat) + radius < 90 then
+        span = math.deg(math.asin(math.min(1, math.sin(math.rad(radius)) / math.cos(math.rad(lat)))))
+    end
+    local west, east = lon - span, lon + span
+    local step = grid_spacing_deg
+    local sin0, cos0 = math.sin(math.rad(center_lat)), math.cos(math.rad(center_lat))
+    local edge = math.cos(max_ang_rad)
 
-    function wrapLon(lon)
-        while lon > 180 do lon = lon - 360 end
-        while lon < -180 do lon = lon + 360 end
-        return lon
+    local function project(phi, lambda)
+        return geoToMap(center_lat, center_lon, phi, lambda, map_center_x, map_center_y, scale)
     end
 
-    function withinBoundary(lat, lon)
-        local dist_km = geodesic.haversineDistance(center_lat, center_lon, lat, lon)
-        return (dist_km / EARTH_RADIUS_KM) <= max_ang_rad
+    local function storeCurve(points, width, value, label_index)
+        points.width = width
+        cache.polylines[#cache.polylines + 1] = points
+        local i = label_index or 1
+        local px, py = points[i] + pan_x, points[i + 1] + pan_y
+        if value and px > x + 5 and px < x + w - 30 and py > y + 5 and py < y + h - 20 then
+            cache.labels[#cache.labels + 1] = { x = points[i] + 2, y = points[i + 1] + 2,
+                text = tostring(value), align = TEXT_ALIGN_LEFT }
+        end
     end
 
-    local lat_start = math.max(-85, math.floor((center_lat - lat_limit) / grid_spacing_deg) * grid_spacing_deg)
-    local lat_end = math.min(85, math.ceil((center_lat + lat_limit) / grid_spacing_deg) * grid_spacing_deg)
-    local lon_start = math.floor((center_lon - lon_limit) / grid_spacing_deg) * grid_spacing_deg
-    local lon_end = math.ceil((center_lon + lon_limit) / grid_spacing_deg) * grid_spacing_deg
+    -- Intersect each curve with the actual circular projection boundary.
+    -- cos(distance) = a*cos(t) + b*sin(t) + c. Solve for the visible interval
+    -- and include its exact endpoints, even for arcs grazing the rim.
+    local function visibleArc(a, b, c, origin, lo, hi, emit)
+        local amplitude = math.sqrt(a*a + b*b)
+        if c - amplitude >= edge then return emit(lo, hi) end
+        if c + amplitude <= edge then return end
+        local half = math.deg(math.acos(math.max(-1, math.min(1, (edge - c) / amplitude))))
+        local mid = origin + math.deg(math.atan2(b, a))
+        mid = lo + (mid - lo) % 360
+        for k = -1, 0 do
+            local t = mid + k * 360
+            local first, last = math.max(lo, t - half), math.min(hi, t + half)
+            if first < last then emit(first, last) end
+        end
+    end
 
-    -- Meridians (constant longitude)
-    for lon = lon_start, lon_end, grid_spacing_deg do
-        local sample_lon = wrapLon(lon)
-        local meridian_width = getMeridianLineWidth(sample_lon)
-        local segment = {}
-        local first_px, first_py = nil, nil
-        local num_segments = 24
+    -- Meridians are straight in a gnomonic chart. Include the poles and draw
+    -- the date line just once when the canvas spans all longitudes.
+    local first_lon = math.ceil(west / step) * step
+    for lambda = first_lon, math.min(east, first_lon + 360 - step), step do
+        local meridian = normalizeLongitude180(lambda)
+        visibleArc(cos0 * math.cos(math.rad(lambda - center_lon)), sin0, 0, 0, south, north,
+            function(first, last)
+                local x1, y1 = project(first, lambda)
+                local x2, y2 = project(last, lambda)
+                -- Place the label at the end farther from the pole.
+                local label_index = math.abs(first) <= math.abs(last) and 1 or 3
+                storeCurve({ x1, y1, x2, y2 }, getMeridianLineWidth(meridian), meridian, label_index)
+            end)
+    end
 
-        for i = 0, num_segments do
-            local sample_lat = lat_start + (lat_end - lat_start) * i / num_segments
-            if withinBoundary(sample_lat, sample_lon) then
-                local px, py = geoToMap(center_lat, center_lon, sample_lat, sample_lon,
-                    map_center_x, map_center_y, scale)
-                if px and py and isValidPoint(px, py) then
-                    table.insert(segment, px)
-                    table.insert(segment, py)
-                    if not first_px then first_px, first_py = px, py end
-                else
-                    if #segment >= 4 then
-                        segment.width = meridian_width
-                        table.insert(cache.polylines, segment)
+    -- Subdivide parallels until their projected chord is accurate to half a
+    -- pixel. The angular limit also splits full circles and long arcs.
+    for phi = math.ceil(south / step) * step, north, step do
+        if math.abs(phi) < 90 then
+            visibleArc(cos0 * math.cos(math.rad(phi)), 0, sin0 * math.sin(math.rad(phi)),
+                center_lon, west, east, function(first, last)
+                    local x1, y1 = project(phi, first)
+                    local points = { x1, y1 }
+                    local function append(l, ax, ay, r, bx, by)
+                        local mid = (l + r) / 2
+                        local mx, my = project(phi, mid)
+                        local dx, dy = bx - ax, by - ay
+                        local cross = (mx - ax) * dy - (my - ay) * dx
+                        if r - l > 15 or (r - l > 0.0001 and cross*cross > 0.25 * (dx*dx + dy*dy)) then
+                            append(l, ax, ay, mid, mx, my)
+                            append(mid, mx, my, r, bx, by)
+                        else
+                            points[#points + 1], points[#points + 2] = bx, by
+                        end
                     end
-                    segment = {}
-                end
-            else
-                if #segment >= 4 then
-                    segment.width = meridian_width
-                    table.insert(cache.polylines, segment)
-                end
-                segment = {}
-            end
-        end
-
-        if #segment >= 4 then
-            segment.width = meridian_width
-            table.insert(cache.polylines, segment)
-        end
-
-        if first_px and first_py then
-            local label_lon = sample_lon
-            if first_py > y + 5 and first_py < y + h - 20 and first_px > x + 5 and first_px < x + w - 30 then
-                table.insert(cache.labels,
-                    {
-                        x = first_px + 2,
-                        y = first_py + 2,
-                        text = string.format("%.0f", label_lon),
-                        align =
-                            TEXT_ALIGN_LEFT
-                    })
-            end
-        end
-    end
-
-    -- Parallels (constant latitude)
-    for lat = lat_start, lat_end, grid_spacing_deg do
-        local parallel_width = getParallelLineWidth(lat)
-        local segment = {}
-        local first_px, first_py = nil, nil
-        local num_samples = 32
-
-        for i = 0, num_samples do
-            local sample_lon = wrapLon(lon_start + (lon_end - lon_start) * i / num_samples)
-            if withinBoundary(lat, sample_lon) then
-                local px, py = geoToMap(center_lat, center_lon, lat, sample_lon,
-                    map_center_x, map_center_y, scale)
-                if px and py and isValidPoint(px, py) then
-                    table.insert(segment, px)
-                    table.insert(segment, py)
-                    if not first_px then first_px, first_py = px, py end
-                else
-                    if #segment >= 4 then
-                        segment.width = parallel_width
-                        table.insert(cache.polylines, segment)
-                    end
-                    segment = {}
-                end
-            else
-                if #segment >= 4 then
-                    segment.width = parallel_width
-                    table.insert(cache.polylines, segment)
-                end
-                segment = {}
-            end
-        end
-
-        if #segment >= 4 then
-            segment.width = parallel_width
-            table.insert(cache.polylines, segment)
-        end
-
-        if first_px and first_py then
-            if first_py > y + 15 and first_py < y + h - 15 and first_px > x and first_px < x + w - 40 then
-                table.insert(cache.labels,
-                    { x = first_px + 2, y = first_py + 2, text = string.format("%.0f", lat), align = TEXT_ALIGN_LEFT })
-            end
+                    append(first, x1, y1, last, project(phi, last))
+                    storeCurve(points, getParallelLineWidth(phi), phi)
+                end)
         end
     end
 
@@ -968,39 +963,12 @@ function updateGridCache(center_lat, center_lon, map_center_x, map_center_y, sca
     grid_cache.valid = true
 end
 
-function computeGridRotationDeg()
-    if nvu_route_screen_cache and nvu_route_screen_cache.legs and nvu_route_screen_cache.legs[1] and
-        nvu_route_screen_cache.legs[1].convergence ~= nil then
-        return (nvu_route_screen_cache.legs[1].convergence or 0)
-    end
-    return 0
-end
-
 -- MARK: Cache End
 
 function getMapParams()
-    local pos = get(position)
-    local x, y, w, h = pos[1], pos[2], pos[3], pos[4]
-    local map_x = 5
-    local map_y = 35
-    local map_w = w - 10
-    local map_h = h - 40
+    local map_x, map_y, map_w, map_h = getMapViewportRect()
 
-    local center_lat, center_lon
-    local is_polar = (map_view.center_mode == "polar")
-    if map_view.projection == "mercator" then
-        center_lat = 0
-        center_lon = map_view.eq_rot
-    elseif is_polar then
-        center_lat = 90
-        center_lon = map_view.polar_rot
-    elseif map_view.center_mode == "equatorial" then
-        center_lat = 0
-        center_lon = map_view.eq_rot
-    elseif map_view.center_mode == "start" then
-        center_lat = get(latitude)
-        center_lon = get(longitude)
-    end
+    local center_lat, center_lon = getProjectionReference(map_view.projection, map_view.center_mode, map_view)
 
     local scale = math.min(map_w, map_h) / (2 * map_view.range_km)
     local map_center_x = map_x + map_w / 2
@@ -1034,26 +1002,14 @@ end
 function drawReferenceMeridian(center_lat, center_lon, map_center_x, map_center_y, scale,
                                      pan_offset_px_x, pan_offset_px_y, x, y, w, h)
     if not toolbar_state.toggles.ref_meridian then return end
-    local init_lat
-    local init_lon
-    if nvu_navplan and nvu_navplan.init_pos then
-        init_lat = nvu_navplan.init_pos[1]
-        init_lon = nvu_navplan.init_pos[2]
-    end
-    if (init_lat == nil or init_lon == nil) and normal_fpln then
-        init_lat = normal_fpln.initPosLat or init_lat
-        init_lon = normal_fpln.initPosLon or init_lon
-        if (init_lat == nil or init_lon == nil) and normal_fpln.waypoints and normal_fpln.waypoints[1] then
-            init_lat = normal_fpln.waypoints[1].lat or init_lat
-            init_lon = normal_fpln.waypoints[1].lon or init_lon
-        end
-    end
+    local init_lat, init_lon, variation = getMapReferenceMeridian(map_view)
     if init_lat == nil or init_lon == nil then return end
 
     local proj_func = getProjectionFunc(map_view.projection)
     local len_km = clampMeridianLengthKm(math.max(200, map_view.range_km * 2))
-    local end_lat, end_lon = geodesic.destinationPoint(init_lat, init_lon, 0, len_km)
-    local start_lat, start_lon = geodesic.destinationPoint(init_lat, init_lon, 180, len_km)
+    local bearing = variation or 0
+    local end_lat, end_lon = geodesic.destinationPoint(init_lat, init_lon, bearing, len_km)
+    local start_lat, start_lon = geodesic.destinationPoint(init_lat, init_lon, bearing + 180, len_km)
     if not end_lat or not end_lon or not start_lat or not start_lon then return end
 
     local max_angular_rad = nil

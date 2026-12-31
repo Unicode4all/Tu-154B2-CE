@@ -16,6 +16,7 @@ defineProperty("color", nil)          -- Override background color or nil for th
 -- Table-cell mode: no fill or frame at rest, a subtle fill on hover, the normal focused
 -- input while editing. For editable cells inside data tables (design system 11).
 defineProperty("inline", false)
+defineProperty("autoFit", false) -- Fit the resting value only. Editing uses normal cursor metrics.
 -- Parent-painted fields still use the normal selection, scrolling and caret.
 defineProperty("frameless", false)
 defineProperty("leftInset", 3)
@@ -390,6 +391,21 @@ function draw()
 
     -- Calculate available width for text
     local availableWidth = pos[3] - textX - 3
+
+    if not isEditing and get(autoFit) then
+        fontSize = gui_fitTextSize(font, t_display, fontSize, availableWidth - 1)
+        -- Let SASL anchor the glyphs. A clip at the measured advance can shave
+        -- the final digit off a right-aligned value even in a wide cell.
+        local anchor = get(align)
+        local x = textX
+        if anchor == TEXT_ALIGN_RIGHT then
+            x = x + availableWidth
+        elseif anchor == TEXT_ALIGN_CENTER then
+            x = x + availableWidth / 2
+        end
+        sasl.gl.drawText(font, x, pos[4] / 2 - fontSize / 3, t_display, fontSize, false, false, anchor, textColor)
+        return
+    end
 
     -- Adjust scroll offset when focused to keep cursor visible
     if get(focused) == true then

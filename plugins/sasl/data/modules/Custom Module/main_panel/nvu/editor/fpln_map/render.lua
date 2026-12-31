@@ -27,7 +27,9 @@ local pending_rebuild_reason = ""
 
 function getMapViewportRect()
     local pos = get(position)
-    return 5, 35, pos[3] - 10, pos[4] - 40, pos[3], pos[4]
+    -- The parent already reserves the footer. Keep the same inset on all four sides.
+    local margin = 5
+    return margin, margin, pos[3] - 2 * margin, pos[4] - 2 * margin, pos[3], pos[4]
 end
 
 function resetZoomPreviewState()
@@ -39,14 +41,20 @@ function resetZoomPreviewState()
 end
 
 function buildStaticMapProjectionKey()
+    local start_lat, start_lon = map_view.start_lat, map_view.start_lon
+    if map_view.projection == "gnomonic" and map_view.center_mode == "start" and not start_lat then
+        start_lat, start_lon = getMapRouteOrigin()
+    end
     return table.concat({
         tostring(map_view.projection or ""),
         tostring(map_view.center_mode or ""),
+        tostring(start_lat), tostring(start_lon),
         string.format("%.4f", map_view.polar_rot or 0),
         string.format("%.4f", map_view.eq_rot or 0),
         string.format("%.4f", map_view.persp_lat or 0),
         string.format("%.4f", map_view.persp_lon or 0),
         string.format("%.4f", map_view.persp_alt_km or 0),
+        map_view.projection == "grid" and map_view.grid_ref or "",
         string.format("%.4f", map_view.grid_rot or 0),
     }, ":")
 end
@@ -441,6 +449,8 @@ function getCurrentViewState(center_lat, center_lon, map_center_x, map_center_y,
         center_lat, center_lon, 0, 0, -- Pan offset excluded from projection state
         map_center_x, map_center_y, scale, map_w, map_h, map_view.grid_rot)
     -- Add rotation to view state for cache invalidation
+    -- Even equal rotations can have different reference-line endpoints.
+    if map_view.projection == "grid" then state.grid_ref = map_view.grid_ref end
     state.polar_rotation = map_view.polar_rot
     state.equatorial_rotation = map_view.eq_rot
     state.perspective_center_lat = map_view.persp_lat
@@ -474,25 +484,8 @@ end
 -- the scale must stay pinned to the *viewport* size. Pass the viewport w/h as
 -- scale_w/scale_h in that case; omit them for plain viewport rendering.
 function buildMapRenderContext(x, y, w, h, ac_lat, ac_lon, scale_w, scale_h)
-    local center_lat, center_lon
-    local is_polar = (map_view.center_mode == "polar")
-
-    if map_view.projection == "mercator" then
-        center_lat = 0
-        center_lon = map_view.eq_rot
-    elseif map_view.projection == "perspective" then
-        center_lat = map_view.persp_lat
-        center_lon = map_view.persp_lon
-    elseif is_polar then
-        center_lat = 90
-        center_lon = map_view.polar_rot
-    elseif map_view.center_mode == "equatorial" then
-        center_lat = 0
-        center_lon = map_view.eq_rot
-    else
-        center_lat = ac_lat
-        center_lon = ac_lon
-    end
+    local center_lat, center_lon = getProjectionReference(map_view.projection, map_view.center_mode, map_view, ac_lat, ac_lon)
+    local is_polar = map_view.center_mode == "polar"
 
     local scale = math.min(scale_w or w, scale_h or h) / (2 * map_view.range_km)
     local map_center_x = x + w / 2
@@ -550,7 +543,9 @@ function buildVectorProjectionState(center_lat, center_lon, map_center_x, map_ce
     if proj_type ~= "mercator" then
         view_center_lat = center_lat
         view_center_lon = center_lon
-        lat_range = approx_deg_range * 1.5 + math.abs(pan_deg_y)
+        -- In Grid, even a horizontal pan can move into another latitude band.
+        local pan_extent = proj_type == "grid" and math.sqrt(pan_deg_x^2 + pan_deg_y^2) or math.abs(pan_deg_y)
+        lat_range = approx_deg_range * 1.5 + pan_extent
         lon_range = 360
     else
         view_center_lat = center_lat - pan_deg_y
@@ -618,12 +613,6 @@ function computeStaticMapRefreshRequest(x, y, w, h, waypoints, ac_lat, ac_lon, a
     -- Toggling the grid flags grid_cache stale (ui.lua), so re-enabling it after a view
     -- change rebuilds it here.
     local grid_enabled = toolbar_state.toggles.grid_toggle == true
-
-    if map_view.projection == "grid" then
-        map_view.grid_rot = computeGridRotationDeg()
-    else
-        map_view.grid_rot = 0
-    end
 
     -- Build/render the static content on an enlarged canvas (viewport + margin) so
     -- panning within the margin needs no rebuild. Scale stays pinned to the viewport.
@@ -711,7 +700,7 @@ function computeStaticMapRefreshRequest(x, y, w, h, waypoints, ac_lat, ac_lon, a
         nvu_key = nvu_key,
         nvu_changed = nvu_changed,
         range_km = map_view.range_km,
-        projkey = buildStaticMapProjectionKey(), -- after grid_rot above
+        projkey = buildStaticMapProjectionKey(),
         view_center_lat = view_center_lat,
         view_center_lon = view_center_lon,
         navaid_query_needed = navaid_query_needed,
@@ -1100,15 +1089,13 @@ registerMapLayer({
     draw = renderLayerBase,
 })
 
--- Static map chrome (frame, scale bar, range/rotation text, N/pole indicator, legend)
+-- Static map chrome (frame, scale bar, rotation text, legend)
 -- is screen-space and pan-independent, so it must NOT live in the translated map RT.
 -- Instead it is baked once into its own viewport-sized chrome RT and blitted every
 -- frame; it is only re-rendered when a cheap chrome key changes (range/projection/
 -- rotation/size/language/legend layers). Layout comes from chrome_layout.lua. This removes ~18 drawText + dozens of primitives from the
--- per-frame pan path, leaving just one drawTexture. The pan-varying bits (reset button,
--- "Pan:" readout), the animated busy indicator and the hoverable projection widget stay
--- live in drawLiveMapOverlays.
-
+-- per-frame pan path, leaving just one drawTexture. The compass rose, reset button, busy indicator
+-- and hoverable projection widget stay live in drawLiveMapOverlays.
 function buildChromeKey(w, h)
     return table.concat({
         tostring(w),
@@ -1116,6 +1103,7 @@ function buildChromeKey(w, h)
         string.format("%.3f", map_view.range_km or 0),
         tostring(map_view.projection or ""),
         tostring(map_view.center_mode or ""),
+        tostring(map_view.start_lat), tostring(map_view.start_lon),
         string.format("%.3f", map_view.polar_rot or 0),
         string.format("%.3f", map_view.eq_rot or 0),
         string.format("%.3f", map_view.persp_lat or 0),
@@ -1153,7 +1141,7 @@ function renderChromeContents(w, h)
 
     sasl.gl.drawFrame(x, y, w, h, theme.colors.border)
 
-    -- Bottom-left: scale bar, range above it.
+    -- Bottom-left: scale bar.
     local scale_len_km = getNiceScaleLengthKm(map_view.range_km)
     local scale_len_px = scale_len_km * scale
     local sx, sy = L.scale.x, L.scale.y
@@ -1162,37 +1150,22 @@ function renderChromeContents(w, h)
     sasl.gl.drawLine(sx + scale_len_px, sy - 3, sx + scale_len_px, sy + 3, theme.colors.text)
     drawMapText(font, sx + scale_len_px / 2, sy + 5, formatScaleDistance(scale_len_km), text_size, false, false,
         TEXT_ALIGN_CENTER, theme.colors.text)
-    drawMapText(font, L.range.x, L.range.y, t("map.range", { range = formatMapRangeKm(map_view.range_km) }),
-        text_size, false, false, TEXT_ALIGN_LEFT, theme.colors.label)
 
     -- Bottom-right: projection interaction hint above the projection widget.
     local hint
-    if map_view.projection == "gnomonic" then
-        if map_view.center_mode == "polar" then
-            hint = t("map.hint.rotation", { deg = string.format("%d", math.floor(map_view.polar_rot + 0.5)) })
-        elseif map_view.center_mode == "equatorial" then
-            hint = t("map.hint.rotation", { deg = string.format("%d", math.floor(map_view.eq_rot + 0.5)) })
-        end
-    elseif map_view.projection == "perspective" then
+    if map_view.projection == "perspective" or
+        (map_view.projection == "gnomonic" and map_view.start_lat) then
+        local lat, lon = getProjectionReference(map_view.projection, map_view.center_mode, map_view)
         hint = t("map.hint.view", {
-            lat = string.format("%.1f°%s", math.abs(map_view.persp_lat), map_view.persp_lat >= 0 and "N" or "S"),
-            lon = string.format("%.1f°%s", math.abs(map_view.persp_lon), map_view.persp_lon >= 0 and "E" or "W"),
+            lat = string.format("%.1f°%s", math.abs(lat), lat >= 0 and "N" or "S"),
+            lon = string.format("%.1f°%s", math.abs(lon), lon >= 0 and "E" or "W"),
         })
+    elseif map_view.projection == "gnomonic" and map_view.center_mode ~= "start" then
+        local angle = map_view.center_mode == "polar" and map_view.polar_rot or map_view.eq_rot
+        hint = t("map.hint.rotation", { deg = string.format("%d", math.floor(angle + 0.5)) })
     end
     if hint then
         drawMapText(font, L.hint.x, L.hint.y, hint, CHROME_HINT_SIZE, false, false, TEXT_ALIGN_RIGHT, hint_color)
-    end
-
-    -- Top-centre: north arrow, or the pole badge when the pole is the centre.
-    local nx, ny = L.north.x, L.north.y
-    if map_view.center_mode ~= "polar" then
-        drawMapText(font, nx, ny - 14, t("map.north"), 14, false, false, TEXT_ALIGN_CENTER, theme.colors.text)
-        sasl.gl.drawLine(nx, ny - 20, nx, ny - 30, theme.colors.text)
-        sasl.gl.drawLine(nx, ny - 20, nx - 4, ny - 25, theme.colors.text)
-        sasl.gl.drawLine(nx, ny - 20, nx + 4, ny - 25, theme.colors.text)
-    else
-        drawMapText(font, nx, ny - 12, t("map.pole_center"), text_size, false, false, TEXT_ALIGN_CENTER,
-            { 0.4, 0.8, 1.0, 1.0 })
     end
 
     -- Top-left: legend (the layers panel takes this slot while it is open).
@@ -1246,25 +1219,23 @@ function drawLiveMapOverlays(x, y, w, h, waypoints, ac_lat, ac_lon)
     drawAddWaypointCursorOverlay(x, y, w, h)
     sasl.gl.resetClipArea()
 
-    -- Static chrome (frame, scale, range, rotation text, N/pole indicator, legend) is
+    -- Static chrome (frame, scale, rotation text, legend) is
     -- baked into chrome_rt by updateChromeRenderTarget (in update()); blit it in one call.
     drawChromeRenderTarget(x, y, w, h)
     -- Animated / hover-driven chrome stays live (changes without a chrome-key change).
+    local L = getMapChromeLayout(x, y, w, h)
+    drawNorthRose(L.rose, getMapNorthHeadings(ctx.center_lat, ctx.center_lon))
     drawMapBusyIndicator(x, y, w, h)
     drawToolHint(x, y, w, h)
     drawProjectionWidget(x, y, w, h)
 
-    -- Bottom-left: reset-view button + pan offset, only while panned.
+    -- Bottom-left: reset-view button, only while panned.
     if map_view.pan_x ~= 0 or map_view.pan_y ~= 0 then
-        local L = getMapChromeLayout(x, y, w, h)
         local r = L.reset
         sasl.gl.drawRectangle(r.x, r.y, r.w, r.h, { 0.2, 0.3, 0.4, 0.9 })
         sasl.gl.drawFrame(r.x, r.y, r.w, r.h, theme.colors.border)
         drawMapText(font, r.x + r.w / 2, r.y + 4, t("map.reset_view"), CHROME_TEXT_SIZE, false, false,
             TEXT_ALIGN_CENTER, theme.colors.text)
-        drawMapText(font, L.pan_text.x, L.pan_text.y,
-            t("map.pan_offset", { x = string.format("%.0f", map_view.pan_x), y = string.format("%.0f", map_view.pan_y) }),
-            CHROME_HINT_SIZE, false, false, TEXT_ALIGN_LEFT, { 0.7, 0.7, 0.5, 1 })
     end
 end
 
@@ -1275,6 +1246,15 @@ function beginLayerBake(id, projkey, ac_lat, ac_lon)
     local L = map_layers[id]
     L.bake_ctx = buildMapRenderContext(0, 0, map_rt_state.width, map_rt_state.height,
         ac_lat, ac_lon, map_rt_state.view_w, map_rt_state.view_h)
+    -- Pan drift can recenter the base bake without running the projection worker.
+    -- Rebuild a canvas-bounded graticule only when the bake actually moves.
+    local ctx = L.bake_ctx
+    if id == "base" and toolbar_state.toggles.grid_toggle and grid_cache.pan_x and
+        (grid_cache.pan_x ~= ctx.pan_offset_px_x or grid_cache.pan_y ~= ctx.pan_offset_px_y) then
+        local approx, mult, spacing = computeGridParams()
+        updateGridCache(ctx.center_lat, ctx.center_lon, ctx.map_center_x, ctx.map_center_y, ctx.scale,
+            approx, mult, spacing, ctx.x, ctx.y, ctx.w, ctx.h)
+    end
     L.bake_active = true
     L.bake_step = 0
     L.bake_pan_x = map_view.pan_x

@@ -36,6 +36,42 @@ function M.arrivalCourse(leg, fork)
     return M.normalize(departure + numeric_fork)
 end
 
+-- FPLN and the PA-3 strip suggest the same near-straight waypoint, allowing
+-- 20-30 km for preparation (РЛЭ 4.203-4.204). Mid-route is a chart heuristic.
+-- This does not determine the return point or trigger a live gyro change.
+function M.chartTransition(legs, value)
+    local fork = M.validFork(value)
+    if not fork or not legs then return nil end
+    local total = 0
+    for _, leg in ipairs(legs) do total = total + math.max(tonumber(leg.S) or 0, 0) end
+    if total <= 0 then return nil end
+    local along, best, bestDistance = 0, nil, math.huge
+    for i = 1, #legs - 1 do
+        local leg, nextLeg = legs[i], legs[i + 1]
+        local length, nextLength = tonumber(leg.S) or 0, tonumber(nextLeg.S) or 0
+        along = along + math.max(length, 0)
+        -- Both courses use the same departure reference, so their difference is the turn at the fix.
+        local inbound = tonumber(leg.DTK) or tonumber(leg.OZMPU_v)
+        local outbound = tonumber(nextLeg.DTK) or tonumber(nextLeg.OZMPU_v)
+        local turn = inbound and outbound and math.abs((outbound - inbound + 540) % 360 - 180)
+        local distance = math.abs(along - total / 2)
+        if length >= 30 and nextLength >= 30 and turn and turn <= 10 and
+                along >= total * 0.25 and along <= total * 0.75 and distance < bestDistance then
+            best, bestDistance = { leg = i, fork = fork }, distance
+        end
+    end
+    return best
+end
+
+-- The inbound leg ends on the old reference. Only the outbound setting changes.
+function M.chartCourse(leg, index, transition)
+    if not leg then return nil end
+    if transition and index > transition.leg then
+        return M.arrivalCourse(leg, transition.fork)
+    end
+    return tonumber(leg.DTK) or tonumber(leg.OZMPU_v)
+end
+
 function M.courseForMode(leg, fork, reference_mode)
     if leg and leg.reference_resolved then
         local resolved = tonumber(leg.DTK)

@@ -253,7 +253,20 @@ toolbar_icon_funcs["protractor"]    = function(cx, cy, r, color)
     sasl.gl.drawLine(cx - rr, cy, cx - rr + r * 0.3, cy, color)
 end
 
+-- White alpha masks in projections.png, indexed independently of button order.
+local projectionIconCell = { mercator = 0, equatorial = 1, polar = 2, perspective = 3, start = 4, grid = 5 }
+
 function drawProjectionIcon(icon_id, cx, cy, r, color)
+    local strip = toolbar_icon_textures.projections
+    local cell = projectionIconCell[icon_id]
+    if strip and cell then
+        local size = 16
+        sasl.gl.drawTexturePart(strip, cx - size / 2, cy - size / 2, size, size,
+            cell * size, 0, size, size, color)
+        return
+    end
+
+    -- Vector fallback if the texture is unavailable.
     if icon_id == "mercator" then
         local w = r * 1.0
         local h = r * 0.75
@@ -486,14 +499,9 @@ function drawToolbar(x, y, w, h)
 end
 
 function hitTestProjectionWidget(mx, my, x, y, w, h)
-    local seg_x = x + proj_widget.pad
-    local seg_y = y + proj_widget.pad
-    proj_widget.state.rects = {}
-    for i, _ in ipairs(proj_widget.choices) do
-        local bx = seg_x + (i - 1) * (proj_widget.seg_w + proj_widget.gap)
-        local by = seg_y
-        proj_widget.state.rects[i] = { x = bx, y = by, w = proj_widget.seg_w, h = proj_widget.seg_h }
-        if mx >= bx and mx <= bx + proj_widget.seg_w and my >= by and my <= by + proj_widget.seg_h then
+    local dx, dy = mx - x, my - y
+    for i, r in ipairs(proj_widget.state.rects) do
+        if dx >= r.x and dx <= r.x + r.w and dy >= r.y and dy <= r.y + r.h then
             return i
         end
     end
@@ -505,22 +513,24 @@ function drawProjectionWidget(x, y, w, h)
     sasl.gl.drawRectangle(wx, wy, ww, wh, proj_widget.colors.bg)
     sasl.gl.drawFrame(wx, wy, ww, wh, proj_widget.colors.border)
 
-    local seg_x = wx + proj_widget.pad
-    local seg_y = wy + proj_widget.pad
     for i, choice in ipairs(proj_widget.choices) do
-        local bx = seg_x + (i - 1) * (proj_widget.seg_w + proj_widget.gap)
-        local by = seg_y
+        local r = proj_widget.state.rects[i]
+        local bx, by = wx + r.x, wy + r.y
         local is_active = isProjectionChoiceActive(choice)
         local is_hover = (proj_widget.state.hovered_index == i)
         if is_active then
-            sasl.gl.drawRectangle(bx, by, proj_widget.seg_w, proj_widget.seg_h, proj_widget.colors.active)
+            sasl.gl.drawRectangle(bx, by, r.w, r.h, proj_widget.colors.active)
         elseif is_hover then
-            sasl.gl.drawRectangle(bx, by, proj_widget.seg_w, proj_widget.seg_h, proj_widget.colors.hover)
+            sasl.gl.drawRectangle(bx, by, r.w, r.h, proj_widget.colors.hover)
         end
         local icon_color = is_active and proj_widget.colors.active_icon or proj_widget.colors.icon
         local cx = bx + proj_widget.seg_w / 2
-        local cy = by + proj_widget.seg_h / 2
-        drawProjectionIcon(choice.icon, cx, cy, proj_widget.seg_h * 0.35, icon_color)
+        local cy = by + r.h / 2
+        drawProjectionIcon(choice.icon, cx, cy, r.h * 0.35, icon_color)
+        if choice.grid_ref then
+            drawMapText(font, bx + (proj_widget.seg_w + r.w) / 2 - 1, cy - 4,
+                choice.grid_ref:upper(), 7, false, false, TEXT_ALIGN_CENTER, icon_color)
+        end
     end
 
     -- Tooltip: title + wrapped description, stacked above the hint line so it never

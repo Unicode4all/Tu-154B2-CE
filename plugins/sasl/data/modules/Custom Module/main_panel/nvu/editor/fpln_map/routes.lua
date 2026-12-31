@@ -5,7 +5,7 @@
 -- The route overlays, each its own toggleable layer (config.route_layers):
 --   fpln_route      - the normal flight plan (normal_fpln.waypoints), great-circle arcs.
 --   nvu_route       - the NVU/Doppler leg plan (nvu_navplan.Legs), S/Z leg geometry, drawn
---                     chart-style: ППМ rings with names, ОЗМПУв above / S below each leg.
+--                     chart-style: ППМ rings, ОЗМПУв / ОЗМПУп above and S below each leg.
 --   nvu_construction - meridians, σ arcs and calculation boxes on the NVU route (debug, off).
 --   procedure_route - SID/STAR/approach legs (+ optional missed-approach).
 --   aircraft        - the live ownship symbol.
@@ -17,6 +17,8 @@
 
 
 --endregion
+
+local fork_model = request("main_panel/nvu/vn/vn_fork_model.lua")
 
 -- DME-arc endpoint labels are collected during procedure leg rendering and drawn
 -- on top afterwards so they are not overpainted by later polylines. File-local
@@ -102,19 +104,22 @@ function buildNVURouteKey(legs, init_pos)
         return ""
     end
     local parts = {}
+    local plan = nvu_navplan or {}
+    parts[#parts + 1] = string.format("%s:%s:%s:%s:%s:%s", tostring(plan.vilka), tostring(plan.total_sigma),
+        tostring(plan.magvar_departure), tostring(plan.magvar_arrival), tostring(plan.calcMode), tostring(legs[#legs].sigma))
     if init_pos and init_pos[1] and init_pos[2] then
         parts[#parts + 1] = string.format("init:%.6f:%.6f", init_pos[1], init_pos[2])
     end
     for i, leg in ipairs(legs) do
         local s_val = tonumber(leg.S) or 0
         local z_val = tonumber(leg.Z) or 0
-        local dtk_val = tonumber(leg.DTK) or 0
-        parts[#parts + 1] = string.format("%d:%s:%.3f:%.3f:%.3f:%.6f:%.6f:%.6f:%.6f",
+        parts[#parts + 1] = string.format("%d:%s:%.3f:%.3f:%s:%s:%s:%s:%s:%s:%.6f:%.6f:%.6f:%.6f",
             i,
             tostring(leg.NAME or ""),
             s_val,
             z_val,
-            dtk_val,
+            tostring(leg.DTK), tostring(leg.OZMPU_v), tostring(leg.OZMPU_p),
+            tostring(leg.prefix_sigma), tostring(leg.suffix_sigma), tostring(leg.calcMode),
             leg.startLat or 0,
             leg.startLon or 0,
             leg.endLat or 0,
@@ -124,22 +129,13 @@ function buildNVURouteKey(legs, init_pos)
 end
 
 function resolveNVURouteStart(legs, ac_lat, ac_lon)
-    if nvu_navplan and nvu_navplan.init_pos and nvu_navplan.init_pos[1] and nvu_navplan.init_pos[2] then
-        return nvu_navplan.init_pos[1], nvu_navplan.init_pos[2]
-    end
-    if legs and legs[1] and legs[1].startLat and legs[1].startLon then
-        return legs[1].startLat, legs[1].startLon
-    end
-    if normal_fpln and normal_fpln.waypoints and normal_fpln.waypoints[1] then
-        local wp = normal_fpln.waypoints[1]
-        if wp.lat and wp.lon then
-            return wp.lat, wp.lon
-        end
-    end
+    local lat, lon = getMapRouteOrigin(legs)
+    if lat then return lat, lon end
     return ac_lat, ac_lon
 end
 
 function updateNVURouteCache(legs, center_lat, center_lon, map_center_x, map_center_y, scale, ac_lat, ac_lon)
+    nvu_route_screen_cache.transition = nil
     if not legs or #legs == 0 then
         nvu_route_screen_cache.valid = true
         nvu_route_screen_cache.leg_count = 0
@@ -155,17 +151,17 @@ function updateNVURouteCache(legs, center_lat, center_lon, map_center_x, map_cen
         return
     end
 
-    local route_calc_mode = nvu_navplan and nvu_navplan.calcMode or nil
-    -- Use getMagVarEast directly without magvar_sign multiplication
-    -- This matches how DTK was computed in editor_tab_fpln.lua (both use inverted magvar)
+    local plan = nvu_navplan or {}
+    local route_calc_mode = plan.calcMode
+    local transition = fork_model.chartTransition(legs, plan.vilka)
+    -- S/Z reconstruction always uses the original DTK and origin. Changing both
+    -- gyro and course by the fork must not rotate the geographic path.
     local initMagVar = getMagVarEast(startLat, startLon)
     local e_prev = 0
 
     nvu_route_screen_cache.legs = {}
     nvu_route_screen_cache.leg_count = #legs
-    -- Store grid origin (route start) for convergence calculations
-    nvu_route_screen_cache.grid_origin_lat = startLat
-    nvu_route_screen_cache.grid_origin_lon = startLon
+    nvu_route_screen_cache.transition = transition
 
     local currentLat, currentLon = startLat, startLon
     -- Separate tracking for grid route (no convergence correction)
@@ -174,22 +170,17 @@ function updateNVURouteCache(legs, center_lat, center_lon, map_center_x, map_cen
     for i, leg in ipairs(legs) do
         local endLat, endLon, true_track
         local sLat, sLon
-        local grid_bearing, convergence, ipu
+        local ipu
         local leg_mode = leg.calcMode or route_calc_mode
         local e_prev_used = e_prev
         local e_prev_next = e_prev
 
         if leg.endLat and leg.endLon then
             endLat, endLon = leg.endLat, leg.endLon
-            --sasl.logDebug("leg calcMode: " .. leg_mode)
             if leg_mode == "xnvu" then
                 true_track = calcBearing(currentLat, currentLon, endLat, endLon)
                 e_prev_next = calcNVUConvergenceE(startLat, startLon, endLat, endLon)
                 e_prev = e_prev_next
-            else
-                convergence = grid_convergence(startLat, startLon, currentLat, currentLon)
-                grid_bearing = (tonumber(leg.DTK) or 0) - initMagVar
-                true_track = grid_bearing + convergence
             end
         else
             if leg_mode == "xnvu" then
@@ -197,7 +188,7 @@ function updateNVURouteCache(legs, center_lat, center_lon, map_center_x, map_cen
                     leg, currentLat, currentLon, startLat, startLon, initMagVar, e_prev)
                 e_prev_next = e_prev
             else
-                endLat, endLon, true_track, sLat, sLon, grid_bearing, convergence = computeNVULegEndpoint(
+                endLat, endLon, true_track, sLat, sLon = computeNVULegEndpoint(
                     leg, currentLat, currentLon, startLat, startLon, initMagVar)
             end
         end
@@ -227,7 +218,11 @@ function updateNVURouteCache(legs, center_lat, center_lon, map_center_x, map_cen
             end
 
             if start_px and start_py and end_px and end_py then
+                local arrival = transition ~= nil and i > transition.leg
+                local course = fork_model.chartCourse(leg, i, transition)
                 local leg_entry = {
+                    index = i,
+                    arrival = arrival,
                     start_px = start_px,
                     start_py = start_py,
                     end_px = end_px,
@@ -242,17 +237,13 @@ function updateNVURouteCache(legs, center_lat, center_lon, map_center_x, map_cen
                     end_lon = endLon,
                     calc_mode = leg_mode,
                     name = tostring(leg.NAME or ""),
-                    dtk = tonumber(leg.DTK) or 0,
+                    dtk = course or 0,
                     s_km = tonumber(leg.S) or 0,
                     z_km = tonumber(leg.Z) or 0,
-                    true_track = true_track or 0,
-                    grid_bearing = grid_bearing,
-                    convergence = convergence,
-                    sigma = tonumber(leg.sigma),
+                    true_track = true_track,
                     prefix_sigma = tonumber(leg.prefix_sigma),
                     suffix_sigma = tonumber(leg.suffix_sigma),
                     ipu = ipu,
-                    init_magvar = initMagVar,
                     e_prev_used = e_prev_used,
                     e_prev_next = e_prev_next,
                     screen_points = {}
@@ -355,7 +346,8 @@ function updateNVURouteCache(legs, center_lat, center_lon, map_center_x, map_cen
                     end
                 end
 
-                nvu_route_screen_cache.legs[i] = leg_entry
+                -- A clipped departure must not hide projected arrival legs from ipairs.
+                table.insert(nvu_route_screen_cache.legs, leg_entry)
             end
 
             currentLat, currentLon = endLat, endLon
@@ -364,6 +356,29 @@ function updateNVURouteCache(legs, center_lat, center_lon, map_center_x, map_cen
         end
     end
 
+    -- The arrival grid has zero convergence at destination. Its signed offset
+    -- at a leg start is minus the remaining sum of sigma (including that leg).
+    local arr_magvar = transition and (tonumber(plan.magvar_arrival) or getMagVarEast(currentLat, currentLon))
+    for _, entry in ipairs(nvu_route_screen_cache.legs) do
+        if entry.arrival then
+            entry.ref_magvar = arr_magvar
+            entry.convergence = entry.suffix_sigma and -entry.suffix_sigma
+                or grid_convergence(currentLat, currentLon, entry.start_lat, entry.start_lon)
+        else
+            entry.ref_magvar = tonumber(plan.magvar_departure) or initMagVar
+            entry.convergence = entry.prefix_sigma
+                or grid_convergence(startLat, startLon, entry.start_lat, entry.start_lon)
+        end
+        if entry.calc_mode ~= "xnvu" then
+            entry.grid_bearing = entry.true_track and (entry.true_track - entry.convergence) % 360
+                or (entry.dtk + entry.ref_magvar) % 360
+            entry.true_track = entry.true_track or (entry.grid_bearing + entry.convergence) % 360
+        end
+    end
+    local last = legs[#legs]
+    local prefix, sigma = tonumber(last.prefix_sigma), tonumber(last.sigma)
+    nvu_route_screen_cache.end_sigma = transition and 0 or (prefix and sigma and prefix + sigma) or tonumber(plan.total_sigma)
+        or grid_convergence(startLat, startLon, currentLat, currentLon)
     nvu_route_screen_cache.valid = true
 end
 
@@ -910,7 +925,13 @@ function renderNVURouteCache(pan_offset_px_x, pan_offset_px_y, font, proj_type, 
         return
     end
 
-    local COLOR_NVU_ROUTE = NVU_ROUTE_COLOR
+    -- Keep both portions magenta. A lighter stroke identifies the arrival
+    -- reference even at ranges where only bare course numbers fit.
+    local function routeColor(leg)
+        return leg.arrival and NVU_LABEL_COLOR or NVU_ROUTE_COLOR
+    end
+    local dep_prefix = _G.t and _G.t("nvu.label.ozmpu_v") or "ОЗМПУв"
+    local arr_prefix = _G.t and _G.t("nvu.label.ozmpu_p") or "ОЗМПУп"
     local COLOR_NVU_TEXT = { 1.0, 0.62, 0.96, 0.95 }
     local COLOR_NVU_ARC = { 1.0, 0.4, 1.0, 0.6 }
     local COLOR_NVU_INTERMEDIATE = { 1.0, 0.5, 1.0, 0.6 }
@@ -1092,21 +1113,13 @@ function renderNVURouteCache(pan_offset_px_x, pan_offset_px_y, font, proj_type, 
     end
 
     local function drawSteerpointMeridians()
-        local origin_lat = nvu_route_screen_cache.grid_origin_lat
-        local origin_lon = nvu_route_screen_cache.grid_origin_lon
-        if not origin_lat or not origin_lon then return end
-
         local meridian_len_km = clampMeridianLengthKm(math.max(30, map_view.range_km * 1))
 
         local sigma_arc_km = angle_dist_km * 0.35
 
-        local function drawAt(lat, lon, sigma_val)
+        local function drawAt(lat, lon, convergence)
             if not lat or not lon then return end
             drawLabeledMeridian(lat, lon, 0, COLOR_NVU_MERIDIAN, meridian_len_km, "N")
-            local convergence = sigma_val
-            if convergence == nil then
-                convergence = grid_convergence(origin_lat, origin_lon, lat, lon)
-            end
             if convergence ~= nil then
                 local grid_north = convergence
                 drawLabeledMeridian(lat, lon, grid_north, COLOR_NVU_REF_MERIDIAN, meridian_len_km, "Grid")
@@ -1116,18 +1129,12 @@ function renderNVURouteCache(pan_offset_px_x, pan_offset_px_y, font, proj_type, 
         end
 
         for _, leg in ipairs(nvu_route_screen_cache.legs) do
-            drawAt(leg.start_lat, leg.start_lon, leg.prefix_sigma)
+            drawAt(leg.start_lat, leg.start_lon, leg.convergence)
         end
 
         local last_leg = nvu_route_screen_cache.legs[#nvu_route_screen_cache.legs]
-        if last_leg then
-            local end_sigma = nil
-            if last_leg.prefix_sigma ~= nil and last_leg.sigma ~= nil then
-                end_sigma = last_leg.prefix_sigma + last_leg.sigma
-            elseif nvu_navplan and nvu_navplan.total_sigma ~= nil then
-                end_sigma = tonumber(nvu_navplan.total_sigma)
-            end
-            drawAt(last_leg.end_lat, last_leg.end_lon, end_sigma)
+        if last_leg and last_leg.index == nvu_route_screen_cache.leg_count then
+            drawAt(last_leg.end_lat, last_leg.end_lon, nvu_route_screen_cache.end_sigma)
         end
     end
 
@@ -1144,24 +1151,29 @@ function renderNVURouteCache(pan_offset_px_x, pan_offset_px_y, font, proj_type, 
         return px >= (x - margin) and px <= (x + w + margin) and py >= (y - margin) and py <= (y + h + margin)
     end
 
-    -- NVU leg segments (orthodromic, the actual geographic route) as one cased stroke,
-    -- below the markers and labels drawn after it.
-    beginRouteStroke(COLOR_NVU_ROUTE, NVU_ROUTE_LINE_WIDTH)
+    -- Batch a cased stroke for each reference, joined at the fork waypoint.
+    local stroke_color
     for _, leg in ipairs(legs) do
+        local color = routeColor(leg)
+        if stroke_color ~= color then
+            if stroke_color then endRouteStroke() end
+            beginRouteStroke(color, NVU_ROUTE_LINE_WIDTH)
+            stroke_color = color
+        end
         if leg.start_px and leg.start_py and leg.end_px and leg.end_py then
             if (proj_type == "mercator" or proj_type == "perspective") and leg.screen_points and #leg.screen_points >= 2 then
                 local offset_points = {}
                 for _, pt in ipairs(leg.screen_points) do
                     table.insert(offset_points, { x = pt.x + pan_offset_px_x, y = pt.y + pan_offset_px_y })
                 end
-                drawCasedCurve(offset_points, COLOR_NVU_ROUTE, NVU_ROUTE_LINE_WIDTH)
+                drawCasedCurve(offset_points, color, NVU_ROUTE_LINE_WIDTH)
             else
                 addRouteStrokeSegment(leg.start_px + pan_offset_px_x, leg.start_py + pan_offset_px_y,
                     leg.end_px + pan_offset_px_x, leg.end_py + pan_offset_px_y)
             end
         end
     end
-    endRouteStroke()
+    if stroke_color then endRouteStroke() end
 
     -- Screen geometry per leg: endpoints, chord length, and the point the leg labels hang
     -- from with the unit direction there (the local tangent of a curved great-circle leg).
@@ -1189,14 +1201,14 @@ function renderNVURouteCache(pan_offset_px_x, pan_offset_px_y, font, proj_type, 
 
     -- Direction chevron on the line at each leg's label point.
     local chevron = 5
-    for _, g in ipairs(geo) do
+    for i, g in ipairs(geo) do
         if g.len > 40 and onScreen(g.mx, g.my) then
             local nx, ny = -g.uy, g.ux
             local tip_x, tip_y = g.mx + g.ux * chevron * 0.6, g.my + g.uy * chevron * 0.6
             local bx, by = tip_x - g.ux * chevron, tip_y - g.uy * chevron
             for pass = 1, 2 do
                 local width = pass == 1 and NVU_ROUTE_LINE_WIDTH + ROUTE_CASING_WIDTH * 2 or NVU_ROUTE_LINE_WIDTH
-                local color = pass == 1 and MAP_HALO_COLOR or COLOR_NVU_ROUTE
+                local color = pass == 1 and MAP_HALO_COLOR or routeColor(legs[i])
                 sasl.gl.drawWideLine(bx + nx * chevron, by + ny * chevron, tip_x, tip_y, width, color)
                 sasl.gl.drawWideLine(bx - nx * chevron, by - ny * chevron, tip_x, tip_y, width, color)
             end
@@ -1207,7 +1219,6 @@ function renderNVURouteCache(pan_offset_px_x, pan_offset_px_y, font, proj_type, 
     -- when the leg has a lateral offset) below, laid along the leg and kept upright.
     -- A leg too short for the full text falls back to bare numbers, then to nothing.
     local leg_px = NVU_LEG_LABEL_SIZE * 1.5
-    local ozmpu_prefix = _G.t and _G.t("nvu.label.ozmpu_v") or "ОЗМПУв"
     local km = _G.t and _G.t("map.unit.km") or "км"
     local clear = 2 * (NVU_PPM_RADIUS + 6)
     local function fits(g, top, bottom)
@@ -1222,7 +1233,7 @@ function renderNVURouteCache(pan_offset_px_x, pan_offset_px_y, font, proj_type, 
             local s_val = math.abs(leg.s_km or 0)
             local z_val = leg.z_km or 0
             local z_text = math.abs(z_val) > 0.05 and string.format("  Z %+.1f", z_val) or ""
-            local top = string.format("%s %05.1f°", ozmpu_prefix, dtk)
+            local top = string.format("%s %05.1f°", leg.arrival and arr_prefix or dep_prefix, dtk)
             local bottom = string.format("S %.1f %s%s", s_val, km, z_text)
             if not fits(g, top, bottom) then
                 top = string.format("%05.1f°", dtk)
@@ -1257,30 +1268,34 @@ function renderNVURouteCache(pan_offset_px_x, pan_offset_px_y, font, proj_type, 
     end
 
     local points = {}
+    local transition = nvu_route_screen_cache.transition
     for i, g in ipairs(geo) do
-        local from, to = legEndpointNames(legs[i].name)
-        if i == 1 then
-            points[1] = { x = g.sx, y = g.sy, name = from }
-        elseif not points[i].name then
-            points[i].name = from
+        local leg = legs[i]
+        local from, to = legEndpointNames(leg.name)
+        local start = points[#points]
+        if not start or start.index ~= leg.index then
+            start = { x = g.sx, y = g.sy, index = leg.index }
+            points[#points + 1] = start
         end
-        points[i + 1] = { x = g.ex, y = g.ey, name = to }
+        start.name, start.dout, start.color = start.name or from, g, routeColor(leg)
+        points[#points + 1] = { x = g.ex, y = g.ey, name = to, index = leg.index + 1,
+            din = g, color = routeColor(leg) }
     end
 
     local ppm_px = NVU_PPM_LABEL_SIZE * 1.5
     local r = NVU_PPM_RADIUS
-    for i, p in ipairs(points) do
+    for _, p in ipairs(points) do
         if onScreen(p.x, p.y) then
-            local terminal = i == 1 or i == #points
+            local terminal = p.index == 1 or p.index == nvu_route_screen_cache.leg_count + 1
+            local fork_point = transition and p.index == transition.leg + 1
             sasl.gl.drawCircle(p.x, p.y, r + 1 + ROUTE_CASING_WIDTH, true, MAP_HALO_COLOR)
-            sasl.gl.drawCircle(p.x, p.y, r + 1, true, COLOR_NVU_ROUTE)
+            sasl.gl.drawCircle(p.x, p.y, r + 1, true, p.color)
             sasl.gl.drawCircle(p.x, p.y, r - 1, true, MAP_BACKGROUND_COLOR)
             if terminal then
-                sasl.gl.drawCircle(p.x, p.y, 2, true, COLOR_NVU_ROUTE)
+                sasl.gl.drawCircle(p.x, p.y, 2, true, p.color)
             end
 
-            local din = geo[i - 1]
-            local dout = geo[i]
+            local din, dout = p.din, p.dout
             local lx, ly
             if din and dout then
                 lx, ly = din.cx - dout.cx, din.cy - dout.cy
@@ -1296,8 +1311,8 @@ function renderNVURouteCache(pan_offset_px_x, pan_offset_px_y, font, proj_type, 
                 lx, ly = din.cx, din.cy
             end
 
-            local label = p.name or tostring(i - 1)
-            local off = r + 5
+            local label = p.name or tostring(p.index - 1)
+            local off = r + (fork_point and 9 or 5)
             local align = TEXT_ALIGN_CENTER
             if lx > 0.3 then
                 align = TEXT_ALIGN_LEFT
@@ -1306,6 +1321,22 @@ function renderNVURouteCache(pan_offset_px_x, pan_offset_px_y, font, proj_type, 
             end
             drawMapLabel(font, p.x + lx * off, p.y + ly * off - ppm_px * 0.35 + ly * ppm_px * 0.5, label,
                 NVU_PPM_LABEL_SIZE, true, false, align, NVU_LABEL_COLOR)
+            if fork_point then
+                -- Lead the signed fork away from the waypoint name and course labels.
+                local dir = dout or din
+                local nx, ny = -dir.cy, dir.cx
+                if nx * lx + ny * ly > 0 then nx, ny = -nx, -ny end
+                local tx, ty = p.x + nx * 36, p.y + ny * 36
+                local side = nx > 0.3 and TEXT_ALIGN_LEFT or (nx < -0.3 and TEXT_ALIGN_RIGHT or TEXT_ALIGN_CENTER)
+                local caption = _G.t and _G.t("nvu.label.vilka") or "Вилка"
+                sasl.gl.drawCircle(p.x, p.y, r + 4, false, NVU_LABEL_COLOR)
+                local ax, ay = p.x + nx * (r + 4), p.y + ny * (r + 4)
+                sasl.gl.drawWideLine(ax, ay, tx, ty, 3.5, MAP_HALO_COLOR)
+                sasl.gl.drawWideLine(ax, ay, tx, ty, 1.5, NVU_LABEL_COLOR)
+                drawMapLabel(font, tx + nx * 5, ty + ny * 9 - ppm_px * 0.35,
+                    string.format("%s %+.2f°", caption, transition.fork), NVU_PPM_LABEL_SIZE, true, false,
+                    side, NVU_LABEL_COLOR)
+            end
         end
     end
 
@@ -1318,6 +1349,7 @@ function renderNVURouteCache(pan_offset_px_x, pan_offset_px_y, font, proj_type, 
                 local lines = {}
                 local mode = leg.calc_mode or "std"
                 lines[#lines + 1] = string.format("Mode %s", mode)
+                lines[#lines + 1] = string.format("%s %05.1f°", leg.arrival and arr_prefix or dep_prefix, leg.dtk % 360)
                 if mode == "xnvu" then
                     if leg.ipu then
                         lines[#lines + 1] = string.format("IPU %.1f°", leg.ipu)
@@ -1330,7 +1362,7 @@ function renderNVURouteCache(pan_offset_px_x, pan_offset_px_y, font, proj_type, 
                     lines[#lines + 1] = string.format("Conv %.2f°", leg.convergence or 0)
                     lines[#lines + 1] = string.format("TT %.1f°", leg.true_track or 0)
                 end
-                lines[#lines + 1] = string.format("MagVar %.1f°", leg.init_magvar or 0)
+                lines[#lines + 1] = string.format("MagVar %.1f°", leg.ref_magvar or 0)
 
                 local text_x = sx + rose_radius + 10
                 local text_y = sy + rose_radius + 6

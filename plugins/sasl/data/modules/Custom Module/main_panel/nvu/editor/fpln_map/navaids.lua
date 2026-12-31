@@ -405,7 +405,7 @@ function buildNavaidScreenCacheProgressive(center_lat, center_lon, map_center_x,
         end
     end
 
-    if USE_NATIVE_NAVAID_SCREEN_CACHE and native_navaid_index_ready and t154_gis_native and
+    if USE_NATIVE_NAVAID_SCREEN_CACHE and not needsGridRotationFallback() and native_navaid_index_ready and t154_gis_native and
         t154_gis_native.buildNavaidScreenCache and #enabled_types > 0 then
         local viewport = type(currentViewport) == "table" and currentViewport or computeViewport(center_lat, center_lon, range_km)
         local native_view = buildNativeGISView(center_lat, center_lon, map_center_x, map_center_y, scale,

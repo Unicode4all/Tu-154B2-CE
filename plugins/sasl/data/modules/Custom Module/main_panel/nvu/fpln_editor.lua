@@ -544,41 +544,38 @@ defineProperty("vn_state", globalPropertyi("tu154b2/custom/nvu/vn/state"))
 -- Content area dimensions for tab components
 local tabContentHeight = contentHeight
 local tabContentY = FOOTER_HEIGHT
-local DOCK_WIDTH = 430
+local DOCK_WIDTH = 442
 local DOCK_GAP = 12
-local DOCK_RIGHT_PAD = 12
-local DOCK_HEIGHT = tabContentHeight
+local DOCK_BOTTOM = FOOTER_HEIGHT + 1 -- leave the footer divider clear
+local DOCK_HEIGHT = init_h - HEADER_HEIGHT - DOCK_BOTTOM
 local ROUTE_PANEL_HEIGHT = math.floor(DOCK_HEIGHT * 0.45)
 local NVU_PANEL_HEIGHT = DOCK_HEIGHT - ROUTE_PANEL_HEIGHT - DOCK_GAP
 local theme = getTheme()
 local PANEL_TITLE_HEIGHT = theme.titleBarHeight or 20
-local TAB_BAR_PAD_X = 24
-local TAB_BAR_Y = init_h - HEADER_HEIGHT + 6
-local TAB_HEIGHT = 32
-local TAB_GAP = 12
+local TAB_BAR_Y = init_h - HEADER_HEIGHT
 local TAB_MAP_WIDTH = 112
 local TAB_PA3_WIDTH = 152
 local TAB_VN_WIDTH = 134
 
 pos_background = createProperty({ 0, 0, init_w, init_h })
-pos_tab_map = createProperty({ TAB_BAR_PAD_X, TAB_BAR_Y, TAB_MAP_WIDTH, TAB_HEIGHT })
-pos_tab_pa3 = createProperty({ TAB_BAR_PAD_X + TAB_MAP_WIDTH + TAB_GAP, TAB_BAR_Y, TAB_PA3_WIDTH, TAB_HEIGHT })
+pos_tab_map = createProperty({ 0, TAB_BAR_Y, TAB_MAP_WIDTH, HEADER_HEIGHT })
+pos_tab_pa3 = createProperty({ TAB_MAP_WIDTH, TAB_BAR_Y, TAB_PA3_WIDTH, HEADER_HEIGHT })
 pos_tab_vn = createProperty({
-    TAB_BAR_PAD_X + TAB_MAP_WIDTH + TAB_PA3_WIDTH + TAB_GAP * 2,
+    TAB_MAP_WIDTH + TAB_PA3_WIDTH,
     TAB_BAR_Y,
     TAB_VN_WIDTH,
-    TAB_HEIGHT,
+    HEADER_HEIGHT,
 })
-pos_nvu_panel = createProperty({ init_w - DOCK_WIDTH - DOCK_RIGHT_PAD, tabContentY, DOCK_WIDTH,
+pos_nvu_panel = createProperty({ init_w - DOCK_WIDTH, DOCK_BOTTOM, DOCK_WIDTH,
     NVU_PANEL_HEIGHT })
 pos_nvu_panel_content = createProperty({ 0, 0, DOCK_WIDTH, NVU_PANEL_HEIGHT - PANEL_TITLE_HEIGHT })
-pos_fpln_map = createProperty({ 0, tabContentY, init_w - DOCK_WIDTH - DOCK_RIGHT_PAD, DOCK_HEIGHT })
-pos_route_panel = createProperty({ init_w - DOCK_WIDTH - DOCK_RIGHT_PAD,
-    tabContentY + NVU_PANEL_HEIGHT + DOCK_GAP, DOCK_WIDTH, ROUTE_PANEL_HEIGHT })
+pos_fpln_map = createProperty({ 0, tabContentY, init_w - DOCK_WIDTH, tabContentHeight })
+pos_route_panel = createProperty({ init_w - DOCK_WIDTH,
+    DOCK_BOTTOM + NVU_PANEL_HEIGHT + DOCK_GAP, DOCK_WIDTH, ROUTE_PANEL_HEIGHT })
 pos_route_panel_content = createProperty({ 0, 0, DOCK_WIDTH, ROUTE_PANEL_HEIGHT - PANEL_TITLE_HEIGHT })
 pos_pa3 = createProperty({ 0, tabContentY, init_w, tabContentHeight })
 pos_vn = createProperty({ 0, tabContentY, init_w, tabContentHeight })
-pos_vertical = createProperty({ 0, tabContentY, init_w - DOCK_WIDTH - DOCK_RIGHT_PAD, tabContentHeight })
+pos_vertical = createProperty({ 0, tabContentY, init_w - DOCK_WIDTH, tabContentHeight })
 pos_filebrowser = createProperty({ 0, 0, init_w, init_h })
 pos_navaid_picker = createProperty({ 0, 0, init_w, init_h })
 pos_simbrief_summary = createProperty({ 0, 0, init_w, init_h })
@@ -596,50 +593,43 @@ local function logSet(name, vals)
 end
 
 local function applyLayout(w, h)
-    sasl.logInfo(string.format(
-        "FPLN applyLayout: w=%d h=%d content=%d dockH=%d routeH=%d nvuH=%d",
-        w,
-        h,
-        h - HEADER_HEIGHT - FOOTER_HEIGHT,
-        (h - HEADER_HEIGHT - FOOTER_HEIGHT),
-        math.floor((h - HEADER_HEIGHT - FOOTER_HEIGHT) * 0.45),
-        (h - HEADER_HEIGHT - FOOTER_HEIGHT) - math.floor((h - HEADER_HEIGHT - FOOTER_HEIGHT) * 0.45) -
-        DOCK_GAP
-    ))
     contentHeight = h - HEADER_HEIGHT - FOOTER_HEIGHT
     tabContentHeight = contentHeight
     tabContentY = FOOTER_HEIGHT
-    DOCK_HEIGHT = tabContentHeight
+    DOCK_HEIGHT = h - HEADER_HEIGHT - DOCK_BOTTOM
     ROUTE_PANEL_HEIGHT = math.floor(DOCK_HEIGHT * 0.45)
     NVU_PANEL_HEIGHT = DOCK_HEIGHT - ROUTE_PANEL_HEIGHT - DOCK_GAP
+
+    sasl.logInfo(string.format("FPLN applyLayout: w=%d h=%d content=%d dockH=%d routeH=%d nvuH=%d",
+        w, h, contentHeight, DOCK_HEIGHT, ROUTE_PANEL_HEIGHT, NVU_PANEL_HEIGHT))
 
     local v
     v = { 0, 0, w, h }
     logSet("pos_background", v)
     set(pos_background, v)
-    local tab_y = h - HEADER_HEIGHT + 6
-    v = { TAB_BAR_PAD_X, tab_y, TAB_MAP_WIDTH, TAB_HEIGHT }
+    local tab_y = h - HEADER_HEIGHT
+    v = { 0, tab_y, TAB_MAP_WIDTH, HEADER_HEIGHT }
     logSet("pos_tab_map", v)
     set(pos_tab_map, v)
-    v = { TAB_BAR_PAD_X + TAB_MAP_WIDTH + TAB_GAP, tab_y, TAB_PA3_WIDTH, TAB_HEIGHT }
+    v = { TAB_MAP_WIDTH, tab_y, TAB_PA3_WIDTH, HEADER_HEIGHT }
     logSet("pos_tab_pa3", v)
     set(pos_tab_pa3, v)
-    v = { TAB_BAR_PAD_X + TAB_MAP_WIDTH + TAB_PA3_WIDTH + TAB_GAP * 2, tab_y, TAB_VN_WIDTH, TAB_HEIGHT }
+    v = { TAB_MAP_WIDTH + TAB_PA3_WIDTH, tab_y, TAB_VN_WIDTH, HEADER_HEIGHT }
     logSet("pos_tab_vn", v)
     set(pos_tab_vn, v)
 
-    v = { w - DOCK_WIDTH - DOCK_RIGHT_PAD, tabContentY, DOCK_WIDTH, NVU_PANEL_HEIGHT }
+    v = { w - DOCK_WIDTH, DOCK_BOTTOM, DOCK_WIDTH, NVU_PANEL_HEIGHT }
     logSet("pos_nvu_panel", v)
     set(pos_nvu_panel, v)
     v = { 0, 0, DOCK_WIDTH, NVU_PANEL_HEIGHT - PANEL_TITLE_HEIGHT }
     logSet("pos_nvu_panel_content", v)
     set(pos_nvu_panel_content, v)
 
-    v = { 0, tabContentY, w - DOCK_WIDTH - DOCK_RIGHT_PAD, DOCK_HEIGHT }
+    v = { 0, tabContentY, w - DOCK_WIDTH, tabContentHeight }
     logSet("pos_fpln_map", v)
     set(pos_fpln_map, v)
 
-    v = { w - DOCK_WIDTH - DOCK_RIGHT_PAD, tabContentY + NVU_PANEL_HEIGHT + DOCK_GAP,
+    v = { w - DOCK_WIDTH, DOCK_BOTTOM + NVU_PANEL_HEIGHT + DOCK_GAP,
         DOCK_WIDTH, ROUTE_PANEL_HEIGHT }
     logSet("pos_route_panel", v)
     set(pos_route_panel, v)
@@ -653,7 +643,7 @@ local function applyLayout(w, h)
     v = { 0, tabContentY, w, tabContentHeight }
     logSet("pos_vn", v)
     set(pos_vn, v)
-    v = { 0, tabContentY, w - DOCK_WIDTH - DOCK_RIGHT_PAD, tabContentHeight }
+    v = { 0, tabContentY, w - DOCK_WIDTH, tabContentHeight }
     logSet("pos_vertical", v)
     set(pos_vertical, v)
     v = { 0, 0, w, h }
@@ -682,12 +672,6 @@ local function isVnTabVisible()
     return activeTab == "vn"
 end
 
-local function editor_accent_color()
-    local theme = type(getTheme) == "function" and getTheme() or nil
-    return (theme and theme.colors and theme.colors.value)
-        or ((W8 and W8.ACCENT) or { 0.153, 0.565, 0.820, 1 })
-end
-
 local function theme_color(path, fallback)
     if type(getColor) == "function" then
         local color = getColor(path)
@@ -698,14 +682,6 @@ local function theme_color(path, fallback)
     return fallback
 end
 
-local function editor_tab_button_color(is_active)
-    local base = theme_color("base.panelInner", { 0.059, 0.082, 0.110, 1 })
-    if is_active then
-        return editor_accent_color()
-    end
-    return base
-end
-
 local function editor_tab_text_color(is_active)
     if is_active then
         return theme_color("textPalette.primary", { 0.902, 0.922, 0.945, 1 })
@@ -713,12 +689,12 @@ local function editor_tab_text_color(is_active)
     return theme_color("textPalette.secondary", { 0.655, 0.690, 0.741, 1 })
 end
 
+
 local function draw_editor_shell()
     local pos = get(pos_background)
     local width = pos[3]
     local height = pos[4]
     local divider = theme_color("line.primary", { 0.184, 0.227, 0.275, 1 })
-    local subtle = theme_color("line.subtle", { 0.122, 0.153, 0.200, 1 })
 
     sasl.gl.drawRectangle(0, FOOTER_HEIGHT, width, 1, divider)
     sasl.gl.setClipArea(8, 0, width - 318, FOOTER_HEIGHT)
@@ -726,7 +702,18 @@ local function draw_editor_shell()
         TEXT_ALIGN_LEFT, editor_tab_text_color(true))
     sasl.gl.resetClipArea()
     sasl.gl.drawRectangle(0, height - HEADER_HEIGHT, width, 1, divider)
-    sasl.gl.drawRectangle(0, height - HEADER_HEIGHT - 1, width, 1, subtle)
+end
+
+local function editorTab(pos, name)
+    return gui_button {
+        position = pos,
+        text = function() return t("tab." .. name) end,
+        flat = true,
+        selected = function() return activeTab == name end,
+        textColor = function() return editor_tab_text_color(activeTab == name) end,
+        fontSize = 14,
+        onMouseClick = function() switchTab(name) end,
+    }
 end
 
 components = {
@@ -748,49 +735,9 @@ components = {
         max_length = 64,
     },
 
-    -- ===== TAB BUTTONS (using gui framework) =====
-    gui_button {
-        position = pos_tab_map,
-        text = function() return t("tab.map") end,
-        color = function()
-            return editor_tab_button_color(activeTab == "map")
-        end,
-        textColor = function()
-            return editor_tab_text_color(activeTab == "map")
-        end,
-        fontSize = 13,
-        onMouseClick = function()
-            switchTab("map")
-        end
-    },
-    gui_button {
-        position = pos_tab_pa3,
-        text = function() return t("tab.pa3") end,
-        color = function()
-            return editor_tab_button_color(activeTab == "pa3")
-        end,
-        textColor = function()
-            return editor_tab_text_color(activeTab == "pa3")
-        end,
-        fontSize = 13,
-        onMouseClick = function()
-            switchTab("pa3")
-        end
-    },
-    gui_button {
-        position = pos_tab_vn,
-        text = function() return t("tab.vn") end,
-        color = function()
-            return editor_tab_button_color(activeTab == "vn")
-        end,
-        textColor = function()
-            return editor_tab_text_color(activeTab == "vn")
-        end,
-        fontSize = 13,
-        onMouseClick = function()
-            switchTab("vn")
-        end
-    },
+    editorTab(pos_tab_map, "map"),
+    editorTab(pos_tab_pa3, "pa3"),
+    editorTab(pos_tab_vn, "vn"),
 
     -- ===== TAB CONTENT COMPONENTS =====
     gui_panel {

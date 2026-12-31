@@ -81,6 +81,7 @@ function buildNotamViewKey(center_lat, center_lon, map_center_x, map_center_y, s
         tostring(scale),
         tostring(map_view.range_km),
         tostring(map_view.projection),
+        tostring(map_view.grid_rot),
     }, "|")
 end
 

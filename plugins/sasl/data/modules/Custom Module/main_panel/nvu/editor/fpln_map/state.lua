@@ -53,24 +53,15 @@ map_view = {
     pan_y = 0,
     -- Rotation angles for polar and equatorial projections (degrees); they set the
     -- center_lon for gnomonic projections
+    start_lat = false, start_lon = false, -- manual gnomonic centre or fixed Grid tangent point
     polar_rot = 0, -- Rotation around North Pole (0-360)
     eq_rot = 0,    -- Horizontal rotation for equatorial/mercator (-180 to 180)
+    grid_ref = "dep", -- Grid north follows the departure or arrival meridian
     grid_rot = 0,  -- Derived: grid-north-up rotation (grid projection only)
     -- Perspective viewpoint: the point on Earth directly below the satellite
     persp_lat = 0, -- (-89 to 89)
     persp_lon = 0, -- (-180 to 180); seeded from the route start when perspective is selected
 }
-
--- NVU route infobox (collapsible overlay)
-route_info_state                            = {}
-route_info_state.collapsed                  = true
-route_info_state.rect                       = { x = 0, y = 0, w = 0, h = 0 }
-route_info_state.pad                        = 6
-route_info_state.header_h                   = 16
-route_info_state.line_h                     = 11
-route_info_state.min_w                      = 160
-route_info_state.margin                     = 8
-route_info_state.box_y                      = false -- bottom of the box last frame (info card hangs below)
 
 -- Read-only, updated asynchronously
 visibleNavaids                              = {} -- key -> { nav = ..., lastSeen = time }
@@ -101,8 +92,8 @@ hyperbolic_grid_state                 = {
     shared_topology = false,
     enabled_signature = "00001",
 }
--- Viewport-sized RT holding the static screen-space chrome (frame, scale bar, range/
--- rotation text, N/pole indicator, legend). Rebuilt only when buildChromeKey changes;
+-- Viewport-sized RT holding the static screen-space chrome (frame, scale bar,
+-- rotation text, legend). Rebuilt only when buildChromeKey changes;
 -- blitted every frame. Not pan-translated (unlike map_rt_state). `key = false` sentinel
 -- so it never holds nil (Rule 2); `handle` is a table field, so nil there is fine.
 -- Map FBO redraw throttle (render.lua updateMapDrawThrottle): os.clock when the next
@@ -360,7 +351,7 @@ drag_start_y                = 0
 drag_start_pan_x            = 0
 drag_start_pan_y            = 0
 
--- Dragging state for 3D rotation (shift+drag for perspective)
+-- Shift+drag viewpoint at mouse-down
 is_rotating                 = false
 rotate_start_x              = 0
 rotate_start_y              = 0
@@ -382,8 +373,6 @@ tool_drag                   = { active = false, tool = false, index = 0, handle 
 -- Measuring-tool handle under the cursor (or being dragged), for hover highlighting.
 -- tool = toolbar id, index = instance, handle = handle name or "body"; false = none.
 tool_hover                  = { tool = false, index = 0, handle = false }
--- Keyboard modifier state (tracked via onKeyDown/onKeyUp)
-shift_pressed               = false
 -- Info tool (info.lua). candidates = every feature under the last click, nearest first;
 -- index = the one shown (target mirrors candidates[index], false = none). hover = the
 -- candidate under the cursor (ring only). rects = last drawn card hit rects.

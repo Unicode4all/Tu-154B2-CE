@@ -10,10 +10,10 @@
 -- click picks the feature(s) under the cursor for the info card (card input is delegated
 -- to info.lua's handleInfoCard*), a drag pans; measuring tools let a right-click on a
 -- handle delete that instance first. Shift+wheel rotates polar/equatorial projections;
--- shift+drag rotates the perspective viewpoint.
+-- Shift+drag rotates perspective and gnomonic views.
 --
 -- onMouseWheel : zoom (or rotate). onMouseDown/Move/Up : dispatch by active tool and drag
---   state. updateStartupCentering : centre on the aircraft on first show. fitMapToRoute / updateRouteAutoFit : frame a freshly loaded flight plan. onKeyDown/Up : track the shift modifier. centerMapOnAircraft / centerMapOnRoute
+--   state. updateStartupCentering : centre on the aircraft on first show. fitMapToRoute / updateRouteAutoFit : frame a freshly loaded flight plan. centerMapOnAircraft / centerMapOnRoute
 --   (+ get*Bounds) : the recentre buttons. findNearest*/resolveSnappedLatLon /
 --   updateAddWaypointCursor : the add-waypoint snap machinery. resetPan : clear pan offset.
 --------------------------------------------------------------------------------
@@ -27,6 +27,22 @@ function centerMapOnAircraft()
     local ac_lon = get(longitude)
     if not ac_lat or not ac_lon then return end
 
+    if map_view.projection == "gnomonic" and map_view.center_mode == "start" then
+        -- Clear a manual rotation but keep the chart anchored to the route.
+        local fields = { projection = "gnomonic", center_mode = "start", start_lat = false, start_lon = false }
+        fields.pan_x, fields.pan_y = getPanCenteringPoint(fields, ac_lat, ac_lon)
+        if not fields.pan_x then
+            -- The aircraft lies outside the route chart's disk.
+            fields.start_lat, fields.start_lon = ac_lat, ac_lon
+            fields.pan_x, fields.pan_y = 0, 0
+        end
+        setMapViewHard(fields)
+        return
+    elseif map_view.projection == "grid" then
+        setMapViewHard({ start_lat = ac_lat, start_lon = ac_lon, pan_x = 0, pan_y = 0 })
+        return
+    end
+
     -- In perspective projection, recentering must rotate the globe view
     -- (move sub-satellite point), not just pan screen coordinates.
     if map_view.projection == "perspective" then
@@ -35,33 +51,12 @@ function centerMapOnAircraft()
     end
 
     local proj_func = getProjectionFunc(map_view.projection)
-    local pos = get(position)
-    local w, h = pos[3], pos[4]
-    local map_x = 5
-    local map_y = 35
-    local map_w = w - 10
-    local map_h = h - 40
+    local map_x, map_y, map_w, map_h = getMapViewportRect()
     local map_center_x = map_x + map_w / 2
     local map_center_y = map_y + map_h / 2
     local scale = math.min(map_w, map_h) / (2 * map_view.range_km)
 
-    local center_lat, center_lon
-    if map_view.projection == "mercator" then
-        center_lat = 0
-        center_lon = map_view.eq_rot
-    elseif map_view.projection == "grid" then
-        center_lat = ac_lat
-        center_lon = ac_lon
-    elseif map_view.center_mode == "polar" then
-        center_lat = 90
-        center_lon = map_view.polar_rot
-    elseif map_view.center_mode == "equatorial" then
-        center_lat = 0
-        center_lon = map_view.eq_rot
-    else
-        center_lat = ac_lat
-        center_lon = ac_lon
-    end
+    local center_lat, center_lon = getProjectionReference(map_view.projection, map_view.center_mode, map_view, ac_lat, ac_lon)
 
     local ac_px, ac_py = proj_func(center_lat, center_lon, ac_lat, ac_lon, map_center_x, map_center_y, scale)
 
@@ -75,7 +70,7 @@ function centerMapOnAircraft()
     if map_view.projection == "mercator" then
         setMapViewHard({ eq_rot = ac_lon, pan_x = 0, pan_y = 0 })
     else
-        setMapViewHard({ center_mode = "start", pan_x = 0, pan_y = 0 })
+        setMapViewHard({ center_mode = "start", start_lat = ac_lat, start_lon = ac_lon, pan_x = 0, pan_y = 0 })
     end
 end
 
@@ -184,33 +179,12 @@ function centerMapOnPoint(target_lat, target_lon)
     end
 
     local proj_func = getProjectionFunc(map_view.projection)
-    local pos = get(position)
-    local w, h = pos[3], pos[4]
-    local map_x = 5
-    local map_y = 35
-    local map_w = w - 10
-    local map_h = h - 40
+    local map_x, map_y, map_w, map_h = getMapViewportRect()
     local map_center_x = map_x + map_w / 2
     local map_center_y = map_y + map_h / 2
     local scale = math.min(map_w, map_h) / (2 * map_view.range_km)
 
-    local center_lat, center_lon
-    if map_view.projection == "mercator" then
-        center_lat = 0
-        center_lon = map_view.eq_rot
-    elseif map_view.projection == "grid" then
-        center_lat = ac_lat
-        center_lon = ac_lon
-    elseif map_view.center_mode == "polar" then
-        center_lat = 90
-        center_lon = map_view.polar_rot
-    elseif map_view.center_mode == "equatorial" then
-        center_lat = 0
-        center_lon = map_view.eq_rot
-    else
-        center_lat = ac_lat
-        center_lon = ac_lon
-    end
+    local center_lat, center_lon = getProjectionReference(map_view.projection, map_view.center_mode, map_view, ac_lat, ac_lon)
 
     local target_px, target_py = proj_func(center_lat, center_lon, target_lat, target_lon,
         map_center_x, map_center_y, scale)
@@ -481,11 +455,7 @@ function updateAddWaypointCursor(mx, my)
         return
     end
 
-    local pos = get(position)
-    local map_x = 5
-    local map_y = 35
-    local map_w = pos[3] - 10
-    local map_h = pos[4] - 40
+    local map_x, map_y, map_w, map_h = getMapViewportRect()
     local in_map = mx >= map_x and mx <= map_x + map_w and my >= map_y and my <= map_y + map_h
 
     if not in_map then
@@ -552,7 +522,7 @@ function drawAddWaypointCursorOverlay(x, y, w, h)
         -- to avoid drawing full circles around the pole
         local lat_factor = math.cos(math.rad(math.abs(cursor_lat)))
         local lon_extent = math.min(approx_deg_range * 1.2, 90) / math.max(lat_factor, 0.1)
-        lon_extent = math.min(lon_extent, 150) -- Never sample more than ±150 degrees
+        lon_extent = math.min(lon_extent, 150) -- Never sample more than В±150 degrees
 
         local num_parallel_samples = 80
 
@@ -625,6 +595,58 @@ function drawAddWaypointCursorOverlay(x, y, w, h)
     end
 end
 
+-- SASL mouse events carry no modifier flags. Sample Shift only at gesture
+-- boundaries, even when the map has no keyboard focus.
+local function makeShiftReader()
+    local ffi = require("ffi")
+    if ffi.os == "Windows" then
+        ffi.cdef[[short __stdcall GetKeyState(int);]]
+        local user = ffi.load("user32")
+        return function() return user.GetKeyState(0x10) < 0 end -- VK_SHIFT
+    elseif ffi.os == "OSX" then
+        ffi.cdef[[uint64_t CGEventSourceFlagsState(int);]]
+        local bit = require("bit")
+        local cg = ffi.load("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")
+        return function() return bit.band(tonumber(cg.CGEventSourceFlagsState(0)), 0x20000) ~= 0 end
+    elseif ffi.os == "Linux" then
+        ffi.cdef[[
+            void *XOpenDisplay(const char *);
+            int XCloseDisplay(void *);
+            unsigned long XDefaultRootWindow(void *);
+            int XQueryPointer(void *, unsigned long, unsigned long *, unsigned long *,
+                              int *, int *, int *, int *, unsigned int *);
+        ]]
+        local x = ffi.load("libX11.so.6")
+        local display = x.XOpenDisplay(nil)
+        if display == nil then return end
+        ffi.gc(display, function(d) x.XCloseDisplay(d) end)
+        local root = x.XDefaultRootWindow(display)
+        local windows, xy, mask = ffi.new("unsigned long[2]"), ffi.new("int[4]"), ffi.new("unsigned int[1]")
+        return function()
+            x.XQueryPointer(display, root, windows, windows+1, xy, xy+1, xy+2, xy+3, mask)
+            return mask[0] % 2 == 1 -- ShiftMask
+        end
+    end
+end
+
+local ok, readShift = pcall(makeShiftReader)
+local keyboardShift = false
+function mapShiftDown()
+    if ok and readShift then return readShift() end
+    return keyboardShift
+end
+
+-- Fall back to SASL key flags if the platform reader is unavailable.
+function onKeyDown(component, char, key, shift)
+    keyboardShift = shift == true or shift == 1 or key == 0x10
+    return false
+end
+
+function onKeyUp(component, char, key, shift)
+    keyboardShift = key ~= 0x10 and (shift == true or shift == 1)
+    return false
+end
+
 -- Mouse wheel handler for zoom and rotation
 function onMouseWheel(component, mx, my, button, parentX, parentY, value)
     requestMapRedraw()
@@ -646,14 +668,10 @@ function onMouseWheel(component, mx, my, button, parentX, parentY, value)
         return true
     end
 
-    local pos = get(position)
-    local x, y, w, h = pos[1], pos[2], pos[3], pos[4]
-
-    -- Check if mouse is over map area (full component area minus margins)
-    local map_margin = 5
-    if mx >= map_margin and mx <= w - map_margin and my >= 30 and my <= h - map_margin then
-        -- Check for Shift modifier key for rotation (tracked via keyboard handlers)
-        if shift_pressed and (map_view.projection == "gnomonic" or map_view.projection == "mercator" or map_view.projection == "perspective") then
+    local x, y, w, h = getMapViewportRect()
+    if mx >= x and mx <= x + w and my >= y and my <= y + h then
+        local axisView = map_view.projection == "gnomonic" and map_view.center_mode ~= "start"
+        if mapShiftDown() and (axisView or map_view.projection == "mercator" or map_view.projection == "perspective") then
             -- Rotation mode (Shift + wheel)
             local rotation_step = 5 -- degrees per wheel notch
             local delta = value > 0 and rotation_step or -rotation_step
@@ -723,15 +741,6 @@ function onMouseDown(component, mx, my, button, parentX, parentY)
         return true
     end
 
-    -- Route infobox toggle
-    if route_info_state and route_info_state.rect then
-        local r = route_info_state.rect
-        if mx >= r.x and mx <= (r.x + r.w) and my >= r.y and my <= (r.y + r.h) then
-            route_info_state.collapsed = not route_info_state.collapsed
-            return true
-        end
-    end
-
     -- Info card (buttons, or just swallow the click so it never reaches the map)
     if handleInfoCardMouseDown(mx, my, button) then
         return true
@@ -745,15 +754,7 @@ function onMouseDown(component, mx, my, button, parentX, parentY)
         return true
     end
 
-    local pos = get(position)
-    local w, h = pos[3], pos[4]
-
-    -- Map area bounds
-    local map_margin = 5
-    local map_x = map_margin
-    local map_y = 35
-    local map_w = w - map_margin * 2
-    local map_h = h - 40
+    local map_x, map_y, map_w, map_h = getMapViewportRect()
 
     -- Check if click is in map area
     local in_map = mx >= map_x and mx <= map_x + map_w and my >= map_y and my <= map_y + map_h
@@ -848,13 +849,11 @@ function onMouseDown(component, mx, my, button, parentX, parentY)
 
     -- Start dragging for pan or rotation (left mouse button in map area)
     if in_map and button == MB_LEFT and toolbar_state.active_tool == "pan" then
-        -- Shift+LMB starts 3D rotation for perspective projection
-        if shift_pressed and map_view.projection == "perspective" then
+        if (map_view.projection == "perspective" or map_view.projection == "gnomonic") and mapShiftDown() then
+            resetZoomPreviewState()
             is_rotating = true
-            rotate_start_x = mx
-            rotate_start_y = my
-            rotate_start_lat = map_view.persp_lat
-            rotate_start_lon = map_view.persp_lon
+            rotate_start_x, rotate_start_y = mx, my
+            rotate_start_lat, rotate_start_lon = getProjectionReference(map_view.projection, map_view.center_mode, map_view)
             return true
         end
         -- Normal LMB starts panning
@@ -1057,10 +1056,45 @@ function endToolPress(mx, my)
     updateToolHover(toolbar_state.active_tool, mx, my)
 end
 
+-- Each projection change cancels the previous cache build. Keep only the
+-- latest pointer sample while a frame is being built, then flush on release.
+local pending_x, pending_y
+function updateRotationDrag(releasing)
+    if not is_rotating or not pending_x then return end
+    if not releasing and (static_map_refresh_state.worker or map_layers.base.bake_active) then return end
+    local mx, my = pending_x, pending_y
+    pending_x, pending_y = nil, nil
+    local _, _, w, h = getMapViewportRect()
+    if w <= 0 or h <= 0 then return end
+    local dx, dy = mx - rotate_start_x, my - rotate_start_y
+    if map_view.center_mode == "polar" then
+        setPolarRotation(rotate_start_lon - dx * 360 / w, "projection")
+    else
+        -- Match ground motion near the centre at close zoom. Limit travel
+        -- to one revolution across the viewport when zoomed far out.
+        local degrees = math.deg(2 * map_view.range_km / (math.min(w, h) * EARTH_RADIUS_KM))
+        local lon = rotate_start_lon - dx * math.min(360 / w, degrees / math.cos(math.rad(rotate_start_lat)))
+        local lat = rotate_start_lat - dy * math.min(180 / h, degrees)
+        if map_view.projection == "perspective" then
+            setPerspectiveCenter(lat, lon, "projection")
+        elseif map_view.center_mode == "equatorial" then
+            setEquatorialRotation(lon, "projection")
+        else
+            setStartCenter(lat, lon)
+        end
+    end
+end
+
 -- Mouse move handler for pan dragging
 function onMouseMove(component, mx, my, button, parentX, parentY)
     requestMapRedraw()
     if not isVisible() then return false end
+
+    if is_rotating then
+        pending_x, pending_y = mx, my
+        updateRotationDrag(false)
+        return true
+    end
 
     local dropdown = layers_panel_state.dropdown
     if dropdown and dropdown.key then
@@ -1091,11 +1125,7 @@ function onMouseMove(component, mx, my, button, parentX, parentY)
         toolbar_state.tooltip_text = nil
     end
 
-    local pos = get(position)
-    local map_x = 5
-    local map_y = 35
-    local map_w = pos[3] - 10
-    local map_h = pos[4] - 40
+    local map_x, map_y, map_w, map_h = getMapViewportRect()
     local proj_x, proj_y, proj_w, proj_h = getProjectionWidgetRect(map_x, map_y, map_w, map_h)
     local proj_idx = hitTestProjectionWidget(mx, my, proj_x, proj_y, proj_w, proj_h)
     local in_map = mx >= map_x and mx <= map_x + map_w and my >= map_y and my <= map_y + map_h
@@ -1130,38 +1160,14 @@ function onMouseMove(component, mx, my, button, parentX, parentY)
     end
     updateToolHover(in_map and toolbar_state.active_tool, mx, my)
 
-    -- Handle 3D rotation drag for perspective projection
-    if is_rotating then
-        local pos = get(position)
-        local w, h = pos[3], pos[4]
-        -- Convert mouse movement to lat/lon changes
-        -- Sensitivity: full window width = 360° longitude, full height = 180° latitude
-        local lon_sensitivity = 360 / w
-        local lat_sensitivity = 180 / h
-
-        local delta_x = mx - rotate_start_x
-        local delta_y = my - rotate_start_y
-
-        -- Horizontal drag changes longitude (negative because dragging right should rotate view left)
-        local new_lon = rotate_start_lon - delta_x * lon_sensitivity
-        -- Vertical drag changes latitude (positive because dragging up should tilt view up)
-        local new_lat = rotate_start_lat + delta_y * lat_sensitivity
-
-        -- Clamps/wraps and only invalidates if the viewpoint actually moved
-        setPerspectiveCenter(new_lat, new_lon)
-        return true
-    end
-
-    -- A right press that travels far enough is a pan, measured from where it started
     if rmb_press.active and not is_dragging and
         pointDistance(mx, my, rmb_press.x, rmb_press.y) > RMB_CLICK_SLOP_PX then
         beginPanDrag(rmb_press.x, rmb_press.y)
     end
 
     if is_dragging then
-        local pos = get(position)
-        local w, h = pos[3], pos[4]
-        local scale = math.min(w - 10, h - 40) / (2 * map_view.range_km)
+        local _, _, w, h = getMapViewportRect()
+        local scale = math.min(w, h) / (2 * map_view.range_km)
 
         -- Calculate drag delta in pixels, convert to km
         local delta_x = mx - drag_start_x
@@ -1189,6 +1195,7 @@ function onMouseUp(component, mx, my, button, parentX, parentY)
     end
 
     if is_rotating and button == MB_LEFT then
+        updateRotationDrag(true)
         is_rotating = false
         return true
     end
@@ -1206,29 +1213,6 @@ function onMouseUp(component, mx, my, button, parentX, parentY)
     if is_dragging and button == MB_LEFT then
         endPanDrag()
         return true
-    end
-
-    return false
-end
-
--- Keyboard handler to track shift key state
-function onKeyDown(component, char, vkey, shiftDown, ctrlDown, altDown)
-    requestMapRedraw()
-    if vkey == SASL_VK_R then
-        shift_pressed = true
-    end
-
-    --shift_pressed = false
-    return true
-end
-
--- Keyboard handler to update shift key state
-function onKeyUp(component, char, vkey, shiftDown, ctrlDown, altDown)
-    requestMapRedraw()
-    if not isVisible() then return false end
-    if vkey == SASL_VK_R then
-        -- Update shift state
-        shift_pressed = false
     end
 
     return false

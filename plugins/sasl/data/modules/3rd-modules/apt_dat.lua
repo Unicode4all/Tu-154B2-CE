@@ -6,6 +6,7 @@ local module_dir = module_path and string.match(module_path, "^(.*)[/\\][^/\\]+$
 
 local ffi = nil
 local lib = nil
+local fallback_lookup = nil
 local ffi_loaded = false
 local load_attempted = false
 local load_error = nil
@@ -107,6 +108,7 @@ local function ensureFFI()
         int apt_dat_get_status(void);
         const char* apt_dat_get_status_detail(void);
         const char* apt_dat_get_airport_block(const char* icao);
+        const char* apt_dat_get_fallback_block(const char* icao);
         int apt_dat_get_last_lookup_status(void);
         void apt_dat_invalidate(void);
         void apt_dat_free_string(const char* ptr);
@@ -132,6 +134,9 @@ local function ensureLib()
         local ok, loaded = pcall(ffi.load, candidate)
         if ok then
             lib = loaded
+            -- A SASL reload can leave the previous bridge mapped until restart.
+            local supported, lookup = pcall(function() return loaded.apt_dat_get_fallback_block end)
+            if supported then fallback_lookup = lookup end
             load_error = nil
             return lib
         end
@@ -190,7 +195,11 @@ function AptDat.getStatus()
     return bridge_status_names[status_code] or "error", detail
 end
 
-function AptDat.getAirportBlock(icao)
+function AptDat.hasFallbackLookup()
+    return fallback_lookup ~= nil
+end
+
+function AptDat.getAirportBlock(icao, fallback)
     if not icao or icao == "" then
         return nil, "not_found"
     end
@@ -201,7 +210,9 @@ function AptDat.getAirportBlock(icao)
         return nil, "error"
     end
 
-    local ptr = loaded.apt_dat_get_airport_block(string.upper(icao))
+    if fallback and not fallback_lookup then return nil, "not_found" end
+    local lookup = fallback and fallback_lookup or loaded.apt_dat_get_airport_block
+    local ptr = lookup(string.upper(icao))
     if ptr ~= nil then
         local text = ffi.string(ptr)
         loaded.apt_dat_free_string(ptr)

@@ -82,7 +82,7 @@ function M.gnomonicToGeo(ref_lat, ref_lon, px, py, center_x, center_y, scale)
     -- Distance from center on projection plane
     local rho = math.sqrt(x * x + y * y)
 
-    if rho < 0.0001 then
+    if rho < 1e-12 then
         -- At center point
         return ref_lat, ref_lon
     end
@@ -345,6 +345,29 @@ end
 -- Projection Selection Helpers
 --------------------------------------------------------------------------------
 
+-- A gnomonic chart maps the great circle through the endpoint along magnetic
+-- north to a line. Project its plane normal onto the chart axes and turn the
+-- line north-up. Adding variation directly to convergence only works locally.
+function M.gridRotationDeg(ref_lat, ref_lon, meridian_lon, meridian_lat, variation_east)
+    if not meridian_lon then return 0 end
+    local delta = math.rad(meridian_lon - ref_lon)
+    local phi0, phi = math.rad(ref_lat), math.rad(meridian_lat or 0)
+    local d = math.rad(variation_east or 0)
+    local sd, cd = math.sin(delta), math.cos(delta)
+    local x = -math.sin(phi0) * sd * math.cos(d)
+        + (math.sin(phi0) * math.sin(phi) * cd + math.cos(phi0) * math.cos(phi)) * math.sin(d)
+    local y = cd * math.cos(d) + math.sin(phi) * sd * math.sin(d)
+    if math.abs(x) + math.abs(y) < 1e-12 then return 0 end -- meridian at horizon
+    return math.deg(math.atan2(x, y))
+end
+
+local function rotate(x, y, degrees)
+    if not degrees or degrees == 0 then return x, y end
+    local a = math.rad(degrees)
+    local c, s = math.cos(a), math.sin(a)
+    return x * c - y * s, x * s + y * c
+end
+
 --- Convert lat/lon to map coordinates using grid-north-up gnomonic projection
 --- @param ref_lat number
 --- @param ref_lon number
@@ -355,10 +378,10 @@ end
 --- @param scale number
 --- @param grid_rotation_deg number
 function M.geoToGrid(ref_lat, ref_lon, target_lat, target_lon, center_x, center_y, scale, grid_rotation_deg)
-    local rot = grid_rotation_deg or 0
-    local ref_lon_r = ref_lon - rot
-    local target_lon_r = target_lon - rot
-    return M.geoToGnomonic(ref_lat, ref_lon_r, target_lat, target_lon_r, center_x, center_y, scale)
+    local x, y = M.geoToGnomonic(ref_lat, ref_lon, target_lat, target_lon, 0, 0, scale)
+    if not x then return nil, nil end
+    x, y = rotate(x, y, grid_rotation_deg)
+    return center_x + x, center_y + y
 end
 
 --- Reverse grid-north-up projection to lat/lon
@@ -371,16 +394,8 @@ end
 --- @param scale number
 --- @param grid_rotation_deg number
 function M.gridToGeo(ref_lat, ref_lon, px, py, center_x, center_y, scale, grid_rotation_deg)
-    local rot = grid_rotation_deg or 0
-    local ref_lon_r = ref_lon - rot
-    local lat, lon = M.gnomonicToGeo(ref_lat, ref_lon_r, px, py, center_x, center_y, scale)
-    if not lat or not lon then
-        return nil, nil
-    end
-    local lon_rot = lon + rot
-    while lon_rot > 180 do lon_rot = lon_rot - 360 end
-    while lon_rot < -180 do lon_rot = lon_rot + 360 end
-    return lat, lon_rot
+    local x, y = rotate(px - center_x, py - center_y, -(grid_rotation_deg or 0))
+    return M.gnomonicToGeo(ref_lat, ref_lon, x, y, 0, 0, scale)
 end
 
 --- Get the appropriate forward projection function based on projection type

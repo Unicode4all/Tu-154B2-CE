@@ -15,6 +15,7 @@ local computeBoundingBox = gis.computeBoundingBox
 local M = {}
 
 local APT_DAT_PATHS = scenery_paths.getAptDatPaths()
+local has_global_base = #APT_DAT_PATHS > 1 and APT_DAT_PATHS[#APT_DAT_PATHS] == scenery_paths.getGlobalAptDatPath()
 
 local airport_records = {}
 local airport_candidate_cache = {}
@@ -621,6 +622,9 @@ end
 -- file flips this and invalidates the on-disk cache (mirrors the navaid cache).
 local function computeAptGeoFingerprint()
     local parts = { "schema=geo" }
+    if has_global_base and apt_dat.hasFallbackLookup() then
+        parts[#parts + 1] = "global-pavements=1"
+    end
     for _, path in ipairs(APT_DAT_PATHS or {}) do
         checkpoint()
         parts[#parts + 1] = "apt:" .. path .. "=" .. fileSize(path)
@@ -1050,6 +1054,55 @@ local function processAirportDataLine(record, line)
     return true
 end
 
+-- Custom scenery can draw its pavement with scenery objects and omit every
+-- row 110. Only borrow stock polygons if the two layouts share a runway.
+local RUNWAY_END_TOLERANCE_KM = 0.1
+local function sharesRunway(primary, base)
+    local function near(lat, lon, other_lat, other_lon)
+        return geodesic.haversineDistance(lat, lon, other_lat, other_lon) <= RUNWAY_END_TOLERANCE_KM
+    end
+    for _, a in ipairs(primary) do
+        for _, b in ipairs(base) do
+            if (near(a.lat1, a.lon1, b.lat1, b.lon1) and near(a.lat2, a.lon2, b.lat2, b.lon2)) or
+                (near(a.lat1, a.lon1, b.lat2, b.lon2) and near(a.lat2, a.lon2, b.lat1, b.lon1)) then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+local function loadBasePavements(record)
+    if not has_global_base or #record.pending_pavements > 0 or #record.airport.runways == 0 then return end
+    local block = apt_dat.getAirportBlock(record.icao, true)
+    if not block then return end
+
+    -- Isolate stock runways (used for alignment only), routes and stands from
+    -- the custom record. Node codes are also used by lines and boundaries.
+    local pavement_points = {}
+    local base = { airport = createAirportObject(record.icao), pending_pavements = {} }
+    local pos = 1
+    while pos <= #block do
+        checkpoint()
+        local line
+        line, pos = nextBlockLine(block, pos)
+        local code = tonumber(line:match("^%s*(%d+)"))
+        local node = code and code >= 111 and code <= 116
+        if code and not node then queueFinishedPavement(base) end
+        if code == 100 or code == 110 or (node and base.current_pavement) then
+            base.bbox_points = code == 100 and {} or pavement_points
+            processAirportDataLine(base, line)
+        end
+    end
+    queueFinishedPavement(base)
+    if #base.pending_pavements == 0 or not sharesRunway(record.airport.runways, base.airport.runways) then return end
+    record.pending_pavements = base.pending_pavements
+    for i, point in ipairs(pavement_points) do
+        if i % 256 == 0 then checkpoint() end
+        record.bbox_points[#record.bbox_points + 1] = point
+    end
+end
+
 local function finalizeParsedRecord(record)
     local airport = record.airport
     if not airport then
@@ -1058,6 +1111,7 @@ local function finalizeParsedRecord(record)
 
     queueFinishedPavement(record)
     queueFinishedLinearFeature(record)
+    loadBasePavements(record)
     airport.ready.runways = true
     airport.ready.taxi_routes = true
     airport.ready.parking_stands = true

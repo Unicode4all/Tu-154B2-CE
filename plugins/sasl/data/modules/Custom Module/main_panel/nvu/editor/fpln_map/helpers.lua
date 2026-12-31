@@ -7,7 +7,7 @@
 --   Geometry : rayIntersectPolygon, rayIntersectCircle
 --   Drawing  : drawMapText (the single text entry point - applies the 1.5x font
 --              scale used everywhere), drawMapBusyIndicator, drawBezierCurve
---   Format   : formatMapRangeKm, formatScaleDistance, getNiceScaleLengthKm
+--   Format   : formatScaleDistance, getNiceScaleLengthKm
 --   View diff: getMapRangeRefreshThresholdKm, getMapCenterRefreshThresholdDeg,
 --              hasMapRangeChanged, hasMapCenterChanged (hysteresis for cache rebuilds)
 --   Misc     : getSimBriefPayload, isVisible (true only while the map tab is active)
@@ -354,16 +354,6 @@ end
 -- Visibility check
 function isVisible()
     return activeTab == "map"
-end
-
-function formatMapRangeKm(range_km)
-    if not range_km then
-        return "0"
-    end
-    if range_km >= 10 then
-        return string.format("%d", math.floor(range_km + 0.5))
-    end
-    return string.format("%.1f", range_km)
 end
 
 function formatScaleDistance(scale_len_km)
