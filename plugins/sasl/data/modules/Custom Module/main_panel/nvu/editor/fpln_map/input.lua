@@ -673,13 +673,8 @@ function onMouseWheel(component, mx, my, button, parentX, parentY, value)
             end
             return true
         else
-            -- Zoom mode (normal wheel)
-            local zoom_factor = 1.2
-            if value > 0 then
-                setMapRange(map_view.range_km / zoom_factor, "zoom")
-            else
-                setMapRange(map_view.range_km * zoom_factor, "zoom")
-            end
+            local range = map_view.range_km
+            setMapRange(value > 0 and range / 1.2 or range * 1.2, "zoom", mx, my)
             return true
         end
     end

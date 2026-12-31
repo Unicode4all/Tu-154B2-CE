@@ -66,6 +66,22 @@ assert(#calls == 1 and calls[1].name == "dirty", "non-zoom range change has no p
 reset()
 assert(setMapRange(250) == false and #calls == 0)
 
+-- Off-centre wheel zoom, including an existing pan and a clamped step.
+function getMapViewportRect() return 5, 35, 1000, 600 end
+setMapPan(10, -5)
+reset()
+setMapRange(125, "zoom", 745, 215)
+assert(near(map_view.pan_x, -90) and near(map_view.pan_y, 45))
+assert(#calls == 2 and calls[1].arg == 250 and calls[2].arg == "zoom")
+setMapRange(250, "zoom", 745, 215)
+assert(near(map_view.pan_x, 10) and near(map_view.pan_y, -5))
+setMapRange(0, "zoom", 745, 215)
+assert(near(map_view.pan_x, 10 + (MAP_RANGE_KM_MIN - 250) * 0.8))
+reset()
+assert(not setMapRange(0, "zoom", 745, 215) and #calls == 0)
+setMapRange(250)
+resetPan()
+
 -- Rotations: wrapped into their ranges.
 setPolarRotation(-10)
 assert(map_view.polar_rot == 350)
@@ -126,6 +142,25 @@ getReverseProjectionFunc = saved_reverse
 assert(map_view.persp_lat == 10 and map_view.persp_lon == 20)
 setMapRange(1000)
 assert(map_view.persp_alt_km == 10000, "range change in perspective must move the altitude")
+
+-- Drive the wheel handler with a known geographic point in perspective.
+dofile("plugins/sasl/data/modules/Custom Module/main_panel/nvu/editor/fpln_map/input.lua")
+function requestMapRedraw() end
+function isVisible() return true end
+function handleInfoCardWheel() return false end
+layers_panel_state = { dropdown = {} }
+function get() return { 0, 0, 1010, 640 } end
+local function marker()
+    local scale = 300 / map_view.range_km
+    return projections.geoToPerspective(10, 20, 13, 26,
+        505 + map_view.pan_x * scale, 335 + map_view.pan_y * scale, scale, map_view.persp_alt_km)
+end
+local mx, my = marker()
+for _, step in ipairs({1, 1, -1, -1}) do
+    assert(onMouseWheel(nil, mx, my, nil, nil, nil, step))
+    local x, y = marker()
+    assert(near(x, mx) and near(y, my), "perspective anchor drifted")
+end
 
 -- Hard change: one full flush; derived/unknown fields are refused with a warning.
 reset()

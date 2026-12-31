@@ -100,13 +100,44 @@ function resetPan()
     return setMapPan(0, 0)
 end
 
+-- Keep the cursor's projected point fixed. Pan is in km, measured from the
+-- viewport centre, so only the change in km per pixel affects existing pan.
+local function zoomPan(range, mx, my)
+    local x, y, w, h = getMapViewportRect()
+    local radius = math.min(w, h) / 2
+    if radius <= 0 then return end
+    local dx, dy = mx - (x + w / 2), my - (y + h / 2)
+    local old_range = map_view.range_km
+    local delta = (range - old_range) / radius
+    local px = map_view.pan_x + dx * delta
+    local py = map_view.pan_y + dy * delta
+
+    -- Perspective also changes altitude. Correct for the resulting displacement
+    -- when the point is visible at both altitudes, otherwise keep planar zoom.
+    if map_view.projection == "perspective" then
+        local lat0, lon0 = map_view.persp_lat, map_view.persp_lon
+        local ax = dx * old_range / radius - map_view.pan_x
+        local ay = dy * old_range / radius - map_view.pan_y
+        local lat, lon = projections.perspectiveToGeo(lat0, lon0, ax, ay, 0, 0, 1, map_view.persp_alt_km)
+        if lat then
+            local bx, by = projections.geoToPerspective(lat0, lon0, lat, lon, 0, 0, 1, computePerspectiveAltitude(range))
+            local ox, oy = projections.geoToPerspective(lat0, lon0, lat, lon, 0, 0, 1, map_view.persp_alt_km)
+            if bx and ox then return px + (ox - bx), py + (oy - by) end
+        end
+    end
+    return px, py
+end
+
 -- reason "zoom" also starts the zoom preview (the last bake is scaled while the new one
 -- builds); other callers rebuild without the preview.
-function setMapRange(km, reason)
+function setMapRange(km, reason, mx, my)
     local previous_range_km = map_view.range_km
-    if not applyViewFields({ range_km = km }) then
-        return false
+    local fields = { range_km = clampRange(km) }
+    if fields.range_km == previous_range_km then return false end
+    if mx and my then
+        fields.pan_x, fields.pan_y = zoomPan(fields.range_km, mx, my)
     end
+    applyViewFields(fields)
     if reason == "zoom" then
         startZoomPreview(previous_range_km)
     end
