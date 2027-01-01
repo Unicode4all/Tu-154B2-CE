@@ -617,3 +617,23 @@ BEGIN_MANIP drag_axis sim/custom/buttons/misc/gforce_reset_but
 	ACTION axis_knob -2.5 2.5 0.1 sim/custom/buttons/misc/gforce_reset_but
 	DEG_PER_ACTION 2
 END_MANIP
+
+BEGIN_MANIP command_knob custom/KLN90/Turn_Left_Large_Knob_Clockwise custom/KLN90/Turn_Left_Large_Knob_Counterclockwise 
+	DEG_PER_ACTION 10
+END_MANIP
+
+BEGIN_MANIP command_knob custom/KLN90/Turn_Left_Small_Knob_Clockwise custom/KLN90/Turn_Left_Small_Knob_Counterclockwise
+	DEG_PER_ACTION 10
+END_MANIP
+
+BEGIN_MANIP command_knob custom/KLN90/Turn_Right_Large_Knob_Clockwise custom/KLN90/Turn_Right_Large_Knob_Counterclockwise
+	DEG_PER_ACTION 10
+END_MANIP
+
+BEGIN_MANIP command_knob custom/KLN90/Turn_Right_Small_Knob_Clockwise custom/KLN90/Turn_Right_Small_Knob_Counterclockwise
+	DEG_PER_ACTION 10
+END_MANIP
+
+BEGIN_MANIP command_knob custom/KLN90/Increase_Brightness custom/KLN90/Decrease_Brightness
+	DEG_PER_ACTION 10
+END_MANIP
